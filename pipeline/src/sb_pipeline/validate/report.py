@@ -158,9 +158,20 @@ def _render_composite_viewport(
 
     bldgs_gdf = _load_clipped_gdf(find_output_file(ctx, "buildings.parquet"), bounds)
     if bldgs_gdf is not None and not bldgs_gdf.empty:
-        colors = [ARCHETYPE_COLORS.get(str(a), "#6b7280") for a in bldgs_gdf["archetype"]]
-        bldgs_gdf.plot(
-            ax=ax, color=colors, edgecolor="#1e293b", linewidth=0.25, alpha=0.88, zorder=4
+        plot_bldgs = bldgs_gdf
+        if len(plot_bldgs) > 15000:
+            # Simplify slightly for full-slice overview rendering speed
+            plot_bldgs = plot_bldgs.copy()
+            plot_bldgs["geometry"] = plot_bldgs.geometry.simplify(1.5, preserve_topology=False)
+        colors = [ARCHETYPE_COLORS.get(str(a), "#6b7280") for a in plot_bldgs["archetype"]]
+        plot_bldgs.plot(
+            ax=ax,
+            color=colors,
+            edgecolor="none" if len(plot_bldgs) > 5000 else "#1e293b",
+            linewidth=0.25,
+            alpha=0.88,
+            rasterized=len(plot_bldgs) > 3000,
+            zorder=4,
         )
         feature_counts.append(f"bldgs:{len(bldgs_gdf)}")
 
@@ -184,17 +195,42 @@ def _render_composite_viewport(
 
     trees_gdf = _load_clipped_gdf(find_output_file(ctx, "trees.parquet"), bounds)
     if trees_gdf is not None and not trees_gdf.empty:
-        trees_gdf.plot(ax=ax, color="#16a34a", markersize=4, alpha=0.75, zorder=7)
+        ax.scatter(
+            trees_gdf.geometry.x.to_numpy(),
+            trees_gdf.geometry.y.to_numpy(),
+            c="#16a34a",
+            s=4 if len(trees_gdf) < 5000 else 1,
+            alpha=0.75,
+            rasterized=len(trees_gdf) > 3000,
+            zorder=7,
+        )
         feature_counts.append(f"trees:{len(trees_gdf)}")
 
     lamps_gdf = _load_clipped_gdf(find_output_file(ctx, "lamps.parquet"), bounds)
     if lamps_gdf is not None and not lamps_gdf.empty:
-        lamps_gdf.plot(ax=ax, color="#fde047", markersize=3, alpha=0.85, zorder=8)
+        ax.scatter(
+            lamps_gdf.geometry.x.to_numpy(),
+            lamps_gdf.geometry.y.to_numpy(),
+            c="#fde047",
+            s=3 if len(lamps_gdf) < 5000 else 1,
+            alpha=0.85,
+            rasterized=len(lamps_gdf) > 3000,
+            zorder=8,
+        )
         feature_counts.append(f"lamps:{len(lamps_gdf)}")
 
     places_gdf = _load_clipped_gdf(find_output_file(ctx, "places.parquet"), bounds)
     if places_gdf is not None and not places_gdf.empty:
-        places_gdf.plot(ax=ax, color="#06b6d4", marker="^", markersize=10, alpha=0.9, zorder=9)
+        ax.scatter(
+            places_gdf.geometry.x.to_numpy(),
+            places_gdf.geometry.y.to_numpy(),
+            c="#06b6d4",
+            marker="^",
+            s=10 if len(places_gdf) < 2000 else 2,
+            alpha=0.85,
+            rasterized=len(places_gdf) > 2000,
+            zorder=9,
+        )
         feature_counts.append(f"places:{len(places_gdf)}")
 
     # Plot resolved landmarks inside viewport

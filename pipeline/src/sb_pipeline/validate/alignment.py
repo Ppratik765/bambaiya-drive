@@ -104,20 +104,63 @@ def _match_score(candidate: str, targets: list[str]) -> tuple[float, bool]:
     return best, exact_canonical
 
 
-def _find_name_matches_in_gdf(
+def _build_name_index(
     gdf: gpd.GeoDataFrame | None,
-    targets: list[str],
     name_col: str = "name",
-) -> list[tuple[int, str, float, bool]]:
+) -> dict[str, list[tuple[int, str]]]:
+    """Index normalized non-empty feature names to row positions once per GeoDataFrame."""
+    index: dict[str, list[tuple[int, str]]] = {}
     if gdf is None or gdf.empty or name_col not in gdf.columns:
-        return []
-    matches: list[tuple[int, str, float, bool]] = []
+        return index
     for idx, raw_name in enumerate(gdf[name_col]):
         if not isinstance(raw_name, str) or not raw_name.strip():
             continue
-        score, exact = _match_score(raw_name, targets)
-        if score >= 0.78:
-            matches.append((idx, raw_name, score, exact))
+        norm = _norm_name(raw_name)
+        if norm:
+            index.setdefault(norm, []).append((idx, raw_name))
+    return index
+
+
+def _find_name_matches_in_index(
+    name_index: dict[str, list[tuple[int, str]]],
+    targets: list[str],
+) -> list[tuple[int, str, float, bool]]:
+    if not name_index:
+        return []
+
+    norm_targets = [(_norm_name(t), idx == 0) for idx, t in enumerate(targets) if _norm_name(t)]
+    if not norm_targets:
+        return []
+
+    matches: list[tuple[int, str, float, bool]] = []
+
+    # Fast O(1) exact normalized lookup first
+    for norm_t, is_canonical in norm_targets:
+        if norm_t in name_index:
+            for row_idx, raw_name in name_index[norm_t]:
+                matches.append((row_idx, raw_name, 1.0, is_canonical))
+            return matches
+
+    # Substring match across unique normalized keys
+    for norm_cand, entries in name_index.items():
+        for norm_t, _ in norm_targets:
+            if norm_t in norm_cand or norm_cand in norm_t:
+                row_idx, raw_name = entries[0]
+                matches.append((row_idx, raw_name, 0.90, False))
+                break
+    if matches:
+        return matches
+
+    # Fuzzy fallback only on keys sharing at least one 3+ char token
+    target_tokens = {tok for norm_t, _ in norm_targets for tok in norm_t.split() if len(tok) >= 3}
+    for norm_cand, entries in name_index.items():
+        if target_tokens and not any(tok in norm_cand for tok in target_tokens):
+            continue
+        best = max(SequenceMatcher(None, norm_cand, norm_t).ratio() for norm_t, _ in norm_targets)
+        if best >= 0.78:
+            row_idx, raw_name = entries[0]
+            matches.append((row_idx, raw_name, best, False))
+
     matches.sort(key=lambda item: item[2], reverse=True)
     return matches
 
@@ -130,6 +173,8 @@ def check_landmark_alignment(ctx: ValidationContext) -> AlignmentResult:
 
     buildings_gdf = gpd.read_parquet(buildings_path) if buildings_path else None
     places_gdf = gpd.read_parquet(places_path) if places_path else None
+    buildings_name_idx = _build_name_index(buildings_gdf, name_col="name")
+    places_name_idx = _build_name_index(places_gdf, name_col="name")
     resolved_map: dict[str, dict[str, Any]] = {}
     if resolved_path is not None:
         raw = json.loads(resolved_path.read_text(encoding="utf-8"))
@@ -192,14 +237,19 @@ def check_landmark_alignment(ctx: ValidationContext) -> AlignmentResult:
                             _, exact_name_match = _match_score(bname, [lm.osm_name_query, lm.name])
                             break
 
-            name_matches = _find_name_matches_in_gdf(buildings_gdf, targets, name_col="name")
-            if not linked_indices and name_matches:
-                linked_indices = [name_matches[0][0]]
-                matched_name = name_matches[0][1]
-                exact_name_match = name_matches[0][3]
+            if not linked_indices:
+                name_matches = _find_name_matches_in_index(buildings_name_idx, targets)
+                if name_matches:
+                    linked_indices = [name_matches[0][0]]
+                    matched_name = name_matches[0][1]
+                    exact_name_match = name_matches[0][3]
 
         # 2) Also check places.parquet and resolved record for name/coords
-        place_matches = _find_name_matches_in_gdf(places_gdf, targets, name_col="name")
+        place_matches = (
+            _find_name_matches_in_index(places_name_idx, targets)
+            if (matched_name is None or rx is None or ry is None)
+            else []
+        )
         if matched_name is None and place_matches:
             matched_name = place_matches[0][1]
             exact_name_match = place_matches[0][3]
