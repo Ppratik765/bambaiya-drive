@@ -182,8 +182,8 @@ def check_landmark_alignment(ctx: ValidationContext) -> AlignmentResult:
 
         if buildings_gdf is not None and not buildings_gdf.empty:
             if "is_landmark_id" in buildings_gdf.columns:
-                mask = buildings_gdf["is_landmark_id"] == lm.id
-                linked_indices = [int(i) for i in mask.to_numpy().nonzero()[0]]
+                mask = (buildings_gdf["is_landmark_id"] == lm.id).fillna(False).to_numpy(dtype=bool)
+                linked_indices = [int(i) for i in mask.nonzero()[0]]
                 if linked_indices and "name" in buildings_gdf.columns:
                     for pos in linked_indices:
                         bname = buildings_gdf.iloc[pos]["name"]

@@ -264,3 +264,23 @@ def test_determinism_check_detects_identical_and_differing_runs() -> None:
     fail_res = run_determinism_check(nondeterministic_producer)
     assert fail_res.status == "fail"
     assert not fail_res.files[0].matches
+
+
+def test_nullable_arrow_string_dtype_does_not_crash_alignment(tmp_path: Path) -> None:
+    import pandas as pd
+
+    data_dir = _copy_fixture(tmp_path / "data")
+    gdf = gpd.read_parquet(data_dir / "buildings.parquet")
+    gdf["is_landmark_id"] = pd.Series(
+        [v if v is not None else pd.NA for v in gdf["is_landmark_id"]],
+        dtype="string[pyarrow]",
+    )
+    gdf.to_parquet(data_dir / "buildings.parquet")
+
+    report = run_validation(
+        mode="smoke",
+        data_dirs=[data_dir],
+        report_path=tmp_path / "report.html",
+        render_plots=False,
+    )
+    assert report.overall_status == "pass"

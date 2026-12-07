@@ -93,7 +93,7 @@ def _check_sea_sanity(ctx: ValidationContext) -> SanityCheckItem | None:
             threshold="5%..85% of active bbox",
         )
 
-    sea_gdf = gdf[gdf["water_type"] == "sea"]
+    sea_gdf = gdf[(gdf["water_type"] == "sea").fillna(False)]
     if sea_gdf.empty:
         return SanityCheckItem(
             name="Sea polygon area share",
@@ -284,7 +284,7 @@ def _check_tree_sanity(
     water_path = find_output_file(ctx, "water.parquet")
     if water_path is not None:
         water_gdf = gpd.read_parquet(water_path)
-        sea_gdf = water_gdf[water_gdf["water_type"] == "sea"]
+        sea_gdf = water_gdf[(water_gdf["water_type"] == "sea").fillna(False)]
         if not sea_gdf.empty:
             sea_km2 = (
                 float(sea_gdf.geometry.intersection(ctx.active_utm_bounds.to_shapely()).area.sum())
