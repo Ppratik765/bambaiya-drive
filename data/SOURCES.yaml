@@ -11,4 +11,20 @@
 #     retrieved_on: string      # ISO-8601 date (YYYY-MM-DD)
 #     notes: string             # scope, bbox, or special conditions
 
-sources: []
+sources:
+  - id: overture-buildings-2026-11-18.0
+    name: Overture Maps Buildings (building and building_part)
+    version: 2026-11-18.0
+    url: https://stac.overturemaps.org/2026-11-18.0/buildings/catalog.json
+    licence: ODbL-1.0
+    attribution: "© Overture Maps Foundation (Buildings theme; incorporates OpenStreetMap, Microsoft Building Footprints, and Google Open Buildings, ODbL-1.0)."
+    retrieved_on: "2026-12-08"
+    notes: "Mumbai v1 slice bbox (south=18.89, north=19.02, west=72.80, east=72.86) and smoke_bbox; fetched via DuckDB from AWS S3 public release."
+  - id: overture-places-2026-11-18.0
+    name: Overture Maps Places
+    version: 2026-11-18.0
+    url: https://stac.overturemaps.org/2026-11-18.0/places/catalog.json
+    licence: CDLA-Permissive-2.0
+    attribution: "© Overture Maps Foundation (Places theme, CDLA-Permissive-2.0)."
+    retrieved_on: "2026-12-08"
+    notes: "Mumbai v1 slice bbox and smoke_bbox; used for place signage and building class enrichment."
