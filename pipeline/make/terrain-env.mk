@@ -1,7 +1,7 @@
 .PHONY: data-env-smoke data-env
 
 data-env-smoke:
-	@echo data-env-smoke: pending worker terrain-env
+	uv --directory pipeline run python -m sb_pipeline.environment.cli --smoke
 
 data-env:
-	@echo data-env: pending worker terrain-env
+	uv --directory pipeline run python -m sb_pipeline.environment.cli

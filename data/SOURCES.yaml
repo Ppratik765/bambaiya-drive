@@ -11,4 +11,48 @@
 #     retrieved_on: string      # ISO-8601 date (YYYY-MM-DD)
 #     notes: string             # scope, bbox, or special conditions
 
-sources: []
+sources:
+  - id: copernicus-dem-glo30
+    name: Copernicus DEM GLO-30 (30 m Global Digital Elevation Model)
+    version: GLO-30-COG-2024
+    url: https://copernicus-dem-30m.s3.amazonaws.com/
+    licence: Copernicus-DEM-Licence
+    attribution: "© DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA; all rights reserved."
+    retrieved_on: "2026-12-08"
+    notes: "Tiles Copernicus_DSM_COG_10_N18_00_E072_00_DEM and Copernicus_DSM_COG_10_N19_00_E072_00_DEM, clipped to bbox + 500 m margin, bilinear-resampled to 10 m in EPSG:32643 (terrain.tif)."
+
+  - id: overture-base-2026-11-18.0
+    name: Overture Maps Base Theme (water, land_use) & Building Footprints
+    version: "2026-11-18.0"
+    url: https://overturemaps.org
+    licence: ODbL-1.0
+    attribution: "© Overture Maps Foundation (includes OpenStreetMap contributors, Esri Community Maps, Microsoft, and Google Open Buildings)"
+    retrieved_on: "2026-12-08"
+    notes: "Overture base/water and base/land_use for water.parquet/land.parquet; buildings/building footprints queried directly via DuckDB to mask building interiors when sampling canopy trees."
+
+  - id: osm-geofabrik-western-zone-env-261206
+    name: OpenStreetMap Western India Extract (land use, water, natural=tree)
+    version: "2026-12-06T21:21:20Z"
+    url: https://download.geofabrik.de/asia/india/western-zone-latest.osm.pbf
+    licence: ODbL-1.0
+    attribution: "© OpenStreetMap contributors"
+    retrieved_on: "2026-12-08"
+    notes: "Geofabrik western-zone extract clipped via pyosmium IdTracker to Mumbai bbox + 500 m margin for land.parquet, water.parquet, and natural=tree nodes."
+
+  - id: sentinel2-l2a-mumbai-dry-2025
+    name: Copernicus Sentinel-2 L2A Dry-Season Median Composite (Jan–Mar 2025)
+    version: "2025-Q1-composite"
+    url: https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a
+    licence: CC-BY-4.0
+    attribution: "Contains modified Copernicus Sentinel data [2025], processed by ESA / Microsoft Planetary Computer"
+    retrieved_on: "2026-12-08"
+    notes: "10 m RGB8 SCL-cloud-masked median composite (macrocolor.tif). Smoke scenes: S2B_MSIL2A_20250307T053649_R005_T43QBB_20250307T082113, S2B_MSIL2A_20250307T053649_R005_T42QZF_20250307T082113, S2C_MSIL2A_20250312T053701_R005_T43QBB_20250312T104508, S2C_MSIL2A_20250312T053701_R005_T42QZG_20250312T104508."
+
+  - id: meta-wri-canopy-height-v1
+    name: Meta & WRI High Resolution 1m Global Canopy Height Maps (v1)
+    version: alsgedi_global_v6_float
+    url: https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/
+    licence: CC-BY-4.0
+    attribution: "High Resolution 1m Global Canopy Height Maps by Meta and World Resources Institute (WRI), licensed under CC BY 4.0"
+    retrieved_on: "2026-12-08"
+    notes: "Quadkey 123300311 cropped via HTTP range requests and reprojected to EPSG:32643 at 2 m (canopy.tif); trees sampled > 3 m outside building footprints and water."

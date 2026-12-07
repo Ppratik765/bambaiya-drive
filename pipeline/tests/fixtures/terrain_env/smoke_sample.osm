@@ -1,0 +1,53 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<osm version="0.6" generator="bambaiya-drive-fixture">
+  <node id="101" lat="18.9210" lon="72.8310" version="1">
+    <tag k="natural" v="tree"/>
+    <tag k="height" v="12.5"/>
+  </node>
+  <node id="102" lat="18.9225" lon="72.8325" version="1">
+    <tag k="natural" v="tree"/>
+  </node>
+  <!-- Oval Maidan synthetic polygon -->
+  <node id="201" lat="18.9200" lon="72.8295" version="1"/>
+  <node id="202" lat="18.9200" lon="72.8305" version="1"/>
+  <node id="203" lat="18.9212" lon="72.8305" version="1"/>
+  <node id="204" lat="18.9212" lon="72.8295" version="1"/>
+  <way id="301" version="1">
+    <nd ref="201"/>
+    <nd ref="202"/>
+    <nd ref="203"/>
+    <nd ref="204"/>
+    <nd ref="201"/>
+    <tag k="leisure" v="park"/>
+    <tag k="name" v="Sample Maidan"/>
+  </way>
+  <!-- Beach polygon -->
+  <node id="211" lat="18.9185" lon="72.8285" version="1"/>
+  <node id="212" lat="18.9185" lon="72.8292" version="1"/>
+  <node id="213" lat="18.9192" lon="72.8292" version="1"/>
+  <node id="214" lat="18.9192" lon="72.8285" version="1"/>
+  <way id="302" version="1">
+    <nd ref="211"/>
+    <nd ref="212"/>
+    <nd ref="213"/>
+    <nd ref="214"/>
+    <nd ref="211"/>
+    <tag k="natural" v="beach"/>
+    <tag k="name" v="Sample Beach"/>
+  </way>
+  <!-- Pond water polygon -->
+  <node id="221" lat="18.9230" lon="72.8330" version="1"/>
+  <node id="222" lat="18.9230" lon="72.8338" version="1"/>
+  <node id="223" lat="18.9238" lon="72.8338" version="1"/>
+  <node id="224" lat="18.9238" lon="72.8330" version="1"/>
+  <way id="303" version="1">
+    <nd ref="221"/>
+    <nd ref="222"/>
+    <nd ref="223"/>
+    <nd ref="224"/>
+    <nd ref="221"/>
+    <tag k="natural" v="water"/>
+    <tag k="water" v="pond"/>
+    <tag k="name" v="Sample Tank"/>
+  </way>
+</osm>
