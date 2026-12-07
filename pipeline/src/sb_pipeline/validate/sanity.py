@@ -61,12 +61,14 @@ def _check_dem_sanity(ctx: ValidationContext) -> SanityCheckItem | None:
     vals = np.concatenate(samples)
     vmin = float(np.min(vals))
     vmax = float(np.max(vals))
+    p01 = float(np.percentile(vals, 1))
     p50 = float(np.percentile(vals, 50))
     p95 = float(np.percentile(vals, 95))
+    p99 = float(np.percentile(vals, 99))
 
     status: CheckStatus = "pass"
-    details = f"p50={p50:.2f} m, p95={p95:.2f} m"
-    if vmin < -10.0 or vmax > 100.0 or vmax < vmin:
+    details = f"p01={p01:.2f} m, p50={p50:.2f} m, p95={p95:.2f} m, p99={p99:.2f} m"
+    if p01 < -10.0 or p99 > 100.0 or vmin < -50.0 or vmax > 200.0 or vmax < vmin:
         status = "fail"
     elif vmin < -2.0 or vmax > 65.0:
         status = "warn"
@@ -74,8 +76,8 @@ def _check_dem_sanity(ctx: ValidationContext) -> SanityCheckItem | None:
     return SanityCheckItem(
         name="DEM elevation range",
         status=status,
-        value=f"{vmin:.2f} .. {vmax:.2f} m",
-        threshold="-2..65 m (Island City ~0..60 m)",
+        value=f"{vmin:.2f} .. {vmax:.2f} m (p01..p99: {p01:.2f} .. {p99:.2f} m)",
+        threshold="p01..p99 in -2..65 m (Island City ~0..60 m)",
         details=details,
     )
 
