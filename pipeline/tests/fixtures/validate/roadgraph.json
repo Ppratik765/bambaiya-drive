@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "city_id": "mumbai",
+  "crs": "EPSG:32643",
+  "traffic_side": "left",
+  "nodes": [
+    {
+      "id": "n-w",
+      "x": -78.869,
+      "y": 2.0,
+      "z": 3657.31,
+      "is_junction": false,
+      "signal_id": null
+    },
+    {
+      "id": "n-c",
+      "x": 171.131,
+      "y": 2.0,
+      "z": 3657.31,
+      "is_junction": true,
+      "signal_id": "sig-1"
+    },
+    {
+      "id": "n-e",
+      "x": 421.131,
+      "y": 2.0,
+      "z": 3657.31,
+      "is_junction": false,
+      "signal_id": null
+    },
+    {
+      "id": "n-s",
+      "x": 171.131,
+      "y": 2.0,
+      "z": 3907.31,
+      "is_junction": false,
+      "signal_id": null
+    },
+    {
+      "id": "n-n",
+      "x": 171.131,
+      "y": 2.0,
+      "z": 3407.31,
+      "is_junction": false,
+      "signal_id": null
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-wc",
+      "osm_id": 1001,
+      "from_node": "n-w",
+      "to_node": "n-c",
+      "geometry": [
+        [
+          -78.869,
+          2.0,
+          3657.31
+        ],
+        [
+          171.131,
+          2.0,
+          3657.31
+        ]
+      ],
+      "length_m": 250.0,
+      "lanes": 2,
+      "lane_index": 0,
+      "speed_kph": 50.0,
+      "side": "left",
+      "highway": "primary",
+      "oneway": false,
+      "layer": 0,
+      "bridge": false,
+      "tunnel": false,
+      "width_m": 3.5
+    },
+    {
+      "id": "e-ce",
+      "osm_id": 1001,
+      "from_node": "n-c",
+      "to_node": "n-e",
+      "geometry": [
+        [
+          171.131,
+          2.0,
+          3657.31
+        ],
+        [
+          421.131,
+          2.0,
+          3657.31
+        ]
+      ],
+      "length_m": 250.0,
+      "lanes": 2,
+      "lane_index": 0,
+      "speed_kph": 50.0,
+      "side": "left",
+      "highway": "primary",
+      "oneway": false,
+      "layer": 0,
+      "bridge": false,
+      "tunnel": false,
+      "width_m": 3.5
+    },
+    {
+      "id": "e-sc",
+      "osm_id": 1002,
+      "from_node": "n-s",
+      "to_node": "n-c",
+      "geometry": [
+        [
+          171.131,
+          2.0,
+          3907.31
+        ],
+        [
+          171.131,
+          2.0,
+          3657.31
+        ]
+      ],
+      "length_m": 250.0,
+      "lanes": 1,
+      "lane_index": 0,
+      "speed_kph": 40.0,
+      "side": "left",
+      "highway": "secondary",
+      "oneway": false,
+      "layer": 0,
+      "bridge": false,
+      "tunnel": false,
+      "width_m": 3.5
+    },
+    {
+      "id": "e-cn",
+      "osm_id": 1002,
+      "from_node": "n-c",
+      "to_node": "n-n",
+      "geometry": [
+        [
+          171.131,
+          2.0,
+          3657.31
+        ],
+        [
+          171.131,
+          2.0,
+          3407.31
+        ]
+      ],
+      "length_m": 250.0,
+      "lanes": 1,
+      "lane_index": 0,
+      "speed_kph": 40.0,
+      "side": "left",
+      "highway": "secondary",
+      "oneway": false,
+      "layer": 0,
+      "bridge": false,
+      "tunnel": false,
+      "width_m": 3.5
+    }
+  ],
+  "signals": [
+    {
+      "id": "sig-1",
+      "node_id": "n-c",
+      "x": 171.131,
+      "z": 3657.31,
+      "cycle_s": 60.0,
+      "green_s": 28.0,
+      "amber_s": 4.0,
+      "phase_offset_s": 0.0
+    }
+  ],
+  "crossings": [
+    {
+      "id": "cx-1",
+      "node_id": "n-c",
+      "edge_id": "e-wc",
+      "x": 167.131,
+      "z": 3657.31,
+      "controlled": true,
+      "width_m": 4.0
+    }
+  ],
+  "turn_restrictions": [
+    {
+      "id": "tr-1",
+      "from_edge": "e-wc",
+      "via_node": "n-c",
+      "to_edge": "e-wc",
+      "restriction": "no_u_turn"
+    }
+  ]
+}
