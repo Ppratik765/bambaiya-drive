@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bambaiyadrive.local/contracts/tile-manifest.schema.json",
+  "title": "TileManifest",
+  "description": "Streaming manifest for baked world tiles.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "city_id",
+    "crs",
+    "origin",
+    "tile_size_m",
+    "traffic_side",
+    "content_hash",
+    "lod_thresholds",
+    "bounds",
+    "tiles"
+  ],
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "city_id": { "type": "string", "minLength": 1 },
+    "crs": { "type": "string", "pattern": "^EPSG:[0-9]+$" },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lat", "lon", "utm_easting", "utm_northing"],
+      "properties": {
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lon": { "type": "number", "minimum": -180, "maximum": 180 },
+        "utm_easting": { "type": "number" },
+        "utm_northing": { "type": "number" }
+      }
+    },
+    "tile_size_m": { "type": "number", "exclusiveMinimum": 0 },
+    "traffic_side": { "type": "string", "enum": ["left", "right"] },
+    "content_hash": { "type": "string", "minLength": 8 },
+    "lod_thresholds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lod0_max_m", "lod1_max_m", "lod2_max_m", "hysteresis_m"],
+      "properties": {
+        "lod0_max_m": { "type": "number", "exclusiveMinimum": 0 },
+        "lod1_max_m": { "type": "number", "exclusiveMinimum": 0 },
+        "lod2_max_m": { "type": "number", "exclusiveMinimum": 0 },
+        "hysteresis_m": { "type": "number", "minimum": 0 }
+      }
+    },
+    "bounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min_tx", "max_tx", "min_tz", "max_tz"],
+      "properties": {
+        "min_tx": { "type": "integer" },
+        "max_tx": { "type": "integer" },
+        "min_tz": { "type": "integer" },
+        "max_tz": { "type": "integer" }
+      }
+    },
+    "tiles": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/TileEntry" }
+    }
+  },
+  "$defs": {
+    "TileFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "path", "bytes", "sha256"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "terrain_glb",
+            "buildings_glb",
+            "roads_glb",
+            "water_glb",
+            "collider_glb",
+            "trees_bin",
+            "lamps_bin",
+            "props_bin",
+            "roadgraph_json",
+            "macrocolor_ktx2"
+          ]
+        },
+        "path": { "type": "string", "minLength": 1 },
+        "bytes": { "type": "integer", "minimum": 0 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "triangles": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "TileLodPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["files", "total_bytes"],
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/TileFile" }
+        },
+        "total_bytes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "TileEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tx", "tz", "bounds_local", "has_land", "has_water", "lods"],
+      "properties": {
+        "tx": { "type": "integer" },
+        "tz": { "type": "integer" },
+        "bounds_local": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["min_x", "max_x", "min_z", "max_z"],
+          "properties": {
+            "min_x": { "type": "number" },
+            "max_x": { "type": "number" },
+            "min_z": { "type": "number" },
+            "max_z": { "type": "number" }
+          }
+        },
+        "has_land": { "type": "boolean" },
+        "has_water": { "type": "boolean" },
+        "lods": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["l0"],
+          "properties": {
+            "l0": { "$ref": "#/$defs/TileLodPayload" },
+            "l1": { "anyOf": [{ "$ref": "#/$defs/TileLodPayload" }, { "type": "null" }] },
+            "l2": { "anyOf": [{ "$ref": "#/$defs/TileLodPayload" }, { "type": "null" }] }
+          }
+        }
+      }
+    }
+  }
+}

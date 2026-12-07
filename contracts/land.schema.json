@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bambaiyadrive.local/contracts/land.schema.json",
+  "title": "LandRecord",
+  "description": "Row schema for land.parquet (parks, maidans, beaches, port, land use).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "land_class", "name", "source", "area_m2"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "land_class": {
+      "type": "string",
+      "enum": [
+        "park",
+        "garden",
+        "maidan",
+        "beach",
+        "cemetery",
+        "industrial",
+        "port",
+        "residential",
+        "commercial",
+        "institutional",
+        "military",
+        "wetland",
+        "forest",
+        "grass",
+        "recreation",
+        "other"
+      ]
+    },
+    "name": { "type": ["string", "null"] },
+    "source": { "type": "string", "enum": ["overture", "osm"] },
+    "area_m2": { "type": "number", "minimum": 0 }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bambaiyadrive.local/contracts/places.schema.json",
+  "title": "PlaceRecord",
+  "description": "Row schema for places.parquet (Overture Places and OSM POIs).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "name_hi",
+    "name_mr",
+    "category",
+    "confidence",
+    "x",
+    "y",
+    "building_id",
+    "source"
+  ],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "name_hi": { "type": ["string", "null"] },
+    "name_mr": { "type": ["string", "null"] },
+    "category": { "type": "string", "minLength": 1 },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "x": { "type": "number" },
+    "y": { "type": "number" },
+    "building_id": { "type": ["string", "null"] },
+    "source": { "type": "string", "enum": ["overture", "osm"] }
+  }
+}

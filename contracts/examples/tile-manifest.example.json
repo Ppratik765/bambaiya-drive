@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "city_id": "mumbai",
+  "crs": "EPSG:32643",
+  "origin": {
+    "lat": 18.955,
+    "lon": 72.83,
+    "utm_easting": 271474.12,
+    "utm_northing": 2097170.38
+  },
+  "tile_size_m": 256,
+  "traffic_side": "left",
+  "content_hash": "a1b2c3d4e5f60718",
+  "lod_thresholds": {
+    "lod0_max_m": 400,
+    "lod1_max_m": 1200,
+    "lod2_max_m": 2500,
+    "hysteresis_m": 40
+  },
+  "bounds": {
+    "min_tx": -1,
+    "max_tx": 1,
+    "min_tz": -1,
+    "max_tz": 1
+  },
+  "tiles": [
+    {
+      "tx": 0,
+      "tz": 0,
+      "bounds_local": {
+        "min_x": 0,
+        "max_x": 256,
+        "min_z": 0,
+        "max_z": 256
+      },
+      "has_land": true,
+      "has_water": false,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "buildings_glb",
+              "path": "tiles/t_0_0/l0_buildings.glb",
+              "bytes": 48120,
+              "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "triangles": 3420
+            },
+            {
+              "kind": "trees_bin",
+              "path": "tiles/t_0_0/trees.bin",
+              "bytes": 592,
+              "sha256": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+              "triangles": null
+            }
+          ],
+          "total_bytes": 48712
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "buildings_glb",
+              "path": "tiles/t_0_0/l1_buildings.glb",
+              "bytes": 12400,
+              "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+              "triangles": 640
+            }
+          ],
+          "total_bytes": 12400
+        }
+      }
+    }
+  ]
+}

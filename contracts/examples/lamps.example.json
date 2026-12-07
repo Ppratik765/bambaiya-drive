@@ -1,0 +1,11 @@
+{
+  "id": "lamp-md-0001",
+  "x": 271235.0,
+  "y": 2096115.0,
+  "yaw_rad": 1.570796,
+  "height_m": 8.5,
+  "style": "marine_drive",
+  "source": "hand_authored",
+  "road_osm_id": 24891234,
+  "seed": 987654321
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bambaiyadrive.local/contracts/rail.schema.json",
+  "title": "RailRecord",
+  "description": "Row schema for rail.parquet (suburban rail, metro, monorail).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "osm_id",
+    "railway",
+    "name",
+    "name_hi",
+    "name_mr",
+    "line",
+    "electrified",
+    "bridge",
+    "tunnel",
+    "layer",
+    "gauge_mm",
+    "tracks"
+  ],
+  "properties": {
+    "osm_id": { "type": "integer", "minimum": 1 },
+    "railway": {
+      "type": "string",
+      "enum": ["rail", "subway", "light_rail", "monorail", "tram", "platform"]
+    },
+    "name": { "type": ["string", "null"] },
+    "name_hi": { "type": ["string", "null"] },
+    "name_mr": { "type": ["string", "null"] },
+    "line": { "type": ["string", "null"] },
+    "electrified": { "type": "boolean" },
+    "bridge": { "type": "boolean" },
+    "tunnel": { "type": "boolean" },
+    "layer": { "type": "integer", "minimum": -5, "maximum": 10 },
+    "gauge_mm": { "type": ["integer", "null"], "minimum": 600 },
+    "tracks": { "type": "integer", "minimum": 1 }
+  }
+}

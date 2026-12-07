@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bambaiyadrive.local/contracts/water.schema.json",
+  "title": "WaterRecord",
+  "description": "Row schema for water.parquet (sea, harbour, lakes, creeks).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "water_type", "name", "source", "is_tidal", "area_m2"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "water_type": {
+      "type": "string",
+      "enum": ["sea", "harbour", "creek", "lake", "pond", "river", "canal", "reservoir", "basin"]
+    },
+    "name": { "type": ["string", "null"] },
+    "source": { "type": "string", "enum": ["overture", "osm", "derived"] },
+    "is_tidal": { "type": "boolean" },
+    "area_m2": { "type": "number", "minimum": 0 }
+  }
+}

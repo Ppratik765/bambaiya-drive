@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bambaiyadrive.local/contracts/city.schema.json",
+  "title": "CityConfig",
+  "description": "City configuration schema for cities/<city>.yaml.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "v1_slice",
+    "crs",
+    "bbox",
+    "smoke_bbox",
+    "origin",
+    "traffic_side",
+    "tile_size_m",
+    "street_lamps",
+    "quality_presets",
+    "config_files"
+  ],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "v1_slice": { "type": "string", "minLength": 1 },
+    "crs": { "type": "string", "pattern": "^EPSG:[0-9]+$" },
+    "bbox": { "$ref": "#/$defs/BBox" },
+    "smoke_bbox": { "$ref": "#/$defs/BBox" },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lat", "lon"],
+      "properties": {
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lon": { "type": "number", "minimum": -180, "maximum": 180 }
+      }
+    },
+    "traffic_side": { "type": "string", "enum": ["left", "right"] },
+    "tile_size_m": { "type": "number", "exclusiveMinimum": 0 },
+    "street_lamps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary_spacing_m",
+        "secondary_spacing_m",
+        "tertiary_spacing_m",
+        "setback_m"
+      ],
+      "properties": {
+        "primary_spacing_m": { "type": "number", "exclusiveMinimum": 0 },
+        "secondary_spacing_m": { "type": "number", "exclusiveMinimum": 0 },
+        "tertiary_spacing_m": { "type": "number", "exclusiveMinimum": 0 },
+        "setback_m": { "type": "number", "minimum": 0 }
+      }
+    },
+    "quality_presets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["low", "medium", "high", "ultra"],
+      "properties": {
+        "low": { "$ref": "#/$defs/QualityPreset" },
+        "medium": { "$ref": "#/$defs/QualityPreset" },
+        "high": { "$ref": "#/$defs/QualityPreset" },
+        "ultra": { "$ref": "#/$defs/QualityPreset" }
+      }
+    },
+    "config_files": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["landmarks", "redact", "areas"],
+      "properties": {
+        "landmarks": { "type": "string", "minLength": 1 },
+        "redact": { "type": "string", "minLength": 1 },
+        "areas": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "$defs": {
+    "BBox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["south", "north", "west", "east"],
+      "properties": {
+        "south": { "type": "number", "minimum": -90, "maximum": 90 },
+        "north": { "type": "number", "minimum": -90, "maximum": 90 },
+        "west": { "type": "number", "minimum": -180, "maximum": 180 },
+        "east": { "type": "number", "minimum": -180, "maximum": 180 }
+      }
+    },
+    "QualityPreset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "render_scale",
+        "draw_distance_m",
+        "shadow_distance_m",
+        "shadow_cascades",
+        "traffic_density",
+        "reflections"
+      ],
+      "properties": {
+        "render_scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 2 },
+        "draw_distance_m": { "type": "number", "exclusiveMinimum": 0 },
+        "shadow_distance_m": { "type": "number", "minimum": 0 },
+        "shadow_cascades": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "traffic_density": { "type": "number", "minimum": 0, "maximum": 1 },
+        "reflections": { "type": "boolean" }
+      }
+    }
+  }
+}

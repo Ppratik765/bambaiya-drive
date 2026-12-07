@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bambaiyadrive.local/contracts/roadgraph.schema.json",
+  "title": "RoadGraph",
+  "description": "Lane-level directed navigation graph with left/right traffic awareness.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "city_id",
+    "crs",
+    "traffic_side",
+    "nodes",
+    "edges",
+    "signals",
+    "crossings",
+    "turn_restrictions"
+  ],
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "city_id": { "type": "string", "minLength": 1 },
+    "crs": { "type": "string", "pattern": "^EPSG:[0-9]+$" },
+    "traffic_side": { "type": "string", "enum": ["left", "right"] },
+    "nodes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/RoadNode" }
+    },
+    "edges": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/RoadEdge" }
+    },
+    "signals": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/TrafficSignal" }
+    },
+    "crossings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Crossing" }
+    },
+    "turn_restrictions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/TurnRestriction" }
+    }
+  },
+  "$defs": {
+    "RoadNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "x", "y", "z", "is_junction", "signal_id"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "z": { "type": "number" },
+        "is_junction": { "type": "boolean" },
+        "signal_id": { "type": ["string", "null"] }
+      }
+    },
+    "RoadEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "osm_id",
+        "from_node",
+        "to_node",
+        "geometry",
+        "length_m",
+        "lanes",
+        "lane_index",
+        "speed_kph",
+        "side",
+        "highway",
+        "oneway",
+        "layer",
+        "bridge",
+        "tunnel",
+        "width_m"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "osm_id": { "type": "integer", "minimum": 1 },
+        "from_node": { "type": "string", "minLength": 1 },
+        "to_node": { "type": "string", "minLength": 1 },
+        "geometry": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 3,
+            "items": { "type": "number" }
+          }
+        },
+        "length_m": { "type": "number", "exclusiveMinimum": 0 },
+        "lanes": { "type": "integer", "minimum": 1 },
+        "lane_index": { "type": "integer", "minimum": 0 },
+        "speed_kph": { "type": "number", "exclusiveMinimum": 0 },
+        "side": { "type": "string", "enum": ["left", "right"] },
+        "highway": { "type": "string", "minLength": 1 },
+        "oneway": { "type": "boolean" },
+        "layer": { "type": "integer", "minimum": -5, "maximum": 10 },
+        "bridge": { "type": "boolean" },
+        "tunnel": { "type": "boolean" },
+        "width_m": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "TrafficSignal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "node_id", "x", "z", "cycle_s", "green_s", "amber_s", "phase_offset_s"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "node_id": { "type": "string", "minLength": 1 },
+        "x": { "type": "number" },
+        "z": { "type": "number" },
+        "cycle_s": { "type": "number", "exclusiveMinimum": 0 },
+        "green_s": { "type": "number", "exclusiveMinimum": 0 },
+        "amber_s": { "type": "number", "minimum": 0 },
+        "phase_offset_s": { "type": "number", "minimum": 0 }
+      }
+    },
+    "Crossing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "node_id", "edge_id", "x", "z", "controlled", "width_m"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "node_id": { "type": "string", "minLength": 1 },
+        "edge_id": { "type": "string", "minLength": 1 },
+        "x": { "type": "number" },
+        "z": { "type": "number" },
+        "controlled": { "type": "boolean" },
+        "width_m": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "TurnRestriction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "from_edge", "via_node", "to_edge", "restriction"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "from_edge": { "type": "string", "minLength": 1 },
+        "via_node": { "type": "string", "minLength": 1 },
+        "to_edge": { "type": "string", "minLength": 1 },
+        "restriction": {
+          "type": "string",
+          "enum": [
+            "no_left_turn",
+            "no_right_turn",
+            "no_u_turn",
+            "no_straight_on",
+            "only_left_turn",
+            "only_right_turn",
+            "only_straight_on"
+          ]
+        }
+      }
+    }
+  }
+}

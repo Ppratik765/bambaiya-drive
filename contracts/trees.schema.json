@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bambaiyadrive.local/contracts/trees.schema.json",
+  "title": "TreeRecord",
+  "description": "Row schema for trees.parquet (EPSG:32643 coordinates in metres).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "x", "y", "height_m", "crown_radius_m", "species_class", "source", "seed"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "x": { "type": "number" },
+    "y": { "type": "number" },
+    "height_m": { "type": "number", "exclusiveMinimum": 0 },
+    "crown_radius_m": { "type": "number", "exclusiveMinimum": 0 },
+    "species_class": {
+      "type": "string",
+      "enum": ["palm", "rain_tree", "gulmohar", "banyan", "mangrove", "generic_broadleaf"]
+    },
+    "source": { "type": "string", "enum": ["osm", "canopy_raster", "procedural"] },
+    "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "tree-md-0001",
+  "x": 271240.5,
+  "y": 2096120.2,
+  "height_m": 11.4,
+  "crown_radius_m": 3.2,
+  "species_class": "palm",
+  "source": "canopy_raster",
+  "seed": 123456789
+}

@@ -1,0 +1,16 @@
+{
+  "id": "overture:08b2a100-gateway-hotel-01",
+  "height_m": 32.5,
+  "height_source": "overture",
+  "levels": 7,
+  "min_height_m": 0.0,
+  "class": "commercial",
+  "subtype": "hotel",
+  "archetype": "heritage_landmark",
+  "roof": "dome",
+  "is_landmark_id": "taj-mahal-palace",
+  "name": "The Taj Mahal Palace",
+  "footprint_area_m2": 4820.4,
+  "seed": 2841920143,
+  "is_part": false
+}

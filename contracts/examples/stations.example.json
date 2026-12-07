@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-08T00:00:00Z",
+  "kill_switch": false,
+  "attribution_notice": "Audio streams belong to their respective broadcasters and rights holders.",
+  "stations": [
+    {
+      "id": "air-vividh-bharati-mumbai",
+      "name": "AIR Vividh Bharati",
+      "frequency_mhz": 102.8,
+      "tagline": "Desh ki surili dhadkan",
+      "logo_url": null,
+      "wordmark_color": "#f59e0b",
+      "streams": [
+        {
+          "url": "https://example.invalid/streams/vividh-bharati.m3u8",
+          "codec": "hls",
+          "bitrate_kbps": 128,
+          "https": true,
+          "cors": true
+        }
+      ],
+      "now_playing": false,
+      "enabled": true,
+      "region": "Mumbai"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bambaiyadrive.local/contracts/buildings.schema.json",
+  "title": "BuildingRecord",
+  "description": "Row schema for buildings.parquet and building_parts.parquet.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "height_m",
+    "height_source",
+    "levels",
+    "min_height_m",
+    "class",
+    "subtype",
+    "archetype",
+    "roof",
+    "is_landmark_id",
+    "name",
+    "footprint_area_m2",
+    "seed"
+  ],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "height_m": { "type": "number", "exclusiveMinimum": 0 },
+    "height_source": {
+      "type": "string",
+      "enum": ["overture", "osm", "google25d", "heuristic"]
+    },
+    "levels": { "type": ["integer", "null"], "minimum": 0 },
+    "min_height_m": { "type": "number", "minimum": 0 },
+    "class": { "type": ["string", "null"] },
+    "subtype": { "type": ["string", "null"] },
+    "archetype": {
+      "type": "string",
+      "enum": [
+        "art_deco",
+        "victorian_gothic",
+        "chawl",
+        "midrise_concrete",
+        "highrise_glass",
+        "informal",
+        "industrial",
+        "heritage_landmark",
+        "religious",
+        "generic"
+      ]
+    },
+    "roof": {
+      "type": "string",
+      "enum": ["flat", "gabled", "hipped", "tarp", "corrugated", "dome"]
+    },
+    "is_landmark_id": { "type": ["string", "null"] },
+    "name": { "type": ["string", "null"] },
+    "footprint_area_m2": { "type": "number", "exclusiveMinimum": 0 },
+    "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "is_part": { "type": "boolean" }
+  }
+}

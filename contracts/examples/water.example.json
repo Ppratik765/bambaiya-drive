@@ -1,0 +1,8 @@
+{
+  "id": "water-arabian-sea-01",
+  "water_type": "sea",
+  "name": "Arabian Sea",
+  "source": "osm",
+  "is_tidal": true,
+  "area_m2": 18500000.0
+}

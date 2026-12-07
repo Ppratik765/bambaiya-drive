@@ -1,0 +1,18 @@
+{
+  "city_id": "mumbai",
+  "landmarks": [
+    {
+      "id": "gateway-of-india",
+      "name": "Gateway of India",
+      "osm_name_query": "Gateway of India",
+      "lat": null,
+      "lon": null,
+      "importance": 10,
+      "model": null,
+      "collision_proxy": null,
+      "height_override_m": null,
+      "respectful_no_jokes": false,
+      "notes": "Waterfront basalt arch monument in Apollo Bunder, Colaba."
+    }
+  ]
+}

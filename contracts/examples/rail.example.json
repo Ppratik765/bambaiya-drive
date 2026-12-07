@@ -1,0 +1,14 @@
+{
+  "osm_id": 91827364,
+  "railway": "rail",
+  "name": "Western Line",
+  "name_hi": "पश्चिम रेलवे लाइन",
+  "name_mr": "पश्चिम रेल्वे मार्ग",
+  "line": "Western Suburban",
+  "electrified": true,
+  "bridge": false,
+  "tunnel": false,
+  "layer": 0,
+  "gauge_mm": 1676,
+  "tracks": 4
+}

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bambaiyadrive.local/contracts/stations.schema.json",
+  "title": "StationsManifest",
+  "description": "Remote radio stations manifest with kill-switch and CORS metadata.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "updated_at", "kill_switch", "attribution_notice", "stations"],
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "kill_switch": { "type": "boolean" },
+    "attribution_notice": { "type": "string", "minLength": 1 },
+    "stations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/RadioStation" }
+    }
+  },
+  "$defs": {
+    "RadioStream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "codec", "bitrate_kbps", "https", "cors"],
+      "properties": {
+        "url": { "type": "string", "format": "uri" },
+        "codec": { "type": "string", "enum": ["aac", "mp3", "hls", "ogg", "opus"] },
+        "bitrate_kbps": { "type": ["integer", "null"], "minimum": 16 },
+        "https": { "type": "boolean" },
+        "cors": { "type": "boolean" }
+      }
+    },
+    "RadioStation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "frequency_mhz",
+        "tagline",
+        "logo_url",
+        "wordmark_color",
+        "streams",
+        "now_playing",
+        "enabled",
+        "region"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "frequency_mhz": { "type": "number", "exclusiveMinimum": 0 },
+        "tagline": { "type": "string" },
+        "logo_url": { "type": ["string", "null"] },
+        "wordmark_color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "streams": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/RadioStream" }
+        },
+        "now_playing": { "type": "boolean" },
+        "enabled": { "type": "boolean" },
+        "region": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

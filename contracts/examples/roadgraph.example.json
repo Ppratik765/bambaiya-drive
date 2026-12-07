@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "city_id": "mumbai",
+  "crs": "EPSG:32643",
+  "traffic_side": "left",
+  "nodes": [
+    {
+      "id": "n-1001",
+      "x": -720.0,
+      "y": 4.2,
+      "z": 1240.0,
+      "is_junction": true,
+      "signal_id": "sig-01"
+    },
+    {
+      "id": "n-1002",
+      "x": -720.0,
+      "y": 4.2,
+      "z": 1120.0,
+      "is_junction": false,
+      "signal_id": null
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-1001-1002-L0",
+      "osm_id": 24891234,
+      "from_node": "n-1001",
+      "to_node": "n-1002",
+      "geometry": [
+        [-721.75, 4.2, 1240.0],
+        [-721.75, 4.2, 1120.0]
+      ],
+      "length_m": 120.0,
+      "lanes": 2,
+      "lane_index": 0,
+      "speed_kph": 50.0,
+      "side": "left",
+      "highway": "primary",
+      "oneway": false,
+      "layer": 0,
+      "bridge": false,
+      "tunnel": false,
+      "width_m": 3.5
+    }
+  ],
+  "signals": [
+    {
+      "id": "sig-01",
+      "node_id": "n-1001",
+      "x": -720.0,
+      "z": 1240.0,
+      "cycle_s": 90.0,
+      "green_s": 40.0,
+      "amber_s": 4.0,
+      "phase_offset_s": 0.0
+    }
+  ],
+  "crossings": [
+    {
+      "id": "cx-01",
+      "node_id": "n-1001",
+      "edge_id": "e-1001-1002-L0",
+      "x": -721.75,
+      "z": 1236.0,
+      "controlled": true,
+      "width_m": 4.0
+    }
+  ],
+  "turn_restrictions": [
+    {
+      "id": "tr-01",
+      "from_edge": "e-1001-1002-L0",
+      "via_node": "n-1001",
+      "to_edge": "e-1001-1002-L0",
+      "restriction": "no_u_turn"
+    }
+  ]
+}

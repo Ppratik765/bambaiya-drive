@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bambaiyadrive.local/contracts/lamps.schema.json",
+  "title": "LampRecord",
+  "description": "Row schema for lamps.parquet (EPSG:32643 coordinates in metres).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "x", "y", "yaw_rad", "height_m", "style", "source", "road_osm_id", "seed"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "x": { "type": "number" },
+    "y": { "type": "number" },
+    "yaw_rad": { "type": "number" },
+    "height_m": { "type": "number", "exclusiveMinimum": 0 },
+    "style": {
+      "type": "string",
+      "enum": ["marine_drive", "arterial_twin", "street_single", "heritage", "high_mast"]
+    },
+    "source": { "type": "string", "enum": ["osm", "procedural", "hand_authored"] },
+    "road_osm_id": { "type": ["integer", "null"], "minimum": 1 },
+    "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 }
+  }
+}

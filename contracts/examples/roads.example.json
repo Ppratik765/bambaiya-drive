@@ -1,0 +1,21 @@
+{
+  "osm_id": 24891234,
+  "highway": "primary",
+  "name": "Netaji Subhash Chandra Bose Road",
+  "name_hi": "नेताजी सुभाष चंद्र बोस रोड",
+  "name_mr": "नेताजी सुभाषचंद्र बोस मार्ग",
+  "lanes": 4,
+  "oneway": false,
+  "maxspeed_kph": 50,
+  "surface": "asphalt",
+  "lit": true,
+  "bridge": false,
+  "tunnel": false,
+  "layer": 0,
+  "width_m": 16.0,
+  "sidewalk": "both",
+  "junction": null,
+  "ref": null,
+  "elevation_transition_start_m": null,
+  "elevation_transition_end_m": null
+}

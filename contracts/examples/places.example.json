@@ -1,0 +1,12 @@
+{
+  "id": "place-kyani-01",
+  "name": "Kyani & Co.",
+  "name_hi": "क्यानी एंड कंपनी",
+  "name_mr": "क्यानी अँड कंपनी",
+  "category": "cafe",
+  "confidence": 0.94,
+  "x": 271890.0,
+  "y": 2095600.0,
+  "building_id": "overture:08b2a100-fort-cafe-01",
+  "source": "overture"
+}
