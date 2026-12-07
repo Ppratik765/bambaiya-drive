@@ -46,7 +46,7 @@ sources:
     licence: CC-BY-4.0
     attribution: "Contains modified Copernicus Sentinel data [2025], processed by ESA / Microsoft Planetary Computer"
     retrieved_on: "2026-12-08"
-    notes: "10 m RGB8 SCL-cloud-masked median composite (macrocolor.tif). Smoke scenes: S2B_MSIL2A_20250307T053649_R005_T43QBB_20250307T082113, S2B_MSIL2A_20250307T053649_R005_T42QZF_20250307T082113, S2C_MSIL2A_20250312T053701_R005_T43QBB_20250312T104508, S2C_MSIL2A_20250312T053701_R005_T42QZG_20250312T104508."
+    notes: "10 m RGB8 SCL-cloud-masked median composite (macrocolor.tif). Full-bbox T42QZG scenes (<0.01% cloud): S2C_MSIL2A_20250312T053701_R005_T42QZG_20250312T104508, S2B_MSIL2A_20250307T053649_R005_T42QZG_20250307T082113, S2B_MSIL2A_20250215T053829_R005_T42QZG_20250215T074546, S2A_MSIL2A_20250314T054241_R005_T42QZG_20250314T103620."
 
   - id: meta-wri-canopy-height-v1
     name: Meta & WRI High Resolution 1m Global Canopy Height Maps (v1)

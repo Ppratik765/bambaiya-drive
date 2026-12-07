@@ -74,7 +74,7 @@ def fetch_sentinel2_scenes(
         all_present = True
         for meta in cached:
             sc_dir = s2_dir / meta["id"]
-            paths = [sc_dir / f"{b}.tif" for b in ("B04", "B03", "B02", "SCL")]
+            paths = [sc_dir / f"{b}_{mode}.tif" for b in ("B04", "B03", "B02", "SCL")]
             if not all(p.exists() and p.stat().st_size > 0 for p in paths):
                 all_present = False
                 break
@@ -128,7 +128,7 @@ def fetch_sentinel2_scenes(
                 band_paths[band] = fetch_cog_crop(
                     href,
                     bbox_wgs84,
-                    dest=sc_dir / f"{band}.tif",
+                    dest=sc_dir / f"{band}_{mode}.tif",
                     session=sess,
                     pad_pixels=8,
                 )
