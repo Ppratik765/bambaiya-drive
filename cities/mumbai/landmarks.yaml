@@ -1,0 +1,156 @@
+city_id: mumbai
+landmarks:
+  - id: gateway-of-india
+    name: Gateway of India
+    osm_name_query: Gateway of India
+    lat: null
+    lon: null
+    importance: 10
+    model: null
+    collision_proxy: null
+    height_override_m: null
+    respectful_no_jokes: false
+    notes: Waterfront basalt arch monument in Apollo Bunder, Colaba.
+  - id: taj-mahal-palace
+    name: Taj Mahal Palace
+    osm_name_query: The Taj Mahal Palace
+    lat: null
+    lon: null
+    importance: 10
+    model: null
+    collision_proxy: null
+    height_override_m: null
+    respectful_no_jokes: false
+    notes: Heritage dome hotel facing Gateway of India.
+  - id: csmt
+    name: Chhatrapati Shivaji Maharaj Terminus
+    osm_name_query: Chhatrapati Shivaji Maharaj Terminus
+    lat: null
+    lon: null
+    importance: 10
+    model: null
+    collision_proxy: null
+    height_override_m: null
+    respectful_no_jokes: false
+    notes: Victorian Gothic railway terminus in Fort.
+  - id: rajabai-clock-tower
+    name: Rajabai Clock Tower
+    osm_name_query: Rajabai Clock Tower
+    lat: null
+    lon: null
+    importance: 8
+    model: null
+    collision_proxy: null
+    height_override_m: null
+    respectful_no_jokes: false
+    notes: Clock tower on Mumbai University Fort campus.
+  - id: mumbai-university-high-court
+    name: Mumbai University and Bombay High Court
+    osm_name_query: Bombay High Court
+    lat: null
+    lon: null
+    importance: 8
+    model: null
+    collision_proxy: null
+    height_override_m: null
+    respectful_no_jokes: true
+    notes: Omit State Emblem of India from all facade geometry and textures.
+  - id: flora-fountain
+    name: Flora Fountain
+    osm_name_query: Flora Fountain
+    lat: null
+    lon: null
+    importance: 8
+    model: null
+    collision_proxy: null
+    height_override_m: null
+    respectful_no_jokes: false
+    notes: Heritage fountain at Hutatma Chowk.
+  - id: oval-maidan-frontage
+    name: Oval Maidan Frontage
+    osm_name_query: Oval Maidan
+    lat: null
+    lon: null
+    importance: 7
+    model: null
+    collision_proxy: null
+    height_override_m: null
+    respectful_no_jokes: false
+    notes: Open maidan framed by Art Deco and Victorian Gothic frontages.
+  - id: wankhede-stadium
+    name: Wankhede Stadium
+    osm_name_query: Wankhede Stadium
+    lat: null
+    lon: null
+    importance: 9
+    model: null
+    collision_proxy: null
+    height_override_m: null
+    respectful_no_jokes: false
+    notes: Cricket stadium near Churchgate and Marine Drive.
+  - id: marine-drive-promenade
+    name: Marine Drive Promenade with Tetrapods
+    osm_name_query: Marine Drive
+    lat: null
+    lon: null
+    importance: 10
+    model: null
+    collision_proxy: null
+    height_override_m: null
+    respectful_no_jokes: false
+    notes: Curved coastal promenade, tetrapod seawall, and Queens Necklace lamp line.
+  - id: haji-ali-dargah
+    name: Haji Ali Dargah and Causeway
+    osm_name_query: Haji Ali Dargah
+    lat: null
+    lon: null
+    importance: 10
+    model: null
+    collision_proxy: null
+    height_override_m: null
+    respectful_no_jokes: true
+    notes: Religious landmark on islet connected by causeway; model respectfully.
+  - id: mahalaxmi-racecourse
+    name: Mahalaxmi Racecourse
+    osm_name_query: Mahalaxmi Racecourse
+    lat: null
+    lon: null
+    importance: 8
+    model: null
+    collision_proxy: null
+    height_override_m: null
+    respectful_no_jokes: false
+    notes: Large open oval ground in Mahalaxmi.
+  - id: worli-sea-face-sea-link-south
+    name: Worli Sea-Face and Sea Link South Pylon
+    osm_name_query: Bandra-Worli Sea Link
+    lat: null
+    lon: null
+    importance: 9
+    model: null
+    collision_proxy: null
+    height_override_m: null
+    respectful_no_jokes: false
+    notes: Southern landing and promenade anchor for the v1 slice.
+  - id: kemps-corner-flyover
+    name: Kemps Corner Flyover
+    osm_name_query: Kemps Corner Flyover
+    lat: null
+    lon: null
+    importance: 6
+    model: null
+    collision_proxy: null
+    height_override_m: null
+    respectful_no_jokes: false
+    notes: Iconic early road flyover connecting Pedder Road and Hughes Road.
+  - id: jj-flyover
+    name: JJ Flyover
+    osm_name_query: J.J. Flyover
+    lat: null
+    lon: null
+    importance: 7
+    model: null
+    collision_proxy: null
+    height_override_m: null
+    respectful_no_jokes: false
+    notes: Elevated arterial viaduct through South Mumbai.

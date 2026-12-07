@@ -1,0 +1,14 @@
+# Provenance log for every external dataset used by the pipeline.
+# Every dataset added in M1+ MUST append an entry matching the schema below:
+#
+# sources:
+#   - id: string                # stable short identifier (e.g. overture-buildings-2026-11)
+#     name: string              # human-readable dataset name
+#     version: string           # release id, extract date, or product version
+#     url: string               # canonical download or documentation URL
+#     licence: string           # SPDX or official licence name (e.g. ODbL-1.0, CDLA-Permissive-2.0)
+#     attribution: string       # exact attribution string for docs/CREDITS.md and UI footer
+#     retrieved_on: string      # ISO-8601 date (YYYY-MM-DD)
+#     notes: string             # scope, bbox, or special conditions
+
+sources: []

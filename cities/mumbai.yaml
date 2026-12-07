@@ -1,0 +1,57 @@
+id: mumbai
+name: Mumbai
+v1_slice: island-city-south
+crs: EPSG:32643
+bbox:
+  south: 18.89
+  north: 19.02
+  west: 72.80
+  east: 72.86
+smoke_bbox:
+  south: 18.917
+  north: 18.927
+  west: 72.828
+  east: 72.838
+origin:
+  lat: 18.955
+  lon: 72.83
+traffic_side: left
+tile_size_m: 256
+street_lamps:
+  primary_spacing_m: 30
+  secondary_spacing_m: 35
+  tertiary_spacing_m: 45
+  setback_m: 1.5
+quality_presets:
+  low:
+    render_scale: 0.75
+    draw_distance_m: 600
+    shadow_distance_m: 80
+    shadow_cascades: 1
+    traffic_density: 0.35
+    reflections: false
+  medium:
+    render_scale: 1.0
+    draw_distance_m: 1200
+    shadow_distance_m: 160
+    shadow_cascades: 2
+    traffic_density: 0.7
+    reflections: true
+  high:
+    render_scale: 1.0
+    draw_distance_m: 1800
+    shadow_distance_m: 240
+    shadow_cascades: 3
+    traffic_density: 1.0
+    reflections: true
+  ultra:
+    render_scale: 1.25
+    draw_distance_m: 2500
+    shadow_distance_m: 350
+    shadow_cascades: 4
+    traffic_density: 1.0
+    reflections: true
+config_files:
+  landmarks: mumbai/landmarks.yaml
+  redact: mumbai/redact.yaml
+  areas: mumbai/areas.yaml

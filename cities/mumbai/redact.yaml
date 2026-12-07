@@ -1,0 +1,17 @@
+# Redaction zones for restricted defence, naval, and port-restricted sites.
+#
+# Schema:
+#   city_id: string (must match cities/<city>.yaml id)
+#   zones: list of zone objects:
+#     - id: string (unique slug)
+#       reason: string (human-readable reason, e.g. naval dockyard / restricted port)
+#       category: defence | port_restricted | critical_infrastructure | other
+#       action: anonymous_block | omit
+#       polygon_wgs84: list of [lon, lat] closed ring coordinates (first == last)
+#       notes: string | null
+#
+# Matching buildings inside an `anonymous_block` zone are rendered with
+# archetype=generic, name=null, and no Overture place signage.
+
+city_id: mumbai
+zones: []

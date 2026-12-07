@@ -1,0 +1,28 @@
+# Dependencies and virtualenvs
+node_modules/
+pipeline/.venv/
+.venv/
+
+# Build and cache outputs
+web/dist/
+web/.vite/
+*.tsbuildinfo
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local secrets
+.env
+.env.local
+.env.*.local
+
+# Heavy raw and processed geospatial data (see data/.gitignore)
+data/raw/
+data/processed/
+
+# OS and editor noise
+.DS_Store
+Thumbs.db

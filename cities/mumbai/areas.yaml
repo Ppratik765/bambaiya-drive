@@ -1,0 +1,211 @@
+# Neighbourhood bounding polygons and building archetype / height priors.
+# Polygons are rough axis-aligned placeholders for M0 and must be refined in M1.
+
+city_id: mumbai
+areas:
+  - id: colaba
+    name: Colaba
+    status: TODO-refine
+    polygon_wgs84:
+      - [72.815, 18.895]
+      - [72.838, 18.895]
+      - [72.838, 18.926]
+      - [72.815, 18.926]
+      - [72.815, 18.895]
+    archetype_priors:
+      victorian_gothic: 0.25
+      art_deco: 0.20
+      midrise_concrete: 0.35
+      heritage_landmark: 0.10
+      generic: 0.10
+    typical_height_m:
+      min: 6.0
+      median: 16.0
+      max: 45.0
+
+  - id: fort
+    name: Fort
+    status: TODO-refine
+    polygon_wgs84:
+      - [72.828, 18.926]
+      - [72.845, 18.926]
+      - [72.845, 18.944]
+      - [72.828, 18.944]
+      - [72.828, 18.926]
+    archetype_priors:
+      victorian_gothic: 0.45
+      heritage_landmark: 0.15
+      midrise_concrete: 0.30
+      generic: 0.10
+    typical_height_m:
+      min: 8.0
+      median: 20.0
+      max: 55.0
+
+  - id: churchgate
+    name: Churchgate
+    status: TODO-refine
+    polygon_wgs84:
+      - [72.822, 18.926]
+      - [72.830, 18.926]
+      - [72.830, 18.940]
+      - [72.822, 18.940]
+      - [72.822, 18.926]
+    archetype_priors:
+      art_deco: 0.50
+      midrise_concrete: 0.30
+      highrise_glass: 0.10
+      heritage_landmark: 0.10
+    typical_height_m:
+      min: 10.0
+      median: 22.0
+      max: 60.0
+
+  - id: marine-drive
+    name: Marine Drive
+    status: TODO-refine
+    polygon_wgs84:
+      - [72.814, 18.925]
+      - [72.824, 18.925]
+      - [72.824, 18.954]
+      - [72.814, 18.954]
+      - [72.814, 18.925]
+    archetype_priors:
+      art_deco: 0.65
+      midrise_concrete: 0.25
+      highrise_glass: 0.10
+    typical_height_m:
+      min: 12.0
+      median: 22.0
+      max: 45.0
+
+  - id: nariman-point
+    name: Nariman Point
+    status: TODO-refine
+    polygon_wgs84:
+      - [72.818, 18.920]
+      - [72.828, 18.920]
+      - [72.828, 18.929]
+      - [72.818, 18.929]
+      - [72.818, 18.920]
+    archetype_priors:
+      highrise_glass: 0.70
+      midrise_concrete: 0.25
+      generic: 0.05
+    typical_height_m:
+      min: 20.0
+      median: 55.0
+      max: 110.0
+
+  - id: malabar-hill
+    name: Malabar Hill
+    status: TODO-refine
+    polygon_wgs84:
+      - [72.798, 18.946]
+      - [72.813, 18.946]
+      - [72.813, 18.967]
+      - [72.798, 18.967]
+      - [72.798, 18.946]
+    archetype_priors:
+      highrise_glass: 0.45
+      midrise_concrete: 0.40
+      generic: 0.15
+    typical_height_m:
+      min: 9.0
+      median: 32.0
+      max: 120.0
+
+  - id: girgaon
+    name: Girgaon
+    status: TODO-refine
+    polygon_wgs84:
+      - [72.812, 18.948]
+      - [72.826, 18.948]
+      - [72.826, 18.964]
+      - [72.812, 18.964]
+      - [72.812, 18.948]
+    archetype_priors:
+      chawl: 0.45
+      midrise_concrete: 0.40
+      informal: 0.10
+      religious: 0.05
+    typical_height_m:
+      min: 6.0
+      median: 14.0
+      max: 40.0
+
+  - id: haji-ali
+    name: Haji Ali
+    status: TODO-refine
+    polygon_wgs84:
+      - [72.806, 18.972]
+      - [72.818, 18.972]
+      - [72.818, 18.986]
+      - [72.806, 18.986]
+      - [72.806, 18.972]
+    archetype_priors:
+      highrise_glass: 0.45
+      midrise_concrete: 0.35
+      religious: 0.10
+      heritage_landmark: 0.10
+    typical_height_m:
+      min: 8.0
+      median: 28.0
+      max: 110.0
+
+  - id: mahalaxmi
+    name: Mahalaxmi
+    status: TODO-refine
+    polygon_wgs84:
+      - [72.816, 18.976]
+      - [72.830, 18.976]
+      - [72.830, 18.993]
+      - [72.816, 18.993]
+      - [72.816, 18.976]
+    archetype_priors:
+      highrise_glass: 0.45
+      midrise_concrete: 0.30
+      industrial: 0.15
+      informal: 0.10
+    typical_height_m:
+      min: 6.0
+      median: 26.0
+      max: 150.0
+
+  - id: lower-parel
+    name: Lower Parel
+    status: TODO-refine
+    polygon_wgs84:
+      - [72.822, 18.990]
+      - [72.838, 18.990]
+      - [72.838, 19.008]
+      - [72.822, 19.008]
+      - [72.822, 18.990]
+    archetype_priors:
+      highrise_glass: 0.50
+      industrial: 0.25
+      chawl: 0.15
+      informal: 0.10
+    typical_height_m:
+      min: 6.0
+      median: 35.0
+      max: 220.0
+
+  - id: worli
+    name: Worli
+    status: TODO-refine
+    polygon_wgs84:
+      - [72.810, 18.994]
+      - [72.826, 18.994]
+      - [72.826, 19.019]
+      - [72.810, 19.019]
+      - [72.810, 18.994]
+    archetype_priors:
+      highrise_glass: 0.45
+      midrise_concrete: 0.30
+      informal: 0.15
+      chawl: 0.10
+    typical_height_m:
+      min: 5.0
+      median: 30.0
+      max: 200.0
