@@ -1,7 +1,7 @@
 .PHONY: data-verify data-verify-smoke
 
 data-verify-smoke:
-	@echo data-verify-smoke: pending worker data-verifier
+	uv --directory pipeline run python -m sb_pipeline.validate --mode smoke
 
 data-verify:
-	@echo data-verify: pending worker data-verifier
+	uv --directory pipeline run python -m sb_pipeline.validate --mode full

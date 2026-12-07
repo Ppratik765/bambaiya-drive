@@ -1,0 +1,19 @@
+{
+  "city_id": "mumbai",
+  "landmarks": [
+    {
+      "id": "gateway-of-india",
+      "name": "Gateway of India",
+      "x": 271953.27084408037,
+      "y": 2093594.7972520492,
+      "building_id": "b-gateway"
+    },
+    {
+      "id": "taj-mahal-palace",
+      "name": "The Taj Mahal Palace",
+      "x": 271805.36120580987,
+      "y": 2093563.3934283585,
+      "building_id": "b-taj"
+    }
+  ]
+}
