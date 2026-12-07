@@ -75,12 +75,22 @@ Read AGENTS.md, docs/PLAN.md (sections 5.3, 5.4, 6, 7.1, 11), cities/mumbai.yaml
 
 TEAM: 3 workers + 1 verifier + the coordinator. Use a separate git working copy and branch per agent (swarm/m1-<name>). Do not edit files outside your owned paths. Commit often; the coordinator integrates into `main` at the end.
 
+STEP 0 (coordinator, BEFORE spawning any worker; commit to `main` and have workers branch from it)
+- pipeline/pyproject.toml currently has no geospatial dependencies, and it is a shared file. Add all of these yourself now, run `uv --directory pipeline sync`, make sure `make verify` still passes, and commit: duckdb, geopandas, shapely, pyarrow, rasterio, numpy, pandas, requests, pystac-client, planetary-computer (optional), matplotlib, pyosmium (or osmium), tqdm. Prefer pure wheels; do not require a system GDAL.
+- Workers must NOT edit pyproject.toml/uv.lock. If a worker needs another dependency it posts on the board and the coordinator adds it.
+- Fill in the `data-smoke`, `data` and `data-verify` placeholder targets in the Makefile so they call `data-buildings`, `data-roads`, `data-env` (and the *-smoke variants) and `data-verify`; the workers only add their own sub-targets in separate included files (pipeline/make/<worker>.mk) to avoid Makefile conflicts.
+
+ENVIRONMENT (from the M0 status)
+- The author's machine is Windows, 7.7 GB RAM, Intel Iris Plus iGPU. Keep pipeline memory under about 4 GB: stream/chunk Parquet and rasters (windowed rasterio reads, DuckDB with a memory_limit setting, process by 256 m tile or km-sized chunks), never load the whole India extract.
+- The osmium command-line tool is awkward on Windows. Use pyosmium, or chunked Overpass queries, and document the choice. Use pathlib everywhere and no shell-only tricks; commands must work in both PowerShell and bash.
+- Python is 3.13 via uv: if a wheel is missing for a dependency, say so on the board rather than compiling from source.
+
 SHARED RULES
 - All vector outputs are GeoParquet in EPSG:32643 and must validate against contracts/*.schema.json. Rasters are GeoTIFF in EPSG:32643.
 - Outputs go to data/processed/ (gitignored). Raw downloads go to data/raw/ (gitignored). Commit only code, tests, small fixtures (<= 2 MB total under pipeline/tests/fixtures/), and docs.
 - Pin every dataset version in data/SOURCES.yaml (Overture release id, OSM extract date, DEM product, Sentinel scene ids). Append only your own entries to that file.
 - Idempotent, cached, deterministic. Respect rate limits (Overpass at most 1 request per 2 s, descriptive user agent).
-- First run everything on the smoke bbox (`make data-smoke`, about 1 km2 around the Gateway of India / Colaba Causeway), then the full bbox (`make data`). Each worker adds its own make targets: `data-buildings`, `data-roads`, `data-env` (and *-smoke variants). The coordinator wires them into `make data` / `make data-smoke` at integration.
+- First run everything on the smoke bbox (`make data-smoke`, about 1 km2 around the Gateway of India / Colaba Causeway), then the full bbox (`make data`). Each worker adds its own make targets: `data-buildings`, `data-roads`, `data-env` (and *-smoke variants). The coordinator wires them into `make data` / `make data-smoke` in Step 0, so each worker's targets simply start working when they land.
 
 WORKER `buildings` (owns pipeline/src/sb_pipeline/buildings/**, pipeline/tests/buildings/**)
 1. Fetch Overture buildings, building_part and places for the bbox with DuckDB against the pinned public release (use the newest release you can reach and record its id).
@@ -154,7 +164,7 @@ WORKER `streamer` (owns web/src/world/**, web/src/core/**, web/tests/world/**)
 6. Free-fly through the fixture world must be smooth; with the real world at integration the target is the budgets in PLAN section 5.8.
 
 WORKER `look` (owns web/src/render/**, web/src/weather/**, web/tests/render/**)
-1. Renderer pipeline: sRGB, tone mapping, cascaded shadow maps with configurable distance, quality presets (Low/Medium/High/Ultra) as pure config objects.
+1. Renderer pipeline: sRGB, tone mapping, cascaded shadow maps with configurable distance, quality presets (Low/Medium/High/Ultra) as pure config objects. Keep WebGLRenderer + ShaderMaterial/onBeforeCompile (as in M0) unless docs/decisions contains an accepted ADR that switches to WebGPURenderer + TSL; do not switch on your own.
 2. Procedural sky with a single time-of-day uniform driving sun, moon, stars, ambient light and coastal haze/fog; sunset over the sea should look good because Marine Drive faces west.
 3. Materials as ShaderMaterial or onBeforeCompile extensions that read the vertex attributes defined in the contract: building material with archetype palette and procedural windows (day: subtle reflection; night: emissive lit windows by seed), roof variants (flat, tarp, corrugated), wetness uniform for later rain; road material (asphalt and concrete variants, lane markings from UVs, wetness); terrain material (macrocolor + detail noise); sea material (animated normals/Gerstner, foam at shore, depth tint, sky reflection).
 4. Weather scaffolding: wetness uniform, fog density control, rain particle placeholder (GPU points). Real weather content comes in M5.
