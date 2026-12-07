@@ -1,4 +1,9 @@
-.PHONY: verify dev build data-smoke data data-verify bench
+.PHONY: verify dev build data-smoke data data-verify data-verify-smoke bench data-buildings-smoke data-buildings data-roads-smoke data-roads data-env-smoke data-env
+
+-include pipeline/make/buildings.mk
+-include pipeline/make/roads.mk
+-include pipeline/make/terrain-env.mk
+-include pipeline/make/validate.mk
 
 verify:
 	pnpm --dir web run lint
@@ -20,11 +25,6 @@ build:
 bench: build
 	node scripts/bench.mjs
 
-data-smoke:
-	@echo data-smoke: not implemented in M0 - scheduled for M1
+data-smoke: data-buildings-smoke data-roads-smoke data-env-smoke
 
-data:
-	@echo data: not implemented in M0 - scheduled for M1
-
-data-verify:
-	@echo data-verify: not implemented in M0 - scheduled for M1
+data: data-buildings data-roads data-env
