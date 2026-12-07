@@ -1,7 +1,7 @@
 .PHONY: data-roads-smoke data-roads
 
 data-roads-smoke:
-	@echo data-roads-smoke: pending worker roads
+	uv --directory pipeline run python -m sb_pipeline.roads --city cities/mumbai.yaml --smoke
 
 data-roads:
-	@echo data-roads: pending worker roads
+	uv --directory pipeline run python -m sb_pipeline.roads --city cities/mumbai.yaml

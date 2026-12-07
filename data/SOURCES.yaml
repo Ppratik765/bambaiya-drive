@@ -11,4 +11,12 @@
 #     retrieved_on: string      # ISO-8601 date (YYYY-MM-DD)
 #     notes: string             # scope, bbox, or special conditions
 
-sources: []
+sources:
+  - id: osm-geofabrik-western-zone-261206
+    name: OpenStreetMap India Western Zone Extract (Geofabrik)
+    version: "261206"
+    url: https://download.geofabrik.de/asia/india/western-zone/western-zone-261206.osm.pbf
+    licence: ODbL-1.0
+    attribution: "© OpenStreetMap contributors"
+    retrieved_on: "2026-12-08"
+    notes: "Stream-clipped via pyosmium to Mumbai bbox (+450 m margin) for roads, rail, signals, crossings, turn restrictions, and street lamps."
