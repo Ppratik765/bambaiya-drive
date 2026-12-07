@@ -1,0 +1,24 @@
+city_id: mumbai
+zones:
+  - id: test-anon-apollo
+    reason: Test anonymous_block redaction zone covering Taj Mahal Palace footprint
+    category: defence
+    action: anonymous_block
+    polygon_wgs84:
+      - [72.8325, 18.9212]
+      - [72.8339, 18.9212]
+      - [72.8339, 18.9225]
+      - [72.8325, 18.9225]
+      - [72.8325, 18.9212]
+    notes: Synthetic test zone for unit tests only.
+  - id: test-omit-corner
+    reason: Test omit redaction zone
+    category: port_restricted
+    action: omit
+    polygon_wgs84:
+      - [72.8342, 18.9215]
+      - [72.8350, 18.9215]
+      - [72.8350, 18.9224]
+      - [72.8342, 18.9224]
+      - [72.8342, 18.9215]
+    notes: Synthetic test zone covering Gateway of India for omit test.
