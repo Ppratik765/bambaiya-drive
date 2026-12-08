@@ -10,6 +10,11 @@ export default defineConfig({
   define: {
     __DEFAULT_WORLD_DIR__: JSON.stringify(HAS_FULL_WORLD ? 'world' : 'world-fixture'),
   },
+  server: {
+    watch: {
+      ignored: ['**/public/world/**'],
+    },
+  },
   build: {
     target: 'es2022',
     sourcemap: false,

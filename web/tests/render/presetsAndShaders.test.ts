@@ -243,12 +243,14 @@ describe('Headless WebGL2 shader compilation', () => {
       const playwrightMod = requireFromWeb('playwright-core') as typeof Playwright;
 
       const viteServer = await createServer({
+        configFile: false,
         root: WEB_DIR,
         publicDir: false,
         logLevel: 'silent',
         server: {
           middlewareMode: true,
           hmr: false,
+          watch: null,
         },
         appType: 'custom',
       });
@@ -307,11 +309,11 @@ describe('Headless WebGL2 shader compilation', () => {
           }
         });
 
-        await page.goto(url, { waitUntil: 'domcontentloaded' });
+        await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
         await page.waitForFunction(
           () => Boolean((window as unknown as Record<string, unknown>).__SHADER_TEST_DONE__),
           null,
-          { timeout: 15000 },
+          { timeout: 30000 },
         );
 
         const result = await page.evaluate(() => {
