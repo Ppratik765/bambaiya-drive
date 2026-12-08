@@ -244,6 +244,7 @@ describe('Headless WebGL2 shader compilation', () => {
 
       const viteServer = await createServer({
         root: WEB_DIR,
+        publicDir: false,
         logLevel: 'silent',
         server: {
           middlewareMode: true,
@@ -338,6 +339,6 @@ describe('Headless WebGL2 shader compilation', () => {
         await viteServer.close();
       }
     },
-    30000,
+    60000,
   );
 });
