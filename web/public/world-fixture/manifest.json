@@ -1,0 +1,2069 @@
+{
+  "version": 1,
+  "city_id": "mumbai",
+  "crs": "EPSG:32643",
+  "origin": {
+    "lat": 18.955,
+    "lon": 72.83,
+    "utm_easting": 271503.014,
+    "utm_northing": 2097254.31
+  },
+  "tile_size_m": 256,
+  "traffic_side": "left",
+  "content_hash": "dc398a2e41275c04",
+  "lod_thresholds": {
+    "lod0_max_m": 400,
+    "lod1_max_m": 1200,
+    "lod2_max_m": 2500,
+    "hysteresis_m": 40
+  },
+  "bounds": {
+    "min_tx": -2,
+    "max_tx": 3,
+    "min_tz": 11,
+    "max_tz": 16
+  },
+  "tiles": [
+    {
+      "tx": -2,
+      "tz": 11,
+      "bounds_local": {
+        "min_x": -512,
+        "max_x": -256,
+        "min_z": 2816,
+        "max_z": 3072
+      },
+      "has_land": true,
+      "has_water": false,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-2_11/l0_terrain.glb",
+              "bytes": 9864,
+              "sha256": "975c37340bf77117a6fd47420f929e48c5dcaa9a9e0b1cb4932d68f82f8a6d61",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_-2_11/macrocolor.webp",
+              "bytes": 70,
+              "sha256": "2656b08e4069342123cd71d60b15c54b46aa57c1e4a662ce602a430d08eba2f2"
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_-2_11/l0_collider.glb",
+              "bytes": 3276,
+              "sha256": "68fa12a732e9fa7a070dd4969e044140ba298dbfbe70629a6fd1011e345e1d58",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 13210
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-2_11/l1_terrain.glb",
+              "bytes": 3352,
+              "sha256": "83c7cfd0cc0f798d83eae2cf590994c4340cb450c0239010643245d835605111",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3352
+        }
+      }
+    },
+    {
+      "tx": -2,
+      "tz": 12,
+      "bounds_local": {
+        "min_x": -512,
+        "max_x": -256,
+        "min_z": 3072,
+        "max_z": 3328
+      },
+      "has_land": true,
+      "has_water": false,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-2_12/l0_terrain.glb",
+              "bytes": 10584,
+              "sha256": "5449ccab80b7e969102a254909ff79cc76d93a795d92a7ca81d6ee0929740a72",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_-2_12/macrocolor.webp",
+              "bytes": 78,
+              "sha256": "f5948839bd903c1a24c6403b900550cd1f5d8faebf811cf03238e49efcfe2de7"
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_-2_12/l0_collider.glb",
+              "bytes": 3468,
+              "sha256": "402f9103934579289b43566a236184ef70edd26696e29fe75a04f4b8b58d9b3d",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 14130
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-2_12/l1_terrain.glb",
+              "bytes": 3396,
+              "sha256": "bde41fe7989d3348cc1c05302dfbded198e70e4be27a23bade5dc61bcd442b8a",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3396
+        }
+      }
+    },
+    {
+      "tx": -2,
+      "tz": 13,
+      "bounds_local": {
+        "min_x": -512,
+        "max_x": -256,
+        "min_z": 3328,
+        "max_z": 3584
+      },
+      "has_land": true,
+      "has_water": false,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-2_13/l0_terrain.glb",
+              "bytes": 10584,
+              "sha256": "f9528daf72c110bc343574de6ff026d68dd295682813d91d2101a6f4b7556a94",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_-2_13/macrocolor.webp",
+              "bytes": 78,
+              "sha256": "f5948839bd903c1a24c6403b900550cd1f5d8faebf811cf03238e49efcfe2de7"
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_-2_13/l0_collider.glb",
+              "bytes": 3468,
+              "sha256": "331a4805b22d5b6adcb8baa434a058642f67266771b3096ec8b114150b4a116f",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 14130
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-2_13/l1_terrain.glb",
+              "bytes": 3392,
+              "sha256": "09d0dee5408693e7d6714de2c62f25cd77a1cf74ad8e7cd89ad419ec7751cbea",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3392
+        }
+      }
+    },
+    {
+      "tx": -2,
+      "tz": 14,
+      "bounds_local": {
+        "min_x": -512,
+        "max_x": -256,
+        "min_z": 3584,
+        "max_z": 3840
+      },
+      "has_land": true,
+      "has_water": false,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-2_14/l0_terrain.glb",
+              "bytes": 10584,
+              "sha256": "3b02c0e0328038e18fd5cde3b6f1b3568337e12089e011eb76c422fd73d879d3",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_-2_14/macrocolor.webp",
+              "bytes": 78,
+              "sha256": "f5948839bd903c1a24c6403b900550cd1f5d8faebf811cf03238e49efcfe2de7"
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_-2_14/l0_collider.glb",
+              "bytes": 3468,
+              "sha256": "b522b4554db45645b9d708bbb607fb09778c87e2cba01742064dee2e828c9750",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 14130
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-2_14/l1_terrain.glb",
+              "bytes": 3392,
+              "sha256": "e1946da360c455706ce0abbeb90f185c8b994ea3fc3f9175a11519b3b017ff33",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3392
+        }
+      }
+    },
+    {
+      "tx": -2,
+      "tz": 15,
+      "bounds_local": {
+        "min_x": -512,
+        "max_x": -256,
+        "min_z": 3840,
+        "max_z": 4096
+      },
+      "has_land": true,
+      "has_water": false,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-2_15/l0_terrain.glb",
+              "bytes": 10584,
+              "sha256": "e06e7f378a0ef0bb2208ff62ed7f526811134922f56bb3633a1c6100a5be5dc5",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_-2_15/macrocolor.webp",
+              "bytes": 78,
+              "sha256": "f5948839bd903c1a24c6403b900550cd1f5d8faebf811cf03238e49efcfe2de7"
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_-2_15/l0_collider.glb",
+              "bytes": 3468,
+              "sha256": "454f881e3f2ad575bdc0682722bad72559fd8925e3ffd893cf3e6cf114841c74",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 14130
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-2_15/l1_terrain.glb",
+              "bytes": 3392,
+              "sha256": "021ecfc5b203d8b835ed0772cc7f9bddb04a6abb4a035efb9de4984dfb5a7700",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3392
+        }
+      }
+    },
+    {
+      "tx": -2,
+      "tz": 16,
+      "bounds_local": {
+        "min_x": -512,
+        "max_x": -256,
+        "min_z": 4096,
+        "max_z": 4352
+      },
+      "has_land": true,
+      "has_water": false,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-2_16/l0_terrain.glb",
+              "bytes": 10572,
+              "sha256": "c9984f688e94916e0587b0d2880ca480b69ac042d949a5f7e4677743eaf3002f",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_-2_16/macrocolor.webp",
+              "bytes": 92,
+              "sha256": "d748d9577b17d1a09e441654438d73d4ef6b0be5f03f7179611ac5feba29229b"
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_-2_16/l0_collider.glb",
+              "bytes": 3448,
+              "sha256": "779fb666a51ff1a5dac3a3818d2e0e8cba8b7e34f090d5ace162faa0123081d1",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 14112
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-2_16/l1_terrain.glb",
+              "bytes": 3412,
+              "sha256": "3a205e1db481d63f4537f6df5f20404eac1daa3857564854ff86e708e07ef8cd",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3412
+        }
+      }
+    },
+    {
+      "tx": -1,
+      "tz": 11,
+      "bounds_local": {
+        "min_x": -256,
+        "max_x": 0,
+        "min_z": 2816,
+        "max_z": 3072
+      },
+      "has_land": true,
+      "has_water": false,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-1_11/l0_terrain.glb",
+              "bytes": 9864,
+              "sha256": "16a58fdebfc40ceb8f9de5694f96a70ad3acef5eafe2c3d3003069fa7609cd95",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_-1_11/macrocolor.webp",
+              "bytes": 70,
+              "sha256": "1ade600b6ad91cbdf76c4c5c695e87e074d6d7874888192f2249d132c4c3907a"
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_-1_11/l0_collider.glb",
+              "bytes": 3280,
+              "sha256": "c4a1b5b58f388070007d97a90e9ce81bef86d30fd61c781a06aac5675e78d1dc",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 13214
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-1_11/l1_terrain.glb",
+              "bytes": 3348,
+              "sha256": "683d3fdf8651a8b3b0081d4dd9564e30d45b260437b87a8619fd8b67ba98a2e6",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3348
+        }
+      }
+    },
+    {
+      "tx": -1,
+      "tz": 12,
+      "bounds_local": {
+        "min_x": -256,
+        "max_x": 0,
+        "min_z": 3072,
+        "max_z": 3328
+      },
+      "has_land": true,
+      "has_water": false,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-1_12/l0_terrain.glb",
+              "bytes": 10576,
+              "sha256": "9dde8f26150dc9e2105a688f06986035d62bdcb2590080b3f402709b1398d54e",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_-1_12/macrocolor.webp",
+              "bytes": 64,
+              "sha256": "c71de869e0c38215732c8d257fcc5acc7c2bbdac0dc125c9b3d8df39392f2a49"
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_-1_12/l0_collider.glb",
+              "bytes": 3472,
+              "sha256": "d3f983285db79fbc975e8191f36d45326b02328fccebcdce5cf4685113d1d37a",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 14112
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-1_12/l1_terrain.glb",
+              "bytes": 3392,
+              "sha256": "9efb8544cc919d34ae9e17f636ef9c9d7165cebc29c9cc35e3e774482a773681",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3392
+        }
+      }
+    },
+    {
+      "tx": -1,
+      "tz": 13,
+      "bounds_local": {
+        "min_x": -256,
+        "max_x": 0,
+        "min_z": 3328,
+        "max_z": 3584
+      },
+      "has_land": true,
+      "has_water": false,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-1_13/l0_terrain.glb",
+              "bytes": 10576,
+              "sha256": "884878f7d05e708b7fc4ca9a78d7b61ecabae4d2f7bceec835afee2c5dd08553",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_-1_13/macrocolor.webp",
+              "bytes": 64,
+              "sha256": "c71de869e0c38215732c8d257fcc5acc7c2bbdac0dc125c9b3d8df39392f2a49"
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_-1_13/l0_collider.glb",
+              "bytes": 3472,
+              "sha256": "5d17db65f77dac7d8fc7291c515b10001060cef542d06550bb9eb33d9220701f",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 14112
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-1_13/l1_terrain.glb",
+              "bytes": 3392,
+              "sha256": "2c17180d39ef295ad18561a485463d15669f7af56242a25269bd0fbef0a110e4",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3392
+        }
+      }
+    },
+    {
+      "tx": -1,
+      "tz": 14,
+      "bounds_local": {
+        "min_x": -256,
+        "max_x": 0,
+        "min_z": 3584,
+        "max_z": 3840
+      },
+      "has_land": true,
+      "has_water": false,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-1_14/l0_terrain.glb",
+              "bytes": 10636,
+              "sha256": "394bd647baa29a3c65ef83061d4c8b2e3da5478f7d638f8ae5133328eaaf9e9e",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_-1_14/macrocolor.webp",
+              "bytes": 64,
+              "sha256": "c71de869e0c38215732c8d257fcc5acc7c2bbdac0dc125c9b3d8df39392f2a49"
+            },
+            {
+              "kind": "roads_glb",
+              "path": "tiles/t_-1_14/l0_roads.glb",
+              "bytes": 5012,
+              "sha256": "f89a130a63638053f6035f34c5ec36fe76cbbc232d77ca72445dd766bb69daa1",
+              "triangles": 114
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_-1_14/l0_collider.glb",
+              "bytes": 3472,
+              "sha256": "c311d79de956b7479ad29cc96a4091ddd399453d9535a9d1ef86a3740129a392",
+              "triangles": 512
+            },
+            {
+              "kind": "lamps_bin",
+              "path": "tiles/t_-1_14/lamps.bin",
+              "bytes": 88,
+              "sha256": "4aa1219d89b13182e03c55cf3d5ceed6f7b335e0cbef6932f2b8428bff9128fa"
+            },
+            {
+              "kind": "roadgraph_json",
+              "path": "tiles/t_-1_14/roadgraph.json",
+              "bytes": 904,
+              "sha256": "3d6797514b45e280905cf58af55e63b6236610f2ff82c4a6df17680697085391"
+            }
+          ],
+          "total_bytes": 20176
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-1_14/l1_terrain.glb",
+              "bytes": 3392,
+              "sha256": "7b9634ea1f49dcc87cd88654615119a7c5f5d805faf41391871d86e51c4f58c8",
+              "triangles": 192
+            },
+            {
+              "kind": "roads_glb",
+              "path": "tiles/t_-1_14/l1_roads.glb",
+              "bytes": 2536,
+              "sha256": "b9b35eaa4130c6348013ed60eef323815751aa87811f40c642d15a8eb6650628",
+              "triangles": 18
+            }
+          ],
+          "total_bytes": 5928
+        }
+      }
+    },
+    {
+      "tx": -1,
+      "tz": 15,
+      "bounds_local": {
+        "min_x": -256,
+        "max_x": 0,
+        "min_z": 3840,
+        "max_z": 4096
+      },
+      "has_land": true,
+      "has_water": false,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-1_15/l0_terrain.glb",
+              "bytes": 10576,
+              "sha256": "415024d8e76cd20febe81d507b4e2b81205f4d8eb9f446b7afc8308219165bad",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_-1_15/macrocolor.webp",
+              "bytes": 64,
+              "sha256": "c71de869e0c38215732c8d257fcc5acc7c2bbdac0dc125c9b3d8df39392f2a49"
+            },
+            {
+              "kind": "buildings_glb",
+              "path": "tiles/t_-1_15/l0_buildings.glb",
+              "bytes": 8344,
+              "sha256": "d29c50ab334e68e3fc6cd86778842eeb20c2a1e2dd6219ab9a6a7537c223db88",
+              "triangles": 20
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_-1_15/l0_collider.glb",
+              "bytes": 4984,
+              "sha256": "977645f6bcd843a8b3e785814fe867af1684adce37a5677cc9bb969fce9471b6",
+              "triangles": 532
+            }
+          ],
+          "total_bytes": 23968
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-1_15/l1_terrain.glb",
+              "bytes": 3392,
+              "sha256": "1a1cc9c4ebbee1c5f7c92c496f12c1280318d1de482c82b81bc36ef72d6fc6dd",
+              "triangles": 192
+            },
+            {
+              "kind": "buildings_glb",
+              "path": "tiles/t_-1_15/l1_buildings.glb",
+              "bytes": 8344,
+              "sha256": "7d8ec3d58bba96709c4069f87a2fc47af7cb3b2b1e6cbd1a046ee1806621eadf",
+              "triangles": 20
+            }
+          ],
+          "total_bytes": 11736
+        },
+        "l2": {
+          "files": [
+            {
+              "kind": "buildings_glb",
+              "path": "tiles/t_-1_15/l2_buildings.glb",
+              "bytes": 8344,
+              "sha256": "c32e5cfc8223f35b0f0a969f83d0d5028871410332abd6caad5e249694723355",
+              "triangles": 20
+            }
+          ],
+          "total_bytes": 8344
+        }
+      }
+    },
+    {
+      "tx": -1,
+      "tz": 16,
+      "bounds_local": {
+        "min_x": -256,
+        "max_x": 0,
+        "min_z": 4096,
+        "max_z": 4352
+      },
+      "has_land": true,
+      "has_water": false,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-1_16/l0_terrain.glb",
+              "bytes": 10556,
+              "sha256": "b1e011a484a646e700b9d942f5d034bc309c21821f0be7fc680c3b8f49ad7f83",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_-1_16/macrocolor.webp",
+              "bytes": 84,
+              "sha256": "8d74e9c1730f10617598f3f3868b29e44ffc06b38d4f0046a600980554ec0457"
+            },
+            {
+              "kind": "roads_glb",
+              "path": "tiles/t_-1_16/l0_roads.glb",
+              "bytes": 2428,
+              "sha256": "2f8a2d8f1430ba4b23672401997957fdb56fcbec8fd9527aa8af83ef5e39212b",
+              "triangles": 2
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_-1_16/l0_collider.glb",
+              "bytes": 3448,
+              "sha256": "75c94a07e33759562e126a001704cfa9907fe95d8bdfa26ffb42a1e0f884c769",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 16516
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_-1_16/l1_terrain.glb",
+              "bytes": 3412,
+              "sha256": "0bda2b4950c04a0da714c8828b80af1ea0d0521a1a2cfac93d9587231d7f2cae",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3412
+        }
+      }
+    },
+    {
+      "tx": 0,
+      "tz": 11,
+      "bounds_local": {
+        "min_x": 0,
+        "max_x": 256,
+        "min_z": 2816,
+        "max_z": 3072
+      },
+      "has_land": true,
+      "has_water": false,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_0_11/l0_terrain.glb",
+              "bytes": 9860,
+              "sha256": "d2abfbc4e590f81b87281a9f915bf22ed22182735ffecc255a4eac0f8f073f22",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_0_11/macrocolor.webp",
+              "bytes": 70,
+              "sha256": "1ade600b6ad91cbdf76c4c5c695e87e074d6d7874888192f2249d132c4c3907a"
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_0_11/l0_collider.glb",
+              "bytes": 3276,
+              "sha256": "305253197f09c66b45e9130c9af12880cd0887896b2bad78010edfbeea290295",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 13206
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_0_11/l1_terrain.glb",
+              "bytes": 3348,
+              "sha256": "6a63846911eb5263deb1b7ffd563571a61686dd7dae1672826235e8e3c93585d",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3348
+        }
+      }
+    },
+    {
+      "tx": 0,
+      "tz": 12,
+      "bounds_local": {
+        "min_x": 0,
+        "max_x": 256,
+        "min_z": 3072,
+        "max_z": 3328
+      },
+      "has_land": true,
+      "has_water": false,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_0_12/l0_terrain.glb",
+              "bytes": 10572,
+              "sha256": "9580e19c066858f85bb529aae52266b832230f86dffefd5ecf1cd60621112d87",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_0_12/macrocolor.webp",
+              "bytes": 64,
+              "sha256": "c71de869e0c38215732c8d257fcc5acc7c2bbdac0dc125c9b3d8df39392f2a49"
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_0_12/l0_collider.glb",
+              "bytes": 3472,
+              "sha256": "950bb946ff4c5f98955b285aca046ec86da2bb8a8388f460abba101d8298f6dd",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 14108
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_0_12/l1_terrain.glb",
+              "bytes": 3392,
+              "sha256": "2e3534ff7ee47d333a5bf61b0aa5dd73ba1bd99b890f20a0f38815ba16c7477e",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3392
+        }
+      }
+    },
+    {
+      "tx": 0,
+      "tz": 13,
+      "bounds_local": {
+        "min_x": 0,
+        "max_x": 256,
+        "min_z": 3328,
+        "max_z": 3584
+      },
+      "has_land": true,
+      "has_water": false,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_0_13/l0_terrain.glb",
+              "bytes": 10624,
+              "sha256": "35a1c0ac668344abd3bbadbee04e1748bbb53838aeaf6d62b82815c715ed00a8",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_0_13/macrocolor.webp",
+              "bytes": 64,
+              "sha256": "c71de869e0c38215732c8d257fcc5acc7c2bbdac0dc125c9b3d8df39392f2a49"
+            },
+            {
+              "kind": "roads_glb",
+              "path": "tiles/t_0_13/l0_roads.glb",
+              "bytes": 5952,
+              "sha256": "67537df7c5e229bcdceedab6f2eaabf89bb3c60272524fe8c7f5372acbb367a3",
+              "triangles": 228
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_0_13/l0_collider.glb",
+              "bytes": 3472,
+              "sha256": "d0184c82f1fcc7a5e53146c556bab83bee9a6e1fdc1e5431ce15f87654880bfd",
+              "triangles": 512
+            },
+            {
+              "kind": "roadgraph_json",
+              "path": "tiles/t_0_13/roadgraph.json",
+              "bytes": 712,
+              "sha256": "14dd6411d0df78218822664028a1b682a2389a6936295ea86199df1c0b9097ca"
+            }
+          ],
+          "total_bytes": 20824
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_0_13/l1_terrain.glb",
+              "bytes": 3396,
+              "sha256": "7a1dbad1dbc45abca3386e80d19ada8f3903be81ad7a7ee57daad13782e040cc",
+              "triangles": 192
+            },
+            {
+              "kind": "roads_glb",
+              "path": "tiles/t_0_13/l1_roads.glb",
+              "bytes": 2752,
+              "sha256": "b563269b7ca52a1fe4f3725db001b1b071b07421e6010884c20a08a1d2c5ed5a",
+              "triangles": 38
+            }
+          ],
+          "total_bytes": 6148
+        }
+      }
+    },
+    {
+      "tx": 0,
+      "tz": 14,
+      "bounds_local": {
+        "min_x": 0,
+        "max_x": 256,
+        "min_z": 3584,
+        "max_z": 3840
+      },
+      "has_land": true,
+      "has_water": false,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_0_14/l0_terrain.glb",
+              "bytes": 10740,
+              "sha256": "950687342a6a5dbb78cceb032706c89fe2a81f4f19f80a3db31212fbe44ce24d",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_0_14/macrocolor.webp",
+              "bytes": 64,
+              "sha256": "c71de869e0c38215732c8d257fcc5acc7c2bbdac0dc125c9b3d8df39392f2a49"
+            },
+            {
+              "kind": "roads_glb",
+              "path": "tiles/t_0_14/l0_roads.glb",
+              "bytes": 11044,
+              "sha256": "b6884d63c1baed12cda3c1691ffc8b3bf14c72b6905c26c3de0015ebdaf85bcd",
+              "triangles": 686
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_0_14/l0_collider.glb",
+              "bytes": 3464,
+              "sha256": "a0c9d59c87006bf9dd7716157d096b5ab2cf47ecc2bc31b6fd9f86423b8d175e",
+              "triangles": 512
+            },
+            {
+              "kind": "lamps_bin",
+              "path": "tiles/t_0_14/lamps.bin",
+              "bytes": 208,
+              "sha256": "915ef6cc0a35af6096cba325fd71d81f591e1e4aa3d4b72cb59f4ae75b939a83"
+            },
+            {
+              "kind": "props_bin",
+              "path": "tiles/t_0_14/props.bin",
+              "bytes": 40,
+              "sha256": "99ddd1637a92e172fcd7d734fcca9867f735d9a0032ef9ac8aad36c99766ce33"
+            },
+            {
+              "kind": "roadgraph_json",
+              "path": "tiles/t_0_14/roadgraph.json",
+              "bytes": 1997,
+              "sha256": "79ff9b2012a4ce24a6839973e2f84fc0a4db7c155be2bf2510bb8af7e012d014"
+            }
+          ],
+          "total_bytes": 27557
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_0_14/l1_terrain.glb",
+              "bytes": 3396,
+              "sha256": "a919819052a5bdf9aeb9d988831078b3569e26d8c6f72cab30a998796f02d504",
+              "triangles": 192
+            },
+            {
+              "kind": "roads_glb",
+              "path": "tiles/t_0_14/l1_roads.glb",
+              "bytes": 3352,
+              "sha256": "0458410988926f105b52f38fe9f20d46d326e013ee903c94b984f621e8d800fb",
+              "triangles": 114
+            }
+          ],
+          "total_bytes": 6748
+        }
+      }
+    },
+    {
+      "tx": 0,
+      "tz": 15,
+      "bounds_local": {
+        "min_x": 0,
+        "max_x": 256,
+        "min_z": 3840,
+        "max_z": 4096
+      },
+      "has_land": true,
+      "has_water": false,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_0_15/l0_terrain.glb",
+              "bytes": 10612,
+              "sha256": "287bac97bf57bb9805cdb8da029a359e6a50070df58be2876e59adb852584a9b",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_0_15/macrocolor.webp",
+              "bytes": 64,
+              "sha256": "c71de869e0c38215732c8d257fcc5acc7c2bbdac0dc125c9b3d8df39392f2a49"
+            },
+            {
+              "kind": "roads_glb",
+              "path": "tiles/t_0_15/l0_roads.glb",
+              "bytes": 5004,
+              "sha256": "f9f8d09bd1ea75aadab4e6aa4191103772dad63f8e40ba25646529975a4d2690",
+              "triangles": 96
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_0_15/l0_collider.glb",
+              "bytes": 3468,
+              "sha256": "a0a6294d62cb7598a57f0b5514b182a6953cb10c781bbb72ee5c203ed7b9eef9",
+              "triangles": 512
+            },
+            {
+              "kind": "trees_bin",
+              "path": "tiles/t_0_15/trees.bin",
+              "bytes": 376,
+              "sha256": "1ba0c994d91b1ba61af5a3ca25dd00aaf547306472cfac4a14c44f5230ca71b6"
+            },
+            {
+              "kind": "roadgraph_json",
+              "path": "tiles/t_0_15/roadgraph.json",
+              "bytes": 712,
+              "sha256": "55e87a55dd70379f081ef81e13df7ccdcf1c38d4c8d45bcc7dccf442154b3988"
+            }
+          ],
+          "total_bytes": 20236
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_0_15/l1_terrain.glb",
+              "bytes": 3396,
+              "sha256": "d57e8fcb1df4c6d5c6ba0a184c082a5c0e85df87d4c08725fa11e5f8b83dc0d0",
+              "triangles": 192
+            },
+            {
+              "kind": "roads_glb",
+              "path": "tiles/t_0_15/l1_roads.glb",
+              "bytes": 2568,
+              "sha256": "0ec0959a1d7e68831e943317d5c731dc627e2f0770ed98204d064abad6624ac1",
+              "triangles": 16
+            }
+          ],
+          "total_bytes": 5964
+        }
+      }
+    },
+    {
+      "tx": 0,
+      "tz": 16,
+      "bounds_local": {
+        "min_x": 0,
+        "max_x": 256,
+        "min_z": 4096,
+        "max_z": 4352
+      },
+      "has_land": true,
+      "has_water": false,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_0_16/l0_terrain.glb",
+              "bytes": 10552,
+              "sha256": "2fdd86e13ef5836310b97bb82734d40daab06be7bec6abc5b323fb28d3c11592",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_0_16/macrocolor.webp",
+              "bytes": 84,
+              "sha256": "8d74e9c1730f10617598f3f3868b29e44ffc06b38d4f0046a600980554ec0457"
+            },
+            {
+              "kind": "roads_glb",
+              "path": "tiles/t_0_16/l0_roads.glb",
+              "bytes": 2432,
+              "sha256": "75a312bc953825dce2fac9f9e338636cdb259e0d60ba8bc78676e061d1437f98",
+              "triangles": 2
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_0_16/l0_collider.glb",
+              "bytes": 3444,
+              "sha256": "9efe52f036eba6b20a914b29a1150e4a3a05b29b22658ef1b37a9fb14a897aca",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 16512
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_0_16/l1_terrain.glb",
+              "bytes": 3408,
+              "sha256": "29ea509fced1d488c0edb759034129eb452c58772d5093ce5e9389f7f8abcb99",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3408
+        }
+      }
+    },
+    {
+      "tx": 1,
+      "tz": 11,
+      "bounds_local": {
+        "min_x": 256,
+        "max_x": 512,
+        "min_z": 2816,
+        "max_z": 3072
+      },
+      "has_land": true,
+      "has_water": false,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_1_11/l0_terrain.glb",
+              "bytes": 9860,
+              "sha256": "b9ae84a43100486907bc5e2c04709156ec7715abb679c165579e94c1a0381bec",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_1_11/macrocolor.webp",
+              "bytes": 70,
+              "sha256": "1ade600b6ad91cbdf76c4c5c695e87e074d6d7874888192f2249d132c4c3907a"
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_1_11/l0_collider.glb",
+              "bytes": 3276,
+              "sha256": "163bae6f635914337ead5b2ad9e9fe9a25ec24ee0fcf4d34e2954a10dc6c96b4",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 13206
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_1_11/l1_terrain.glb",
+              "bytes": 3348,
+              "sha256": "d7e32af20aa14121f58ac8cbc42226c237f4ec73ee005c51c59ee845eaca7ab5",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3348
+        }
+      }
+    },
+    {
+      "tx": 1,
+      "tz": 12,
+      "bounds_local": {
+        "min_x": 256,
+        "max_x": 512,
+        "min_z": 3072,
+        "max_z": 3328
+      },
+      "has_land": true,
+      "has_water": true,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_1_12/l0_terrain.glb",
+              "bytes": 10748,
+              "sha256": "14cedd44bf18988f89cfc523b05ffbbce5b6c1cf4e26ded018d560bd1bd4c9ca",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_1_12/macrocolor.webp",
+              "bytes": 64,
+              "sha256": "c71de869e0c38215732c8d257fcc5acc7c2bbdac0dc125c9b3d8df39392f2a49"
+            },
+            {
+              "kind": "water_glb",
+              "path": "tiles/t_1_12/l0_water.glb",
+              "bytes": 2388,
+              "sha256": "da414f0a79b4711c3e4103206a57830e1204c62a9de070a3c7f41908552bc60b",
+              "triangles": 2
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_1_12/l0_collider.glb",
+              "bytes": 3468,
+              "sha256": "812276365fb6fc587b7b4fefd09d95e340793c3d635616c2b377c8ee6f59f45e",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 16668
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_1_12/l1_terrain.glb",
+              "bytes": 3428,
+              "sha256": "84769551632b499fbfab558fb3399dc291583c70aaa840e736d9a03aedf5cfe5",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3428
+        }
+      }
+    },
+    {
+      "tx": 1,
+      "tz": 13,
+      "bounds_local": {
+        "min_x": 256,
+        "max_x": 512,
+        "min_z": 3328,
+        "max_z": 3584
+      },
+      "has_land": true,
+      "has_water": true,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_1_13/l0_terrain.glb",
+              "bytes": 10656,
+              "sha256": "e1288462a5e14abc11f583f50eb456086f1f62d4c245a195766a38c367279f1f",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_1_13/macrocolor.webp",
+              "bytes": 64,
+              "sha256": "c71de869e0c38215732c8d257fcc5acc7c2bbdac0dc125c9b3d8df39392f2a49"
+            },
+            {
+              "kind": "water_glb",
+              "path": "tiles/t_1_13/l0_water.glb",
+              "bytes": 2324,
+              "sha256": "e29883862405b28f9ad1ace74093733c1e985f1e7764839c69613456b892d0c4",
+              "triangles": 2
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_1_13/l0_collider.glb",
+              "bytes": 3460,
+              "sha256": "a17f91315566da7d551d25e70ca3b215ef28696c928c2025d7a7129fba649c0a",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 16504
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_1_13/l1_terrain.glb",
+              "bytes": 3416,
+              "sha256": "99a85de9dd124070d4c0207b547e20c07a1e5203d88cc8fd4c8ede7d3b215119",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3416
+        }
+      }
+    },
+    {
+      "tx": 1,
+      "tz": 14,
+      "bounds_local": {
+        "min_x": 256,
+        "max_x": 512,
+        "min_z": 3584,
+        "max_z": 3840
+      },
+      "has_land": true,
+      "has_water": true,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_1_14/l0_terrain.glb",
+              "bytes": 10696,
+              "sha256": "67122a1cb1ea98eb75d5ebc773c0d2fe56ad10285be5340d516531ef79ffdb3d",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_1_14/macrocolor.webp",
+              "bytes": 64,
+              "sha256": "c71de869e0c38215732c8d257fcc5acc7c2bbdac0dc125c9b3d8df39392f2a49"
+            },
+            {
+              "kind": "buildings_glb",
+              "path": "tiles/t_1_14/l0_buildings.glb",
+              "bytes": 10268,
+              "sha256": "f76783aa09a54f3fb934d57f56eb3a6aadcb45fb01d8ca1c1d9b9641fa7795ce",
+              "triangles": 210
+            },
+            {
+              "kind": "roads_glb",
+              "path": "tiles/t_1_14/l0_roads.glb",
+              "bytes": 5744,
+              "sha256": "f040d273e81bf9c897d58db22bfc36333fedeffa37fef43a41f4dd53564a1455",
+              "triangles": 216
+            },
+            {
+              "kind": "water_glb",
+              "path": "tiles/t_1_14/l0_water.glb",
+              "bytes": 2324,
+              "sha256": "9b5b704200530a45d949d77f07f678d5c34ccd6985fb259f3cf8cd521043f5e0",
+              "triangles": 2
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_1_14/l0_collider.glb",
+              "bytes": 5060,
+              "sha256": "f0f19ff5986b5a1719f57e2bd93221e4a73a8a1c91dafd9d2951fb333a2a9e94",
+              "triangles": 542
+            },
+            {
+              "kind": "lamps_bin",
+              "path": "tiles/t_1_14/lamps.bin",
+              "bytes": 160,
+              "sha256": "d710d5c8bb66db728ab7395195f5300104b19c96747762b7e61c8ee1f7363196"
+            },
+            {
+              "kind": "roadgraph_json",
+              "path": "tiles/t_1_14/roadgraph.json",
+              "bytes": 710,
+              "sha256": "6944cce75ab280fa635d5c0694b9e980ac9e40a339ca52d5259fe5324895d736"
+            }
+          ],
+          "total_bytes": 35026
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_1_14/l1_terrain.glb",
+              "bytes": 3424,
+              "sha256": "b0bc37b0d4df90801ace9957aa9d9212872d549f3ef8b3b60b615c5cf9ebecb2",
+              "triangles": 192
+            },
+            {
+              "kind": "buildings_glb",
+              "path": "tiles/t_1_14/l1_buildings.glb",
+              "bytes": 8544,
+              "sha256": "b65547b8dd24f63a3b3c1eb2fe66ab11968f3b323b1bd4d50f183c8907ab1b9e",
+              "triangles": 30
+            },
+            {
+              "kind": "roads_glb",
+              "path": "tiles/t_1_14/l1_roads.glb",
+              "bytes": 2668,
+              "sha256": "e5c91a1ef817f4a71ea5e3b53ff2bac106e3c85a26dc0103a97bfb57fddfbdbb",
+              "triangles": 36
+            }
+          ],
+          "total_bytes": 14636
+        },
+        "l2": {
+          "files": [
+            {
+              "kind": "buildings_glb",
+              "path": "tiles/t_1_14/l2_buildings.glb",
+              "bytes": 8544,
+              "sha256": "a29855f86761ca11a63b7e20e10e1b3b3b47e5f64f4e63266c55b4fedfa060d4",
+              "triangles": 30
+            }
+          ],
+          "total_bytes": 8544
+        }
+      }
+    },
+    {
+      "tx": 1,
+      "tz": 15,
+      "bounds_local": {
+        "min_x": 256,
+        "max_x": 512,
+        "min_z": 3840,
+        "max_z": 4096
+      },
+      "has_land": true,
+      "has_water": true,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_1_15/l0_terrain.glb",
+              "bytes": 10604,
+              "sha256": "bac62488cf2b304250a5debefa43e9a54355b1e4dfb7146d37a7e21d0ea2ad3a",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_1_15/macrocolor.webp",
+              "bytes": 64,
+              "sha256": "c71de869e0c38215732c8d257fcc5acc7c2bbdac0dc125c9b3d8df39392f2a49"
+            },
+            {
+              "kind": "water_glb",
+              "path": "tiles/t_1_15/l0_water.glb",
+              "bytes": 2324,
+              "sha256": "8facdb6476de3a8c8a850218ba6cea2799ad7cdb4cae8f5ef30f906bcaeee909",
+              "triangles": 2
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_1_15/l0_collider.glb",
+              "bytes": 3452,
+              "sha256": "66fafe848f15b569b186bc788d8c9c3463e138983187fb03ee9f3be6d45cdd8b",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 16444
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_1_15/l1_terrain.glb",
+              "bytes": 3420,
+              "sha256": "bab4704459a3db843d21ebc344fa915125e651d07883ca054c7bf30dc0cee779",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3420
+        }
+      }
+    },
+    {
+      "tx": 1,
+      "tz": 16,
+      "bounds_local": {
+        "min_x": 256,
+        "max_x": 512,
+        "min_z": 4096,
+        "max_z": 4352
+      },
+      "has_land": true,
+      "has_water": true,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_1_16/l0_terrain.glb",
+              "bytes": 10656,
+              "sha256": "ce3fb693b56aaaec74b5b8852bdb58518ddc77a108195f97e694aa7fd0f3b716",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_1_16/macrocolor.webp",
+              "bytes": 84,
+              "sha256": "8d74e9c1730f10617598f3f3868b29e44ffc06b38d4f0046a600980554ec0457"
+            },
+            {
+              "kind": "water_glb",
+              "path": "tiles/t_1_16/l0_water.glb",
+              "bytes": 2388,
+              "sha256": "937e3119d8a34570c01a3117155b7fb0e7ac9e9d47b1a4f8c8a22d35a732f823",
+              "triangles": 2
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_1_16/l0_collider.glb",
+              "bytes": 3448,
+              "sha256": "896f803a45bc5e82f271988643d390607f1b78c695ab2eec0534dfe474d98305",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 16576
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_1_16/l1_terrain.glb",
+              "bytes": 3436,
+              "sha256": "ef60045a4222dc8060c4d4a5a4c24c039254a209c9cad74d0a339e2d993fe152",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3436
+        }
+      }
+    },
+    {
+      "tx": 2,
+      "tz": 11,
+      "bounds_local": {
+        "min_x": 512,
+        "max_x": 768,
+        "min_z": 2816,
+        "max_z": 3072
+      },
+      "has_land": true,
+      "has_water": false,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_2_11/l0_terrain.glb",
+              "bytes": 9860,
+              "sha256": "f959bacc7b921845bf44afffead81f020d588a14a7815cf212a175cdba23c67e",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_2_11/macrocolor.webp",
+              "bytes": 70,
+              "sha256": "1ade600b6ad91cbdf76c4c5c695e87e074d6d7874888192f2249d132c4c3907a"
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_2_11/l0_collider.glb",
+              "bytes": 3276,
+              "sha256": "d531d92e552eff2ae9ed6e5195206855085d1c27533ec2341fa7e93231f1f0f9",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 13206
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_2_11/l1_terrain.glb",
+              "bytes": 3348,
+              "sha256": "16f728936acd7472f033ed1996c014eb82c818fb77f99764771bfd2117f0d232",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3348
+        }
+      }
+    },
+    {
+      "tx": 2,
+      "tz": 12,
+      "bounds_local": {
+        "min_x": 512,
+        "max_x": 768,
+        "min_z": 3072,
+        "max_z": 3328
+      },
+      "has_land": true,
+      "has_water": true,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_2_12/l0_terrain.glb",
+              "bytes": 10068,
+              "sha256": "32d681b376b972d72d959de82c40728f7fec1abdb0c2080d79c061cc84c098e2",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_2_12/macrocolor.webp",
+              "bytes": 64,
+              "sha256": "c71de869e0c38215732c8d257fcc5acc7c2bbdac0dc125c9b3d8df39392f2a49"
+            },
+            {
+              "kind": "water_glb",
+              "path": "tiles/t_2_12/l0_water.glb",
+              "bytes": 2324,
+              "sha256": "24a98bdcb461dba3c171eb2812e2620016fe27cdd2693e3e617538d650fccaa6",
+              "triangles": 2
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_2_12/l0_collider.glb",
+              "bytes": 3280,
+              "sha256": "661f6c364eaf84b1306970ee1c30f6226ae5b6e5e4e755c706e1266edcbad932",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 15736
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_2_12/l1_terrain.glb",
+              "bytes": 3372,
+              "sha256": "704e71de953422409ecf6ab4ed2641a5b897c182324cc7c032bdb7c408646937",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3372
+        }
+      }
+    },
+    {
+      "tx": 2,
+      "tz": 13,
+      "bounds_local": {
+        "min_x": 512,
+        "max_x": 768,
+        "min_z": 3328,
+        "max_z": 3584
+      },
+      "has_land": false,
+      "has_water": true,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "water_glb",
+              "path": "tiles/t_2_13/l0_water.glb",
+              "bytes": 2284,
+              "sha256": "c8ab8442e182bd66311688606f5070241f3b6568a33b3ac6cfbac2e6dd4b33e2",
+              "triangles": 2
+            }
+          ],
+          "total_bytes": 2284
+        }
+      }
+    },
+    {
+      "tx": 2,
+      "tz": 14,
+      "bounds_local": {
+        "min_x": 512,
+        "max_x": 768,
+        "min_z": 3584,
+        "max_z": 3840
+      },
+      "has_land": false,
+      "has_water": true,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "water_glb",
+              "path": "tiles/t_2_14/l0_water.glb",
+              "bytes": 2284,
+              "sha256": "3579f10296cefd553488b0a6171edd7d26ac152940453241d6a1f65ebed11f51",
+              "triangles": 2
+            }
+          ],
+          "total_bytes": 2284
+        }
+      }
+    },
+    {
+      "tx": 2,
+      "tz": 15,
+      "bounds_local": {
+        "min_x": 512,
+        "max_x": 768,
+        "min_z": 3840,
+        "max_z": 4096
+      },
+      "has_land": false,
+      "has_water": true,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "water_glb",
+              "path": "tiles/t_2_15/l0_water.glb",
+              "bytes": 2284,
+              "sha256": "360d3b8f81c4ac9a97073943fd4f6bdcd114d286e0508f4a1c01dd9f71a0829f",
+              "triangles": 2
+            }
+          ],
+          "total_bytes": 2284
+        }
+      }
+    },
+    {
+      "tx": 2,
+      "tz": 16,
+      "bounds_local": {
+        "min_x": 512,
+        "max_x": 768,
+        "min_z": 4096,
+        "max_z": 4352
+      },
+      "has_land": true,
+      "has_water": true,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_2_16/l0_terrain.glb",
+              "bytes": 10608,
+              "sha256": "24a2be42d1858acb79f5ec68a85a8c0a8922634c3a4d653347c5f0246dd76d85",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_2_16/macrocolor.webp",
+              "bytes": 84,
+              "sha256": "8d74e9c1730f10617598f3f3868b29e44ffc06b38d4f0046a600980554ec0457"
+            },
+            {
+              "kind": "water_glb",
+              "path": "tiles/t_2_16/l0_water.glb",
+              "bytes": 2324,
+              "sha256": "c25a9f065e2e8fdb696ea33bdcf91e735b7e03d9a69d08ab7bfc153c5e592d0f",
+              "triangles": 2
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_2_16/l0_collider.glb",
+              "bytes": 3412,
+              "sha256": "490e96e3d64254c8e58eb3b31cb2ec1cbeb7d687c702d3ff9fab0e35c47e6575",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 16428
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_2_16/l1_terrain.glb",
+              "bytes": 3404,
+              "sha256": "2e5de04de6c6f3eb82b6249c436c7d0d88c8b3c1c9b7f69d8f98e6f6015871b0",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3404
+        }
+      }
+    },
+    {
+      "tx": 3,
+      "tz": 11,
+      "bounds_local": {
+        "min_x": 768,
+        "max_x": 1024,
+        "min_z": 2816,
+        "max_z": 3072
+      },
+      "has_land": true,
+      "has_water": false,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_3_11/l0_terrain.glb",
+              "bytes": 9852,
+              "sha256": "dc8abf3a0b3ba01290f71572553a47a1476076b1d9f166158f658934228d9ddf",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_3_11/macrocolor.webp",
+              "bytes": 76,
+              "sha256": "b4530c4ff727186ecc9f7bca0308d90454c6ab4c09f1f2979c67f975c3e8e55e"
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_3_11/l0_collider.glb",
+              "bytes": 3276,
+              "sha256": "7dec82a59f7e4b02ef88e87e2a212f00f315ce499b2fb1c8eb1e80a224815ba6",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 13204
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_3_11/l1_terrain.glb",
+              "bytes": 3348,
+              "sha256": "92889ca1ae6dad254fff7a7b76a8ba0f35d4d03bcc846d5aa48c7ad5f81bd0dd",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3348
+        }
+      }
+    },
+    {
+      "tx": 3,
+      "tz": 12,
+      "bounds_local": {
+        "min_x": 768,
+        "max_x": 1024,
+        "min_z": 3072,
+        "max_z": 3328
+      },
+      "has_land": true,
+      "has_water": true,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_3_12/l0_terrain.glb",
+              "bytes": 10672,
+              "sha256": "6aed18ff8abcd886c1ff09151345f61998954e7e5e75a4f9a0df4105af6f30b3",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_3_12/macrocolor.webp",
+              "bytes": 78,
+              "sha256": "6def45255790dcffd0b61626d8f5050ff76b939b6ee7ce5a4f057e0728fafbd1"
+            },
+            {
+              "kind": "water_glb",
+              "path": "tiles/t_3_12/l0_water.glb",
+              "bytes": 2392,
+              "sha256": "265335f4a7d9bdf72d4daba02c56bd8e8db52d3ddf2a48cbedb31e1112067183",
+              "triangles": 2
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_3_12/l0_collider.glb",
+              "bytes": 3460,
+              "sha256": "6d64ffb0123c0529947de861412c30756e8b34e3ab44bad056e16a262927c2b6",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 16602
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_3_12/l1_terrain.glb",
+              "bytes": 3424,
+              "sha256": "b84b95212697e20a3e8a8c2c34017773f66b6addb9656e236953ce0218ede31b",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3424
+        }
+      }
+    },
+    {
+      "tx": 3,
+      "tz": 13,
+      "bounds_local": {
+        "min_x": 768,
+        "max_x": 1024,
+        "min_z": 3328,
+        "max_z": 3584
+      },
+      "has_land": true,
+      "has_water": true,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_3_13/l0_terrain.glb",
+              "bytes": 10588,
+              "sha256": "c6b7f3a79942c164819b443f4a87ea5be3bbd9aeba42211ed3985ced9ea50ead",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_3_13/macrocolor.webp",
+              "bytes": 78,
+              "sha256": "6def45255790dcffd0b61626d8f5050ff76b939b6ee7ce5a4f057e0728fafbd1"
+            },
+            {
+              "kind": "water_glb",
+              "path": "tiles/t_3_13/l0_water.glb",
+              "bytes": 2324,
+              "sha256": "6719548c1277794b361492b8d9eb1231efe0ed9ba2bf663eb928ceec8fe73783",
+              "triangles": 2
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_3_13/l0_collider.glb",
+              "bytes": 3448,
+              "sha256": "24cb1c036969657383b6821038db672083a04bf3e39432b10f46ea5b2d9ffbcd",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 16438
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_3_13/l1_terrain.glb",
+              "bytes": 3420,
+              "sha256": "73730ec8a435da41745518a63a681c323266329fed035e732b326bbf812f8a5b",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3420
+        }
+      }
+    },
+    {
+      "tx": 3,
+      "tz": 14,
+      "bounds_local": {
+        "min_x": 768,
+        "max_x": 1024,
+        "min_z": 3584,
+        "max_z": 3840
+      },
+      "has_land": true,
+      "has_water": true,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_3_14/l0_terrain.glb",
+              "bytes": 10512,
+              "sha256": "07d5252a08425bc11c935ff805579bb67ac135f26527f3a2d4ddbb7c142b6f3d",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_3_14/macrocolor.webp",
+              "bytes": 78,
+              "sha256": "6def45255790dcffd0b61626d8f5050ff76b939b6ee7ce5a4f057e0728fafbd1"
+            },
+            {
+              "kind": "water_glb",
+              "path": "tiles/t_3_14/l0_water.glb",
+              "bytes": 2324,
+              "sha256": "7f2657001c396566424761f01f27aa33fe41751cea4e7906ef25064166fd3539",
+              "triangles": 2
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_3_14/l0_collider.glb",
+              "bytes": 3432,
+              "sha256": "075451e55ff386792997e3322a25e6d18fb4bfda1d529f4cd42dab3f2324c2d9",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 16346
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_3_14/l1_terrain.glb",
+              "bytes": 3428,
+              "sha256": "3c5ed4a1bc6d379b9c8b53c6bdf476490ded778fc23da5fc149fcdeb49c1487e",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3428
+        }
+      }
+    },
+    {
+      "tx": 3,
+      "tz": 15,
+      "bounds_local": {
+        "min_x": 768,
+        "max_x": 1024,
+        "min_z": 3840,
+        "max_z": 4096
+      },
+      "has_land": true,
+      "has_water": true,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_3_15/l0_terrain.glb",
+              "bytes": 10496,
+              "sha256": "d606e3d955c74c6192b0e27174b400ecc92d60b0a8768bc898428c7abb652bc9",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_3_15/macrocolor.webp",
+              "bytes": 78,
+              "sha256": "6def45255790dcffd0b61626d8f5050ff76b939b6ee7ce5a4f057e0728fafbd1"
+            },
+            {
+              "kind": "water_glb",
+              "path": "tiles/t_3_15/l0_water.glb",
+              "bytes": 2324,
+              "sha256": "9d00e02e24ebaf0939c10701f68a990b105a4ef9e61ed58f9f7b6c79a383687d",
+              "triangles": 2
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_3_15/l0_collider.glb",
+              "bytes": 3440,
+              "sha256": "eb8c02ef98fb9ffc5154ee6af9169b6fa79d4023c3a513319398d6382dc2371e",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 16338
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_3_15/l1_terrain.glb",
+              "bytes": 3428,
+              "sha256": "96d3c1fd8c260bcb593506fca4143f7a66a9f48ba8981250d72a6b1e2ba90466",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3428
+        }
+      }
+    },
+    {
+      "tx": 3,
+      "tz": 16,
+      "bounds_local": {
+        "min_x": 768,
+        "max_x": 1024,
+        "min_z": 4096,
+        "max_z": 4352
+      },
+      "has_land": true,
+      "has_water": true,
+      "lods": {
+        "l0": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_3_16/l0_terrain.glb",
+              "bytes": 10600,
+              "sha256": "1ca6e5d1d55b630b0651aa89d26eee4b51186b2fff1d4fb6ac56a654eab90b94",
+              "triangles": 2304
+            },
+            {
+              "kind": "macrocolor_ktx2",
+              "path": "tiles/t_3_16/macrocolor.webp",
+              "bytes": 104,
+              "sha256": "c4817aa23ef07f1fec3bab06980e12b4d7a69bdf2eb06b0368048883a4a0b92e"
+            },
+            {
+              "kind": "water_glb",
+              "path": "tiles/t_3_16/l0_water.glb",
+              "bytes": 2388,
+              "sha256": "1768738b340945e3e8e3898ecf8cdb986fd678caf10a6f6cde2f4cd16588b364",
+              "triangles": 2
+            },
+            {
+              "kind": "collider_glb",
+              "path": "tiles/t_3_16/l0_collider.glb",
+              "bytes": 3436,
+              "sha256": "bd2352446f2814eaa59c34b523a6647206b5059b2e16fc3dfcf0afd9ec2a0cc0",
+              "triangles": 512
+            }
+          ],
+          "total_bytes": 16528
+        },
+        "l1": {
+          "files": [
+            {
+              "kind": "terrain_glb",
+              "path": "tiles/t_3_16/l1_terrain.glb",
+              "bytes": 3428,
+              "sha256": "4f6883f69217d34de1d0e821e4e7285b6cc6b5182ea9ad803a4cbdf8debe14f4",
+              "triangles": 192
+            }
+          ],
+          "total_bytes": 3428
+        }
+      }
+    }
+  ]
+}
