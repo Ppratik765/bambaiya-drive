@@ -59,7 +59,7 @@ export function applyPresetToRenderer(
 
   const shadowCfg = computeShadowConfig(preset);
   renderer.shadowMap.enabled = shadowCfg.enabled;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   sunLight.castShadow = shadowCfg.enabled;
 
   if (shadowCfg.enabled) {

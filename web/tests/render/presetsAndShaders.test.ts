@@ -185,7 +185,7 @@ describe('QualityPreset application and URL helpers', () => {
         },
         shadowMap: {
           enabled: false,
-          type: THREE.PCFSoftShadowMap,
+          type: THREE.PCFShadowMap,
         },
       };
 
