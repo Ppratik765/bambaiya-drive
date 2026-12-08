@@ -1,10 +1,11 @@
-.PHONY: verify dev build data-smoke data data-verify data-verify-smoke bench data-buildings-smoke data-buildings data-roads-smoke data-roads data-env-smoke data-env
+.PHONY: verify dev build data-smoke data data-verify data-verify-smoke bench data-buildings-smoke data-buildings data-roads-smoke data-roads data-env-smoke data-env bake bake-smoke bake-fixture verify-e2e
 
 -include pipeline/make/buildings.mk
 -include pipeline/make/roads.mk
 -include pipeline/make/terrain-env.mk
 -include pipeline/make/validate.mk
 -include pipeline/make/landmarks.mk
+-include pipeline/make/tiler.mk
 
 verify:
 	pnpm --dir web run lint

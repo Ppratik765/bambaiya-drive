@@ -15,10 +15,14 @@
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",
+    "meshoptimizer": "^0.22.0",
     "three": "0.187.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@gltf-transform/core": "^4.1.0",
+    "@gltf-transform/extensions": "^4.1.0",
+    "@gltf-transform/functions": "^4.1.0",
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^25.0.0",
     "@types/three": "0.187.0",

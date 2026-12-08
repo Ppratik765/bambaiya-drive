@@ -23,6 +23,7 @@ htmlcov/
 # Heavy raw and processed geospatial data (see data/.gitignore)
 data/raw/
 data/processed/
+web/public/world/
 
 # OS and editor noise
 .DS_Store
