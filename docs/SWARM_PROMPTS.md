@@ -4,9 +4,9 @@ How to use this file:
 
 1. Create the repo (suggested name `bambaiya-drive`), copy in `AGENTS.md` (repo root) and `PLAN.md` (as `docs/PLAN.md`) and this file (as `docs/SWARM_PROMPTS.md`). Commit.
 2. Open the repo in Antigravity. Update the app first. For swarm milestones check `/usage` (CLI) or your quota before starting.
-3. Paste one prompt at a time. M0 is a normal single-agent run. M1 and M2 start with `/swarm`.
+3. Paste one prompt at a time. M0 and M1.5 are normal single-agent runs. M1 and the combined M2+M3 prompt start with `/swarm`; M4 is a single-agent run.
 4. When a milestone ends, push to GitHub, and send me `owner/repo` plus `docs/status/Mx.md`. I review and write the next prompt from the real repo state.
-5. Prompts for M3 onward are briefs on purpose. Exact prompts depend on the code layout that M0 to M2 produce.
+5. Prompts for M5 onward are briefs on purpose. Exact prompts depend on the code layout that earlier milestones produce.
 
 Status file template (every milestone ends with this at `docs/status/Mx.md`):
 
@@ -134,73 +134,170 @@ COORDINATOR
 
 ---
 
-## M2: Tiler, streamer and look (swarm)
+## M1.5: Landmark anchors and a realism audit (single agent, run BEFORE M2+M3)
 
-Run this only after M1's status is reviewed.
+Why: in M1, 13 of 14 landmarks resolved, but the non-building ones (Kemps Corner flyover, JJ flyover, Mahalaxmi Racecourse, Oval Maidan, Marine Drive, Sea Link south) were matched by name against Overture places, with a live Overpass call as fallback that timed out. Name matching is the wrong tool for roads and open spaces. This milestone replaces it with deterministic, offline, machine-verified anchors. Cheap: one normal agent, no swarm.
 
 ```
-/swarm
-Milestone M2: bake tiles, stream them in the browser, and give the world its look.
-Read AGENTS.md, docs/PLAN.md (sections 5.3 to 5.8, 6, 7, 11), docs/status/M1.md and contracts/ first. Contracts are FROZEN. If a contract blocks you, write to docs/questions.md and use the closest valid approach.
+You are working on "Bambaiya Drive". Read AGENTS.md, docs/status/M1.md, docs/questions.md, docs/decisions/ADR-0002 and ADR-0003, contracts/landmarks.schema.json, cities/mumbai/landmarks.yaml, pipeline/src/sb_pipeline/buildings/places_landmarks.py and pipeline/src/sb_pipeline/buildings/pipeline.py first. This is milestone M1.5: make every landmark in the v1 slice resolve deterministically and offline, with machine-checked evidence, and give me a realism audit of the extracted data. Work on branch `m1-5-landmarks`. Contracts are FROZEN: do not edit contracts/ or the schema of cities/mumbai/landmarks.yaml. Do not use "GTA" anywhere.
 
-TEAM: 3 workers + 1 verifier + coordinator. Separate git working copy and branch per agent (swarm/m2-<name>). Stay inside your owned paths.
+OWNED PATHS: pipeline/src/sb_pipeline/landmarks/** (new), pipeline/tests/landmarks/**, cities/mumbai/landmark_anchors.yaml (new), docs/reports/landmarks.md, docs/reports/realism.md, docs/status/M1_5.md, docs/questions.md (edit your own items), pipeline/make/landmarks.mk (new). You may make MINIMAL edits to pipeline/src/sb_pipeline/buildings/places_landmarks.py (call the new resolver, delete the Overpass dependency from the default path) and to pipeline/src/sb_pipeline/validate/** (to check anchors). List every such edit in the status file.
 
-KEY IDEA TO AVOID BLOCKING: the `baker` publishes a small fixture world (committed, under 5 MB) in the first hours, built from pipeline/tests/fixtures. `streamer` and `look` develop against that fixture world immediately and switch to the real baked world at integration. If the fixture is not ready yet, build your own temporary stub tiles by hand from contracts/tile-conventions.md and keep them under web/tests/fixtures/.
+PROBLEM
+Roads and open spaces cannot be found by matching a name against Overture building places. A flyover in OSM is usually a bridge=yes way with a different or missing name; a maidan or racecourse is a land polygon. Five landmarks stayed unresolved or unlinked (oval-maidan-frontage, mahalaxmi-racecourse, worli-sea-face-sea-link-south, kemps-corner-flyover, jj-flyover) and marine-drive-promenade matched a feature 1014.8 m from the nearest building. Fix the method, not just the five entries.
 
-WORKER `baker` (owns pipeline/src/sb_pipeline/tiler/**, pipeline/tests/tiler/**)
-1. Read data/processed/* (and the committed fixtures for CI) and write tiles to web/public/world/ (gitignored) plus web/public/world-fixture/ (committed, small), following contracts/tile-conventions.md exactly: 256 m tiles; per tile terrain mesh with skirts, merged building meshes grouped by material/archetype with the vertex attributes defined in the contract, road meshes (ribbons, sidewalks, medians, crosswalks at junctions, bridge decks and piers, tunnels as cut-and-cover portals), water, instance buffers for trees/lamps/props, simplified collider data, roadgraph chunks, and manifest.json.
-2. LODs: L0 full, L1 merged/simplified, L2 silhouette blocks. Provide screen-space error or distance thresholds in the manifest.
-3. Compress geometry with meshopt (gltfpack or gltf-transform) and textures with KTX2 where textures exist. Produce a size report per layer and per LOD (docs/reports/tile-sizes.md): total bytes, bytes for the start-view ring, biggest tiles.
-4. Snap roads to terrain (smooth profile, bridges keep deck height from layer hints) and carve/flatten terrain under roads as needed; report maximum residual error.
-5. Deterministic outputs (stable hashes) and a `make bake` / `make bake-smoke` pair.
-6. Tests: tile addressing, mesh validity (no NaN, indices in range), manifest correctness, size budgets (fail if the start-view ring exceeds the budget in docs/PLAN.md section 5.8 allowing for M2 being the first pass: 25 MB).
+TASKS
+1. New sidecar `cities/mumbai/landmark_anchors.yaml` (cities/mumbai/landmarks.yaml stays as is). One entry per landmark id in landmarks.yaml (all 14), with: id, kind (building | open_space | road_structure | waterfront), seed_lat/seed_lon (WGS84, approximate, with seed_source = URL + note), snap rule (which processed layer to search: roads | land | places | buildings; match by name regex and/or tags such as bridge, layer, leisure, landuse; search radius in metres), expect (min/max area_m2 for polygons, min/max length_m for lines, bridge: true for flyovers, max_snap_distance_m), and geometry_out (point | line | polygon). Add a pydantic model and a JSON Schema for this file in pipeline/src/sb_pipeline/landmarks/ with tests.
+   The seeds are approximate hints from public references; the snap rules and `expect` checks are what make a result correct. Starting points (verify against the data, do not trust blindly):
+   - kemps-corner-flyover (road_structure, line): the Kemps Corner neighbourhood is at about 18.9629 N, 72.8054 E per Wikipedia, and a venue listed on the flyover is at about 18.9637 N, 72.8079 E. Snap to roads with bridge=true or layer>=1 within 400 m of these seeds; expect total length 80 to 600 m.
+   - jj-flyover (road_structure, line): per Wikipedia it runs about 2.5 km from Crawford Market (south) to Byculla (north, about 18.98 N, 72.835 E) over Mohammed Ali Road, Null Bazaar and Nagpada; road data lists it as "J.J. Flyover" connected to Sir Jamshetji Jeejeebhoy Road. Collect the connected bridge/layer>=1 ways within 150 m of the corridor between those ends (find Crawford Market from places.parquet); expect total length 1500 to 3200 m. The result may be several ways: merge them into one ordered line.
+   - mahalaxmi-racecourse (open_space, polygon): Wikipedia gives about 18.984 N, 72.820 E; another source gives 18.9840 N, 72.8178 E. Snap to land polygons (leisure=track/pitch/racetrack, landuse=recreation_ground/grass or similar) within 500 m; union adjacent polygons of the same cluster; expect area 150,000 to 1,000,000 m2 (the whole racecourse is quoted as roughly 225 acres, about 910,000 m2).
+   - oval-maidan-frontage (open_space, polygon): about 22 acres (about 89,000 m2), just south of Churchgate and facing the Bombay High Court and Rajabai Clock Tower. No coordinate was available, so derive the seed from the already-resolved rajabai-clock-tower and mumbai-university-high-court positions, then snap to the nearest park/pitch/grass polygon; expect area 60,000 to 130,000 m2. Assert it is NOT Azad Maidan (about 18.9403 N, 72.8317 E) or Cross Maidan (about 18.9363 N, 72.8297 E): its centroid must be at least 300 m from both.
+   - marine-drive-promenade (waterfront, line): official road name is Netaji Subhash Chandra Bose Road (Marine Drive). Match the road ways by regex on name ("Marine Drive|Netaji Subhash"), merge into an ordered line along the sea; expect length 2500 to 4500 m and that the line lies within 60 m of the sea polygon edge for most of its length. Also record the position of the promenade seawall.
+   - worli-sea-face-sea-link-south (waterfront, point plus line): match roads named like "Sea Link" (bridge=true) inside the bbox; if the link leaves the bbox, anchor at the intersection with the bbox edge and record that. Also record a Worli Sea Face promenade line if one exists in roads/land data.
+   - The 8 building landmarks keep their current linking; add them to the anchors file with kind building, snap layer buildings/places, and expect max_snap_distance_m 150. Haji Ali Dargah may match by an alias; keep that note.
+2. New resolver in pipeline/src/sb_pipeline/landmarks/: reads the anchors file and ONLY local processed data (roads, land, places, buildings, water). No network access in the default path. An `--enable-overpass` flag may exist but is off and unused by `make`. Deterministic: same inputs give byte-identical output. Write the results into data/processed/landmarks.resolved.json keeping every key the file has today (so the current validator and any reader still work) and adding: kind, method, snap_distance_m, geometry_wgs84 and geometry_epsg32643_wkt (point/line/polygon), source_feature_ids (OSM/Overture ids), checks_passed (list) and checks_failed (list). If the existing validator rejects the added keys, extend the validator minimally and say so.
+3. Verification wired into `make data-verify`: every anchor with importance >= 7 must resolve and pass all of its `expect` checks, otherwise the target fails with the anchor id, the failed check and the nearest candidates (id, name, distance). Lower-importance anchors only warn. Pytest on small committed fixtures (add a clipped fixture around Kemps Corner / Pedder Road, one around the Oval Maidan, and one around the racecourse if needed, total fixtures still <= 2 MB), all offline.
+4. Report `docs/reports/landmarks.md` and `data/reports/landmarks/*.png`: per anchor, a matplotlib overlay 600 to 1000 m wide showing buildings, roads (bridges highlighted), land polygons, water, the seed point and the resolved geometry, plus a table (id, kind, method, snap distance, checks). I will review the PNGs, so make them legible (title, scale bar, north arrow).
+5. Realism audit (read-only; do NOT change extraction logic in this milestone, only report): produce `docs/reports/realism.md` with, for 12 named spots (Gateway of India, Colaba Causeway, CSMT, Flora Fountain, Marine Drive curve near Chowpatty, Wankhede, Girgaon Chowpatty, Haji Ali, Mahalaxmi Racecourse, Worli Sea Face, Lower Parel mills, Kemps Corner), a 400 m radius table: building count, footprint coverage %, height percentiles, share of heuristic heights, archetype mix, lane-count mix, lamp count, tree count, and whether sidewalks exist along primary roads. Flag anomalies automatically: buildings above 120 m outside the Nariman Point, Worli and Lower Parel high-rise zones; 250 m tiles with zero buildings on land; primary roads with a single lane; road segments crossing water or building footprints; trees on roads; lamps inside buildings. List counts and the worst 20 offenders with coordinates. Produce overlay PNGs for the 12 spots (data/reports/realism/*.png).
+6. Update docs/questions.md: close the landmark-kind question with the decision (sidecar anchors file, no contract change). Add questions for anything you could not resolve.
 
-WORKER `streamer` (owns web/src/world/**, web/src/core/**, web/tests/world/**)
-1. TileManager: load manifest, compute visible set from camera ring radius and direction, priority queue, concurrency limits, abortable fetches, decode in a Web Worker (glTF + meshopt + KTX2), main-thread GPU upload budget per frame, LOD selection with hysteresis, frustum culling at tile level, LRU eviction under a GPU memory budget with strict disposal of geometries/materials/textures.
-2. Persistent cache of tile responses in Cache Storage with a versioned key from the manifest hash; offline reload works for tiles already seen.
-3. Floating-origin support (shift world when far from origin) even if v1 does not trigger it; unit-test the transform maths against the geo utilities.
-4. Debug overlay extensions: tiles loaded/loading/evicted, queue length, decode ms, upload ms, triangles, draw calls, GPU MB (from renderer.info + your own accounting), p50/p95/p99 frame times.
-5. Tests: LRU/eviction logic, priority ordering, abort behaviour, disposal leak test (scripted churn across 200 tile loads/evictions; renderer.info.memory geometries/textures must return to baseline +/- a small constant), cache versioning.
-6. Free-fly through the fixture world must be smooth; with the real world at integration the target is the budgets in PLAN section 5.8.
+ACCEPTANCE (show command output)
+- `make verify` exit 0; `make data-verify` exit 0 with all 14 anchors resolved or, for any importance < 7 anchor that cannot be resolved, a written reason in docs/reports/landmarks.md.
+- Running `make data-buildings` twice produces identical landmarks.resolved.json (hash shown).
+- No test or default make target performs a network call to Overpass.
+- docs/reports/landmarks.md and docs/reports/realism.md exist with PNGs.
 
-WORKER `look` (owns web/src/render/**, web/src/weather/**, web/tests/render/**)
-1. Renderer pipeline: sRGB, tone mapping, cascaded shadow maps with configurable distance, quality presets (Low/Medium/High/Ultra) as pure config objects. Keep WebGLRenderer + ShaderMaterial/onBeforeCompile (as in M0) unless docs/decisions contains an accepted ADR that switches to WebGPURenderer + TSL; do not switch on your own.
-2. Procedural sky with a single time-of-day uniform driving sun, moon, stars, ambient light and coastal haze/fog; sunset over the sea should look good because Marine Drive faces west.
-3. Materials as ShaderMaterial or onBeforeCompile extensions that read the vertex attributes defined in the contract: building material with archetype palette and procedural windows (day: subtle reflection; night: emissive lit windows by seed), roof variants (flat, tarp, corrugated), wetness uniform for later rain; road material (asphalt and concrete variants, lane markings from UVs, wetness); terrain material (macrocolor + detail noise); sea material (animated normals/Gerstner, foam at shore, depth tint, sky reflection).
-4. Weather scaffolding: wetness uniform, fog density control, rain particle placeholder (GPU points). Real weather content comes in M5.
-5. Debug UI to scrub time of day, toggle presets, and bookmark cameras (`?bm=gateway|marine-drive|worli`).
-6. Tests: preset config validation, uniform wiring, shader compile test in headless Chromium via Playwright (no WebGL errors in console).
-
-VERIFIER `m2-verifier` (owns web/tests/e2e/**, scripts/verify-m2/**; reviews diffs; does NOT write feature code)
-1. Playwright smoke test: loads the fixture world, waits for N tiles, no console errors/warnings except an allow-list, screenshot at each bookmark saved to docs/reports/m2-screens/.
-2. Review diffs for: per-frame allocations, missing dispose(), per-building draw calls, hard-coded right-hand assumptions, missing SOURCES/ASSETS entries, contract violations.
-3. Run the leak test and bench; compare against budgets; post exact numbers on the board.
-4. Check that bundle size budget still passes and that the first controllable frame does not wait on the full manifest or non-core assets.
-
-COORDINATOR
-- Integration order: baker -> streamer -> look. Then run `make data` (if not already), `make bake`, and `make dev` against the real world; fix integration bugs in small commits (you may assign a worker; the coordinator itself does no feature work beyond glue).
-- Acceptance: `make verify` exit 0; `make bake` completes on the full slice; free-fly from Colaba to Worli at or above 60 fps on the author's machine at Medium (record machine specs) with `make bench` percentiles reported; no unbounded GPU memory growth over a 5-minute scripted flight; leak test passes; start-view tile payload no more than 25 MB; first tile visible within 3 s on localhost.
-- Write docs/status/M2.md using the template, with the size report, bench numbers, screenshots list, and any visual issues (e.g. holes in the sea polygon, roads floating, wrong building heights) listed with coordinates.
-- Questions to docs/questions.md. Do not decide product or legal questions.
+FINISH
+Write docs/status/M1_5.md using the template in docs/SWARM_PROMPTS.md. Push the branch `m1-5-landmarks`; do not merge to main, I will review the PNGs first.
 ```
 
 ---
 
-## M3 to M11: briefs (exact prompts come after M2)
+## M2 + M3 combined: the world, then driving (one swarm, two phases)
 
-I will write each prompt after seeing the repo and `docs/status/M2.md`.
+Run this only after M1.5 is reviewed and merged. Quota warning: M1 ended at about 14% remaining on `gemini-4-hydrogen-high`. Wait for the 5-hour refresh before launching, set workers to a cheaper model than the coordinator/verifier if the picker allows it, and let the coordinator stop at the phase boundary instead of burning through (the prompt tells it to).
+
+```
+/swarm
+Milestones M2 + M3 in one run: Phase A = bake tiles, stream them, give the world its look. Phase B = drive a taxi through it.
+Read AGENTS.md, docs/PLAN.md (sections 5.3 to 5.8, 6, 7, 8, 11), docs/status/M0.md, docs/status/M1.md, docs/questions.md, all ADRs in docs/decisions/, contracts/ (especially tile-conventions.md and tile-manifest.schema.json) and the list of layers in data/processed/ first. Contracts are FROZEN. If one blocks you, write to docs/questions.md and use the closest valid approach, recording any deviation in an ADR.
+
+TEAM: 3 workers (`baker`, `streamer`, `look`) + 1 verifier (`verifier`) + coordinator + monitor. Separate git worktree and branch per agent (swarm/m2m3-<name>) as in M1. Stay inside your owned paths. Commit often. In Phase B the existing workers are re-briefed: `streamer` also takes the `physics` role and `look` also takes the `vehicle` role (they already hold the context), so no new agents are spawned.
+
+ENVIRONMENT: Windows, 7.7 GB RAM, Intel Iris Plus iGPU (i7-1065G7). Prefer WASM/npm tools over native binaries (for example gltf-transform + meshoptimizer wasm instead of a gltfpack binary). For KTX2 use an npm/wasm encoder only if it works on Windows without native tools; otherwise emit WebP or PNG for macrocolor, list the actual file name in the manifest, make the loader accept both, and record an ADR. Use pathlib and cross-shell commands.
+
+DECISIONS ALREADY MADE (from the M1 open questions; do not re-ask)
+1. Terrain: clamp DEM values below 0 m to 0 m (sea level) when baking; keep Malabar Hill and other positive heights unchanged. The sea surface is a plane at y = 0 drawn over the clamped terrain.
+2. Non-building landmarks (maidans, racecourse, sea-face, flyovers, Marine Drive) are resolved by M1.5 into data/processed/landmarks.resolved.json with kind and geometry (point/line/polygon). Use that geometry as anchors for props/meshes (for example flyover decks, racecourse oval, tetrapod seawall along the Marine Drive line) and camera bookmarks. Do not change the landmarks contract. Any anchor flagged unresolved is skipped with a warning in the bake report.
+3. Heights: accept heuristic heights for now (96.5% heuristic). Add a debug view that colours buildings by height_source so we can judge it visually, and report obviously wrong areas by coordinates in the status file. No Earth Engine work now.
+4. Vehicles for v1: kaali-peeli style taxi (player), plus scooter and bicycle later. Auto-rickshaws are not permitted in South Mumbai (Island City), so there is NO auto-rickshaw in v1; they return with the northern extension. BEST-style bus is added later (M6). Use clearly marked procedural placeholder vehicle meshes now, behind an interface that can load a GLB later.
+5. Performance targets on THIS machine: the Low preset must hold p50 >= 45 fps and p95 frame time under 33 ms in the free-fly bench; Medium is "report the numbers". Use render_scale from the presets. Every number goes in the status file.
+
+PHASE A: THE WORLD (M2)
+
+PREREQUISITE (before baking, owned by `baker`): auto-generate redaction zones.
+- cities/mumbai/redact.yaml is empty. Derive candidate zones from OSM inside the v1 bbox: landuse=military, military=*, and similar clearly defence-tagged areas. Do NOT auto-redact ordinary port/harbour areas; list those separately as "needs human review". Write the candidates into redact.yaml with notes "auto-generated, needs review" and action anonymous_block, and write a short review list to docs/reports/redaction-review.md (id, name, tags, area, approximate centre). Then re-run `make data-buildings` so matching buildings become anonymous blocks without names/signage. Do not invent polygons by hand.
+
+WORKER `baker` (owns pipeline/src/sb_pipeline/tiler/**, pipeline/make/tiler.mk, pipeline/tests/tiler/**, cities/mumbai/redact.yaml, docs/reports/**)
+1. Read data/processed/* (and the committed fixtures for CI) and write tiles to web/public/world/ (gitignored) plus web/public/world-fixture/ (committed, under 5 MB, built from pipeline/tests/fixtures), exactly as contracts/tile-conventions.md describes: 256 m tiles; per tile terrain mesh with skirts, merged building meshes grouped by material/archetype with the contract's vertex attributes, road meshes (ribbons, sidewalks, medians, crosswalks, bridge decks and piers, tunnel portals), water, instance buffers (trees.bin, lamps.bin, props.bin), collider GLB (collider_ground and collider_buildings nodes), roadgraph.json chunk, macrocolor, and manifest.json.
+2. LODs l0/l1/l2 with thresholds in the manifest, as in the conventions.
+3. Compress with meshopt (wasm via gltf-transform/meshoptimizer). Size report per layer and LOD in docs/reports/tile-sizes.md (totals, start-view ring, largest tiles).
+4. Snap roads to terrain with ADR-0005's strategy (smooth profile; bridges keep deck height from layer hints; flatten terrain under roads). Report max residual error.
+5. Instance data: trees from trees.parquet (species class mapped to model ids), lamps from lamps.parquet, props.bin may start empty.
+6. Deterministic outputs (stable content hashes). `make bake-smoke` (smoke bbox) and `make bake` (full slice).
+7. Tests: tile addressing, mesh validity (no NaN, indices in range), manifest vs files, collider presence, size budget (start-view ring <= 25 MB), left-hand traffic metadata preserved in roadgraph chunks.
+
+WORKER `streamer` (owns web/src/world/**, web/src/core/** except geo.ts, web/tests/world/**; in Phase B also web/src/physics/**, web/tests/physics/**)
+1. TileManager: manifest load, visible set from camera ring and direction, priority queue, concurrency limits, abortable fetches, decode off the main thread (prefer a minimal custom GLB/meshopt reader producing transferable typed arrays over full GLTFLoader scenes), per-frame main-thread GPU upload budget (about 2 ms), LOD hysteresis, tile-level frustum culling, LRU eviction under a GPU memory budget with strict disposal.
+2. Cache Storage persistence keyed by manifest hash; offline reload works for seen tiles.
+3. Floating origin support (unit-tested against core/geo.ts).
+4. Debug overlay additions: tiles loaded/loading/evicted, queue length, decode ms, upload ms, triangles, draw calls, GPU MB, p50/p95/p99.
+5. Tests: LRU, priority ordering, abort, leak test (200 load/evict cycles; renderer.info geometries/textures return to baseline), cache versioning.
+6. Emit tile lifecycle events (tileLoaded(tx,tz,colliderData), tileEvicted(tx,tz)) that Phase B physics subscribes to.
+
+WORKER `look` (owns web/src/render/**, web/src/weather/**, web/tests/render/**; in Phase B also web/src/vehicles/**, web/tests/vehicles/**)
+1. Renderer pipeline on the existing WebGLRenderer: sRGB, tone mapping, shadows (cascaded or a cheaper approximation chosen by preset), presets Low/Medium/High/Ultra as pure config read from cities/mumbai.yaml quality_presets. Stay on WebGLRenderer + ShaderMaterial/onBeforeCompile; do not switch to WebGPU/TSL.
+2. Procedural sky with one time-of-day uniform (sun, moon, stars, ambient, haze/fog). The west-facing Marine Drive sunset must look good.
+3. Materials reading the contract's vertex attributes: buildings (archetype palette, procedural windows, emissive windows at night, roof variants tarp/corrugated/flat, wetness uniform), roads (asphalt/concrete, lane markings, wetness), terrain (macrocolor + detail noise), sea (animated normals or Gerstner, shoreline foam, depth tint), trees/lamps instancing with simple placeholder meshes (low-poly palm/broadleaf, lamp post).
+4. Weather scaffolding: wetness, fog density, rain particle placeholder.
+5. Debug UI: time-of-day scrubber, preset switch, camera bookmarks (?bm=gateway|marine-drive|worli|csmt), a "colour by height_source" and "colour by archetype" toggle.
+6. Tests: preset validation, uniform wiring, shader compile test in headless Chromium (no WebGL errors).
+
+VERIFIER `verifier` (owns web/tests/e2e/**, scripts/verify/**, docs/reports/m2-screens/**, docs/reports/m3-**; reviews diffs; writes no feature code)
+1. Playwright (playwright-core + system Chrome as in M0) smoke test on the fixture world: waits for N tiles, no console errors except an allow-list, screenshot at each bookmark.
+2. Diff review for per-frame allocations, missing dispose(), per-building draw calls, right-hand-traffic assumptions, missing SOURCES/ASSETS entries, contract violations.
+3. Run leak test and `make bench`; post exact numbers; check bundle budget; check first controllable frame does not wait on the full manifest.
+
+PHASE A ACCEPTANCE (coordinator verifies, with command output)
+- `make verify` exit 0; `make bake` completes on the full slice; start-view ring <= 25 MB; first tile visible within 3 s on localhost.
+- Free-fly Colaba to Worli: Low preset p50 >= 45 fps, p95 < 33 ms on the author's machine; no unbounded GPU memory growth over a 5-minute scripted flight; leak test passes.
+- docs/reports/redaction-review.md exists; docs/reports/tile-sizes.md exists; screenshots exist for every bookmark.
+- Write docs/status/M2.md using the template (include visual issues with coordinates, e.g. sea holes, floating roads, wrong heights, and the machine specs). Tag the commit `m2-complete`.
+
+PHASE GATE (coordinator, mandatory): after tagging m2-complete, check remaining quota. If less than 30% remains, STOP, push, and print "PHASE A DONE, resume Phase B after quota refresh" as the final message. Do not start Phase B on low quota. If 30% or more remains, continue.
+
+PHASE B: DRIVING (M3), re-briefed workers
+
+`physics` (= `streamer`)
+1. Rapier (already lazy-loaded) world with a fixed 60 Hz step (accumulator) and render interpolation. Subscribe to the tile lifecycle events: create/destroy static colliders from the tile collider data for tiles within a physics radius (default 2 tiles) of the player; ground via heightfield or trimesh, buildings via simplified trimesh/convex. Cap collider count and measure step time.
+2. CCD or substepping so a car at 80 km/h cannot tunnel through building walls. Provide `physics.raycastGround(x,z)` for spawns.
+3. Tests: ground contact on 20 random tiles; scripted impacts into building walls 200 times without tunnelling; collider create/destroy leak test.
+
+`vehicle` (= `look`)
+1. Raycast vehicle via Rapier's raycast vehicle controller with tuning profiles in a config file: `taxi` (4 wheels) first; `scooter`/`bicycle` as stubs only. Left-hand traffic: driver seat on the RIGHT side, hood-camera positioned accordingly. Placeholder procedural taxi mesh (black body, yellow roof) behind a `VehicleModel` interface that can load a GLB later; log in assets/ASSETS.md that these are procedural.
+2. Controls: W/S or arrows throttle/brake-reverse, A/D steer, Space handbrake, E horn (synth placeholder is fine, real audio comes in M4), H headlights (night auto-on option), B flip a rolled vehicle upright, V cycles camera (chase, hood, bumper), hold C to look behind, F enter/exit.
+3. On-foot mode: simple capsule character (placeholder mesh) with walk/run and mouse look, spawn near the Gateway of India next to a parked taxi; F near a vehicle enters it, F in a vehicle exits to its left/kerb side.
+4. Parked and idle taxis at a few spawn points along roads (from the roadgraph), orientation along the left-hand lane.
+5. Minimal HUD: speed. Respect the existing debug overlay.
+6. Autodrive for tests: `?autodrive=<route>` follows a waypoint list (pure pursuit) so the verifier can drive without a human; route files under web/tests/fixtures/routes/ (Gateway of India to Marine Drive to Worli, built from the roadgraph).
+
+`verifier` in Phase B: 10-minute autodrive soak test on the real baked world (no tunnelling, no flying off, no stuck over 30 s, tile streaming keeps up, memory stable), bench with a vehicle, screenshot gallery (chase/hood/bumper at Gateway and Marine Drive), review of Phase B diffs.
+
+PHASE B ACCEPTANCE
+- `make verify` exit 0; soak test passes; Low preset p50 >= 40 fps while driving (report Medium); vehicle feels controllable (handbrake slide, flip works, enter/exit works) confirmed by screenshots plus a written self-review in the status file.
+- Write docs/status/M3.md (template). Tag `m3-complete`. Questions to docs/questions.md. Do not decide product or legal questions.
+```
+
+---
+
+## M4: Radio and audio (single agent, independent of the world)
+
+This touches only radio/audio files, so it can run in a second chat at the same time as the swarm without conflicts, or afterwards. It is a normal single-agent run (no `/swarm`), which costs far less quota.
+
+```
+You are working on "Bambaiya Drive". Read AGENTS.md, docs/PLAN.md sections 3.2, 9 and 10, docs/status/M0.md and docs/questions.md first. This is milestone M4: radio wheel, stream manager, stations validator and audio engine. Work on your own branch `m4-radio-audio` and ONLY touch: web/src/radio/**, web/src/audio/**, web/src/ui/radio/**, web/tests/radio/**, web/tests/audio/**, scripts/stations/**, web/public/stations.json, docs/decisions/ADR-0006-*.md, docs/reports/stations.md, assets/ASSETS.md (append only). If you need a change elsewhere (main.ts wiring, package.json), keep it minimal and list it in the status file. The world/physics/render code is being changed by another agent on another branch: do not edit it.
+
+REQUIREMENTS
+1. Radio wheel UI (plain TypeScript + DOM/CSS, no UI framework): hold Q to show a radial wheel over a blurred backdrop with station discs around a circle, the selected station name, frequency and tagline in the centre, a "TAB VOLUME <LEVEL>" hint, and a power button; mouse angle selects, release Q confirms; N = next station; TAB cycles volume (Off, Low, Medium, High). Keyboard and pointer accessible. Original visual design; do not imitate the Lisbon game's look pixel for pixel.
+2. Station discs: neutral typographic wordmark discs only (text on a flat colour), controlled by a config flag `use_logos` that defaults to false. Do not download or embed any station logos.
+3. `web/public/stations.json` (schema: contracts/stations.schema.json, do not edit the contract): Mumbai FM stations from PLAN section 9 (Radio City 91.1, Radio Nasha 91.9, BIG FM 92.7, Red FM 93.5, Radio One 94.3, Radio Mirchi 98.3, AIR FM Gold 100.1, AIR Vividh Bharati 102.8, Fever 104) plus a few independent or Creative-Commons stations as a buffer. Find stream URLs from each network's own public listening pages or the community directory radio-browser.info; record the source of every URL. Fetched at runtime with a short cache and a kill-switch field per station.
+4. Stream manager: plays HLS (hls.js, lazy-loaded) or direct AAC/MP3 via an <audio> element; autoplay-policy safe (starts only after the first user gesture); reconnect with exponential backoff; buffering state; auto-skip to the next station after repeated failure; remembers the last station and volume (localStorage in try/catch). If a stream has cors: true route it through the WebAudio graph (so an "interior" low-pass can apply); if cors is false use plain element volume only, never WebAudio (cross-origin media without CORS plays silence in WebAudio).
+5. Validator CLI `scripts/stations/validate.mjs` (Node, no native deps): for each stream test HTTPS, redirects, Content-Type, CORS headers (send an Origin header like https://bambaiya-drive.example), ICY metadata presence, HLS manifest sanity, time-to-first-bytes. Output docs/reports/stations.md (pass/fail table) and update `cors`, `https`, `codec`, `validated_on` fields in stations.json. Drop plain-HTTP streams from the default list (an HTTPS page cannot play them) and say so in the report. The validator only tests from this machine's network, so note that geoblocking from other countries is untested.
+6. Audio engine (`web/src/audio/`): WebAudio graph with master, music (radio), sfx and ambient buses and volume settings; procedural engine sound driven by RPM and load (oscillators plus filtered noise, no assets needed), a synthesized two-tone horn, a simple ambient bed (sea and distant traffic from filtered noise). Expose a small interface (`setEngine(rpm, load)`, `horn(type)`, `setInterior(bool)`, `setAmbientMix(...)`) that the vehicle code will call later. No audio asset files yet; if you add any, they must be CC0 and logged in assets/ASSETS.md.
+7. A demo page `?radio-demo` that shows the wheel and plays a station without the 3D world, so it can be tested alone.
+8. Tests: vitest for the wheel angle maths, volume cycling, reconnect/backoff, station list parsing and kill-switch; Playwright (playwright-core with system Chrome as in M0) test of hold Q / mouse / release / N on the demo page using a local fake stream served by the test.
+
+ACCEPTANCE
+- `make verify` exit 0 on your branch. docs/reports/stations.md shows at least 6 validated HTTPS streams; if fewer pass, explain exactly why for each failure and propose a fallback list.
+- Write docs/status/M4.md using the template in docs/SWARM_PROMPTS.md, include the legal reminder from PLAN 4.6 and list anything you could not verify. Push the branch (do not merge to main; I will review first).
+```
+
+---
+
+## M5 to M11: briefs (exact prompts come after M3)
+
+I will write each prompt after seeing the repo and the latest status file.
 
 | M | Brief | Likely swarm roles | Acceptance command / evidence |
 |---|---|---|---|
-| M3 Driving | Rapier colliders streamed per tile, raycast vehicles (taxi, auto), chase/hood/bumper cameras, look-back, handbrake, headlights, horn, flip (B), enter/exit (F), left-hand drive feel, gamepad optional | physics+colliders; vehicle+camera; input+state machine | scripted Playwright drive test; bench with vehicle; no tunnelling through buildings in a 10-minute random drive test |
-| M4 Radio + audio | Q wheel UI, stream manager (HLS/AAC/MP3, reconnect), stations validator CLI and `stations.json`, TAB volume, engine/horn/ambient WebAudio graph, car-interior filter when CORS allows | radio UI+manager; validator+stations; audio engine | validator report with pass/fail per stream; at least 6 stations validated; reconnect test |
 | M5 Map/HUD/time/weather | Vector map from baked data, minimap (north marker, heading, place name), waypoint + route + travel, time-of-day UI, rain/monsoon/lightning (capped), settings with persistence and key remap | map; HUD+settings; weather | e2e: set waypoint, travel; settings persist after reload |
-| M6 Life | Traffic AI on left lanes with signals, pedestrians, buses; local train on rails as a ride-along | traffic AI; pedestrians; transit | left-lane test; density slider; no frame regression over budget |
-| M7 Art pass | Landmark meshes, facades and signage from Overture Places (Latin + Devanagari SDF), trees/lamps/props, Marine Drive lighting, hoarding prop kit | landmarks; signage+facades; vegetation+props | hero-shot screenshots approved by you; draw-call budget held |
+| M6 Life | Traffic AI on left lanes with signals, pedestrians, BEST buses; local train on rails as a ride-along | traffic AI; pedestrians; transit | left-lane test; density slider; no frame regression over budget |
+| M7 Art pass | Landmark meshes, real taxi model, facades and signage from Overture Places (Latin + Devanagari SDF), trees/lamps/props, Marine Drive lighting, hoarding prop kit | landmarks; signage+facades; vegetation+props | hero-shot screenshots approved by you; draw-call budget held |
 | M8 Performance/delivery | Compression pass, service worker, first-visit vs cached budgets, quality auto-detect, CDN upload scripts, size budgets in CI | compression+cache; deploy+CDN; perf | bench table before/after; first-visit and cached-load numbers |
 | M9 Polish/content | Hinglish/Marathi/English strings and satire (reviewed), a11y options, photo mode, credits page from SOURCES.yaml, legal page, cultural review pass | content+i18n; a11y+photo; credits/legal | credits page lists every dataset; reviewer sign-off notes |
 | M10 Launch | README with architecture diagram, demo video script/shots, posts, monitoring, kill-switch drill | you + me | launch checklist |
-| M11 Stretch | Mobile-lite pack (touch controls, lower LOD, under about 60 MB), Sea Link + Bandra extension, ferry | pipeline+lite pack; touch UI; extension | lite pack budget met on a mid-range phone |
+| M11 Stretch | Mobile-lite pack (touch controls, lower LOD, under about 60 MB), Sea Link + Bandra extension with auto-rickshaws, ferry | pipeline+lite pack; touch UI; extension | lite pack budget met on a mid-range phone |
 
 ---
 

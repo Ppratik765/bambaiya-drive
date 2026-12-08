@@ -1,6 +1,6 @@
 # Bambaiya Drive: a drivable Mumbai in the browser
 
-Plan v0.2, 2026-12-08. Put this file at `docs/PLAN.md` in the repo. Every agent reads it first.
+Plan v0.3, 2026-12-08. Put this file at `docs/PLAN.md` in the repo. Every agent reads it first.
 
 **Name:** "Bambaiya Drive". *Bambaiya* is Mumbai slang for a Mumbaikar, so the title says "drive like a local" and carries city pride. Short, easy to type, works as a hashtag. Before launch: check .com/.in domains, GitHub and social handles, and IP India / web trademark searches. The name must NOT contain "GTA" (see section 4).
 
@@ -53,7 +53,7 @@ We reproduce the **behaviour and feature set** only. We do not copy its code, as
 |---|---|---|---|---|---|
 | Instant recognition | Very high | Very high | High | Medium | Medium |
 | Hero landmarks within ~15 km | Gateway, CSMT, Marine Drive, Taj, Haji Ali, Wankhede, Sea Link | India Gate, Kartavya Path, Red Fort, Connaught Place | Howrah Bridge, Victoria Memorial | Weak (Vidhana Soudha, Cubbon Park) | Charminar, Hussain Sagar |
-| "Lisbon tram" equivalent (enterable iconic vehicle) | Kaali-peeli taxi, BEST double-decker, auto, local train | Auto, DTC bus, metro | Tram (unique), yellow taxi | Auto, BMTC | Auto, MMTS |
+| "Lisbon tram" equivalent (enterable iconic vehicle) | Kaali-peeli taxi, BEST double-decker, local train | Auto, DTC bus, metro | Tram (unique), yellow taxi | Auto, BMTC | Auto, MMTS |
 | Scenic driving road | Marine Drive, Sea Link, coastal | Kartavya Path avenues | Hooghly riverside | Few | Necklace Road |
 | Open-data quality | Medium (gaps in informal areas) | Medium | Medium | Medium-good | Medium |
 | Terrain interest | Low (flat), but sea on three sides | Flat | Flat | Rolling | Rocky |
@@ -86,7 +86,7 @@ We reproduce the **behaviour and feature set** only. We do not copy its code, as
 | Feature (Lisbon) | Mumbai version | Milestone |
 |---|---|---|
 | Live radio wheel (Q), next (N), volume (TAB) | Mumbai FM stations (Mirchi, Radio City, Red FM, BIG FM, Fever, Radio One, AIR Vividh Bharati, AIR FM Gold, etc.) | M4 |
-| Enter/exit vehicles (F) | Kaali-peeli taxi, auto-rickshaw, BEST double-decker, bicycle; later local train | M3, M6 |
+| Enter/exit vehicles (F) | Kaali-peeli taxi, scooter, bicycle, BEST double-decker, later local train (no auto-rickshaws in the Island City; they return with the northern extension) | M3, M6 |
 | Handbrake, flip, headlights, horn | Same; horn culture is a feature (several horn tones, bus air horn) | M3 |
 | Map (M), waypoint click, travel (T) | Same; route line on the full map | M5 |
 | Minimap with north + place name | Same, left-hand arrow semantics | M5 |
@@ -197,7 +197,7 @@ bambaiya-drive/
 
 ### 5.7 Physics
 
-- Rapier world with streamed static colliders per tile (simplified footprints extruded; road surface as heightfield or trimesh), only for tiles near the player. Raycast vehicle per vehicle class (taxi, auto, bus, scooter/bicycle). Fixed timestep with render interpolation. Rollover + `B` recovery.
+- Rapier world with streamed static colliders per tile (simplified footprints extruded; road surface as heightfield or trimesh), only for tiles near the player. Raycast vehicle per vehicle class (taxi, bus, scooter/bicycle). Fixed timestep with render interpolation. Rollover + `B` recovery.
 
 ### 5.8 Performance budgets (targets; measure from M2 onward)
 
@@ -269,7 +269,7 @@ Single time-of-day uniform drives sun, sky, fog, lamp/window emissive, headlight
 
 ## 8. Vehicles, traffic, pedestrians
 
-- **Player vehicles:** kaali-peeli taxi (generic vintage black-and-yellow), auto-rickshaw, BEST-style red double-decker (no real logos), scooter, bicycle. Later: local train on rail lines (rideable, announcements), ferry.
+- **Player vehicles:** kaali-peeli taxi (generic vintage black-and-yellow), BEST-style red double-decker (no real logos), scooter, bicycle. Auto-rickshaws are not permitted in South Mumbai (Island City) as far as I know (verify with a Mumbaikar), so they only appear in the Phase 2 northern extension. Later: local train on rail lines (rideable, announcements), ferry.
 - **Drive feel:** arcade-leaning, forgiving; handbrake slides; horn; headlights; rollover/flip with `B`.
 - **Traffic AI (v1):** lane following on the **left**, junction priority + signals, speed by road class, density by area/time, mixed-in two-wheelers that filter, honk reactions. Keep the simulation cheap: kinematic AI cars with simple collision proxies; promote to physics only near the player.
 - **Pedestrians:** sidewalk walkers, crosswalk crossing, occasional jaywalkers. Instanced, animated by vertex shader.
@@ -318,8 +318,8 @@ Rough effort in "working evenings" is a guess for part-time work with agents; th
 | M0 | Foundations and contracts | Single agent | none | `make verify` green; contracts frozen; CI; fly-cam placeholder scene |
 | M1 | Data extraction (v1 slice) | `/swarm` 3 workers + verifier | buildings, roads/graph/lamps, terrain/env | `make data-verify` green; report HTML; fixtures committed |
 | M2 | Tiler + streamer + look | `/swarm` 3 workers + verifier | baker (py), streamer (ts), look (shaders/sky/sea) | Free-fly the whole slice at target fps; leak test passes |
-| M3 | Driving | `/swarm` | physics colliders, vehicle controller + camera, input/enter-exit | Drive taxi and auto across the slice, stable at 60 fps |
-| M4 | Radio + audio engine | `/swarm` | radio UI + manager + validator, audio engine (engine/horn/ambience), stations pipeline | Q wheel works; at least 6 validated live stations; reconnect works |
+| M3 | Driving (combined with M2 in one swarm, two phases) | `/swarm` | physics colliders, vehicle controller + camera, input/enter-exit | Drive the taxi across the slice, stable at 60 fps |
+| M4 | Radio + audio engine | single agent (independent files, can run in parallel) | radio UI + manager + validator, audio engine (engine/horn/ambience), stations pipeline | Q wheel works; at least 6 validated live stations; reconnect works |
 | M5 | Map, minimap, HUD, time, weather | `/swarm` | map renderer, HUD/settings, weather/time | M/T works; monsoon rain looks good; settings persist |
 | M6 | Life | `/swarm` | traffic AI + signals, pedestrians, buses/trains | Left-lane traffic test passes; density configurable |
 | M7 | Art pass | `/swarm` (+ you on assets) | landmarks, facades/signage, trees/lamps/props | Hero shots: Marine Drive at night, Gateway, CSMT |
