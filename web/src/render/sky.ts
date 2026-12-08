@@ -366,5 +366,7 @@ export class SkyController {
   dispose(): void {
     this.skyGeometry.dispose();
     this.skyMaterial.dispose();
+    this.sunLight.dispose();
+    this.hemiLight.dispose();
   }
 }

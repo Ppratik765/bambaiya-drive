@@ -153,6 +153,16 @@ describe('SkyController and time-of-day math (0h..24h)', () => {
     expect(SKY_VERTEX_SHADER).toContain('vWorldDirection');
     expect(SKY_FRAGMENT_SHADER).toContain('uSunsetFactor');
 
+    let sunDisposed = false;
+    let hemiDisposed = false;
+    sky.sunLight.addEventListener('dispose', () => {
+      sunDisposed = true;
+    });
+    sky.hemiLight.addEventListener('dispose', () => {
+      hemiDisposed = true;
+    });
     sky.dispose();
+    expect(sunDisposed).toBe(true);
+    expect(hemiDisposed).toBe(true);
   });
 });

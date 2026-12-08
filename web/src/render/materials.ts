@@ -965,6 +965,7 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
 
   private readonly buildingMaterials = new Map<BuildingMaterialGroup, THREE.MeshStandardMaterial>();
   private readonly roadMaterials = new Map<RoadSurfaceKind, THREE.MeshStandardMaterial>();
+  private readonly perTileTerrainCleanup = new Map<THREE.MeshStandardMaterial, () => void>();
   private readonly terrainPlainMaterial: THREE.MeshStandardMaterial;
   private readonly waterMaterial: THREE.ShaderMaterial;
   private readonly treeMaterial: THREE.MeshStandardMaterial;
@@ -1099,7 +1100,17 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
     if (!macroTexture) {
       return this.terrainPlainMaterial;
     }
-    return this.createTerrainStandardMaterial(macroTexture);
+    const mat = this.createTerrainStandardMaterial(macroTexture);
+    const onTextureDispose = (): void => {
+      macroTexture.removeEventListener('dispose', onTextureDispose);
+      this.perTileTerrainCleanup.delete(mat);
+      mat.dispose();
+    };
+    macroTexture.addEventListener('dispose', onTextureDispose);
+    this.perTileTerrainCleanup.set(mat, () => {
+      macroTexture.removeEventListener('dispose', onTextureDispose);
+    });
+    return mat;
   }
 
   getBuildingMaterial(group: BuildingMaterialGroup, _lod: 'l0' | 'l1' | 'l2'): THREE.Material {
@@ -1380,6 +1391,12 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
       mat.dispose();
     }
     this.roadMaterials.clear();
+
+    for (const [mat, detach] of this.perTileTerrainCleanup) {
+      detach();
+      mat.dispose();
+    }
+    this.perTileTerrainCleanup.clear();
 
     this.terrainPlainMaterial.dispose();
     this.waterMaterial.dispose();

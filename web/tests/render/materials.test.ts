@@ -124,8 +124,21 @@ describe('MumbaiMaterialFactory', () => {
     expect(macroTex.colorSpace).toBe(THREE.SRGBColorSpace);
     expect(macroTex.wrapS).toBe(THREE.ClampToEdgeWrapping);
     expect(macroTex.wrapT).toBe(THREE.ClampToEdgeWrapping);
-    mappedTerrain.dispose();
+
+    let mappedDisposed = false;
+    mappedTerrain.addEventListener('dispose', () => {
+      mappedDisposed = true;
+    });
     macroTex.dispose();
+    expect(mappedDisposed).toBe(true);
+
+    // Remaining per-tile terrain material is disposed on factory.disposeShared()
+    const macroTex2 = new THREE.DataTexture(new Uint8Array([80, 90, 70, 255]), 1, 1);
+    const mappedTerrain2 = factory.getTerrainMaterial(macroTex2) as THREE.MeshStandardMaterial;
+    let mapped2Disposed = false;
+    mappedTerrain2.addEventListener('dispose', () => {
+      mapped2Disposed = true;
+    });
 
     const sea = factory.createSeaPlane(12000);
     expect(sea.material).toBe(factory.getWaterMaterial());
@@ -133,6 +146,8 @@ describe('MumbaiMaterialFactory', () => {
     sea.geometry.dispose();
 
     factory.disposeShared();
+    expect(mapped2Disposed).toBe(true);
+    macroTex2.dispose();
   });
 
   it('updates uniforms cleanly for normal, archetype, and height_source modes', () => {
