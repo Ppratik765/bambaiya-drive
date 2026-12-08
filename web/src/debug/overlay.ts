@@ -1,5 +1,6 @@
 import type * as THREE from 'three';
 import { DEFAULT_TILE_SIZE_M, worldToTile } from '../core/geo.ts';
+import type { QualityPresetName, TileStreamStats } from '../core/worldInterfaces.ts';
 import type { BenchRunner } from './bench.ts';
 
 interface PerformanceMemory {
@@ -26,12 +27,14 @@ export interface DebugOverlayHandle {
     renderer: THREE.WebGLRenderer,
     camera: THREE.PerspectiveCamera,
     bench: BenchRunner,
+    streamStats?: TileStreamStats | null,
+    presetName?: QualityPresetName,
   ) => void;
   dispose: () => void;
 }
 
 /**
- * Lightweight FPS, frame-time, draw-call, triangle, GPU memory, and heap overlay.
+ * Lightweight FPS, frame-time, draw-call, triangle, GPU memory, streaming, and heap overlay.
  */
 export function createDebugOverlay(container: HTMLElement): DebugOverlayHandle {
   const el = document.createElement('div');
@@ -46,7 +49,7 @@ export function createDebugOverlay(container: HTMLElement): DebugOverlayHandle {
     'border:1px solid rgba(148, 163, 184, 0.35)',
     'border-radius:8px',
     'font-size:12px',
-    'line-height:1.5',
+    'line-height:1.45',
     'pointer-events:none',
     'white-space:pre',
     'z-index:10',
@@ -62,6 +65,8 @@ export function createDebugOverlay(container: HTMLElement): DebugOverlayHandle {
     renderer: THREE.WebGLRenderer,
     camera: THREE.PerspectiveCamera,
     bench: BenchRunner,
+    streamStats?: TileStreamStats | null,
+    presetName: QualityPresetName = 'low',
   ): void => {
     const frameMs = dtSec * 1000;
     smoothedMs = smoothedMs * 0.9 + frameMs * 0.1;
@@ -77,7 +82,7 @@ export function createDebugOverlay(container: HTMLElement): DebugOverlayHandle {
     const heapMb = readJsHeapMb();
     const heapText = heapMb !== null ? `${heapMb.toFixed(1)} MB` : 'n/a (non-Chromium)';
 
-    let benchLine = 'Mode: FLY (Click canvas: mouse look | WASD + Shift | Q/E)';
+    let benchLine = 'Mode: FLY (Click canvas: mouse look | WASD+Shift | Q/E | H: controls)';
     if (bench.enabled) {
       if (bench.report) {
         const r = bench.report;
@@ -89,12 +94,19 @@ export function createDebugOverlay(container: HTMLElement): DebugOverlayHandle {
       }
     }
 
+    const gpuMb = streamStats ? streamStats.gpuEstimatedMb.toFixed(1) : '0.0';
+    const tilesLine = streamStats
+      ? `Tiles: ${streamStats.loadedTiles} loaded | ${streamStats.loadingTiles} loading | ${streamStats.evictedTiles} evicted | q=${streamStats.queueLength}\n` +
+        `Decode/Upload: ${streamStats.lastDecodeMs.toFixed(2)} ms / ${streamStats.lastUploadMs.toFixed(2)} ms | 1st=${streamStats.firstTileMs !== null ? `${streamStats.firstTileMs.toFixed(0)}ms` : '...'}`
+      : 'Tiles: n/a';
+
     el.textContent =
-      `Bambaiya Drive [M0]\n` +
+      `Bambaiya Drive [M2 | ${presetName.toUpperCase()}]\n` +
       `${benchLine}\n` +
       `FPS: ${fps.toFixed(1)} | Frame: ${smoothedMs.toFixed(2)} ms\n` +
       `Draws: ${renderer.info.render.calls} / 1500 | Tris: ${renderer.info.render.triangles} / 3M\n` +
-      `GPU info: ${renderer.info.memory.geometries} geom, ${renderer.info.memory.textures} tex\n` +
+      `GPU info: ${renderer.info.memory.geometries} geom, ${renderer.info.memory.textures} tex (${gpuMb} MB)\n` +
+      `${tilesLine}\n` +
       `JS heap: ${heapText}\n` +
       `Pos: (${camera.position.x.toFixed(1)}, ${camera.position.y.toFixed(1)}, ${camera.position.z.toFixed(1)}) m | Tile (${tile.tx}, ${tile.tz})`;
   };
