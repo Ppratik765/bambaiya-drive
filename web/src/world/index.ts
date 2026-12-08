@@ -1,2 +1,5 @@
-/** Tile streaming, LOD selection, LRU eviction, and floating origin (M2). */
-export const WORLD_MODULE_STUB = 'M2';
+/** Tile streaming, LOD selection, LRU eviction, Cache Storage, and decoding (M2). */
+export * from './tileBinaryDecoders.ts';
+export * from './tileCache.ts';
+export * from './tileManager.ts';
+export type { WorkerDecodeRequest, WorkerDecodeResponse } from './tileDecodeWorker.ts';
