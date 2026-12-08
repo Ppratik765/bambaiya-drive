@@ -106,9 +106,13 @@ async function main() {
     await page.waitForTimeout(Math.min(2500, Math.max(500, durationSec * 100)));
     const initialSample = await readRuntimeMetrics(page);
 
-    // On long soaks (>= 60s), also sample steady-state after initial ring warm-up (~30s)
+    // On long soaks (>= 120s), sample steady-state after one full 60s corridor cycle (~60s)
+    // so steadySample and final report compare matching camera positions/tile working sets.
     let steadySample = null;
-    if (durationSec >= 60) {
+    if (durationSec >= 120) {
+      await page.waitForTimeout(57500);
+      steadySample = await readRuntimeMetrics(page);
+    } else if (durationSec >= 60) {
       await page.waitForTimeout(28000);
       steadySample = await readRuntimeMetrics(page);
     }
