@@ -4,6 +4,7 @@
 -include pipeline/make/roads.mk
 -include pipeline/make/terrain-env.mk
 -include pipeline/make/validate.mk
+-include pipeline/make/landmarks.mk
 
 verify:
 	pnpm --dir web run lint

@@ -194,13 +194,23 @@ def check_landmark_alignment(ctx: ValidationContext) -> AlignmentResult:
         targets = [lm.osm_name_query, lm.name, *aliases]
 
         resolved_rec = resolved_map.get(lm.id)
+        has_anchor_fields = resolved_rec is not None and "checks_failed" in resolved_rec
+        anchor_kind = (
+            str(resolved_rec.get("kind"))
+            if resolved_rec and resolved_rec.get("kind")
+            else "building"
+        )
         rx = resolved_rec.get("_x") if resolved_rec else None
         ry = resolved_rec.get("_y") if resolved_rec else None
 
         in_active_bbox = (
-            _point_in_active_bbox(float(rx), float(ry), ctx)
-            if (rx is not None and ry is not None)
-            else _hint_in_active_bbox(lm.id, ctx)
+            _hint_in_active_bbox(lm.id, ctx)
+            if ctx.mode == "smoke"
+            else (
+                _point_in_active_bbox(float(rx), float(ry), ctx)
+                if (rx is not None and ry is not None)
+                else _hint_in_active_bbox(lm.id, ctx)
+            )
         )
 
         # In smoke mode, skip landmarks outside smoke_bbox unless actually present
@@ -215,6 +225,73 @@ def check_landmark_alignment(ctx: ValidationContext) -> AlignmentResult:
                     message="Outside smoke_bbox",
                 )
             )
+            continue
+
+        # M1.5 anchor verification when resolved JSON carries anchor checks
+        if has_anchor_fields and resolved_rec is not None:
+            failed_checks = [str(c) for c in (resolved_rec.get("checks_failed") or [])]
+            is_resolved = bool(resolved_rec.get("resolved"))
+            candidates = resolved_rec.get("nearest_candidates") or []
+            cand_summary = ", ".join(
+                f"{c.get('id')} ({c.get('name')!r}, {c.get('distance_m')} m)"
+                for c in candidates[:3]
+            )
+            if is_resolved and not failed_checks:
+                if is_required_core:
+                    required_checked += 1
+                    required_passed += 1
+                matched_name = resolved_rec.get("matched_name") or lm.name
+                entries.append(
+                    LandmarkAlignmentEntry(
+                        landmark_id=lm.id,
+                        name=lm.name,
+                        osm_name_query=lm.osm_name_query,
+                        status="pass",
+                        in_active_bbox=in_active_bbox,
+                        matched_name=str(matched_name),
+                        resolved_x=round(float(rx), 2) if rx is not None else None,
+                        resolved_y=round(float(ry), 2) if ry is not None else None,
+                        linked_building_count=1 if resolved_rec.get("building_id") else 0,
+                        nearest_building_dist_m=resolved_rec.get("snap_distance_m"),
+                        message=(
+                            f"Anchor ({anchor_kind}) passed "
+                            f"{len(resolved_rec.get('checks_passed') or [])} checks"
+                        ),
+                        warning=None,
+                    )
+                )
+            else:
+                if is_required_core:
+                    required_checked += 1
+                detail = (
+                    f"Anchor '{lm.id}' (importance={lm.importance}, kind={anchor_kind}) "
+                    f"failed: {failed_checks or ['unresolved']}; "
+                    f"nearest candidates: [{cand_summary or 'none'}]"
+                )
+                if lm.importance >= 7:
+                    errors.append(detail)
+                    a_status: CheckStatus = "fail"
+                    warn_val = None
+                else:
+                    warnings.append(detail)
+                    a_status = "warn"
+                    warn_val = detail
+                entries.append(
+                    LandmarkAlignmentEntry(
+                        landmark_id=lm.id,
+                        name=lm.name,
+                        osm_name_query=lm.osm_name_query,
+                        status=a_status,
+                        in_active_bbox=in_active_bbox,
+                        matched_name=resolved_rec.get("matched_name"),
+                        resolved_x=round(float(rx), 2) if rx is not None else None,
+                        resolved_y=round(float(ry), 2) if ry is not None else None,
+                        linked_building_count=1 if resolved_rec.get("building_id") else 0,
+                        nearest_building_dist_m=resolved_rec.get("snap_distance_m"),
+                        message=detail,
+                        warning=warn_val,
+                    )
+                )
             continue
 
         if is_required_core:

@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bambaiyadrive.local/pipeline/landmark_anchors.schema.json",
+  "title": "LandmarkAnchorsConfig",
+  "description": "Sidecar landmark anchors schema for cities/<city>/landmark_anchors.yaml.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["city_id", "anchors"],
+  "properties": {
+    "city_id": { "type": "string", "minLength": 1 },
+    "anchors": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/LandmarkAnchor" }
+    }
+  },
+  "$defs": {
+    "AnchorSeedSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "note"],
+      "properties": {
+        "url": { "type": "string", "minLength": 1 },
+        "note": { "type": "string", "minLength": 1 }
+      }
+    },
+    "AnchorExtraSeed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lat", "lon", "note"],
+      "properties": {
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lon": { "type": "number", "minimum": -180, "maximum": 180 },
+        "note": { "type": "string", "minLength": 1 }
+      }
+    },
+    "AnchorExcludePoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "lat", "lon", "min_distance_m"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lon": { "type": "number", "minimum": -180, "maximum": 180 },
+        "min_distance_m": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "AnchorSnapRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layer", "search_radius_m"],
+      "properties": {
+        "layer": {
+          "type": "string",
+          "enum": ["roads", "land", "places", "buildings"]
+        },
+        "fallback_layers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["roads", "land", "places", "buildings"]
+          }
+        },
+        "name_regex": { "type": ["string", "null"] },
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "search_radius_m": { "type": "number", "exclusiveMinimum": 0 },
+        "corridor_half_width_m": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "corridor_start_place_regex": { "type": ["string", "null"] },
+        "corridor_end_lat": { "type": ["number", "null"], "minimum": -90, "maximum": 90 },
+        "corridor_end_lon": { "type": ["number", "null"], "minimum": -180, "maximum": 180 },
+        "bridge": { "type": ["boolean", "null"] },
+        "min_layer": { "type": ["integer", "null"] },
+        "highway_in": { "type": "array", "items": { "type": "string" } },
+        "highway_not_in": { "type": "array", "items": { "type": "string" } },
+        "land_class_in": { "type": "array", "items": { "type": "string" } },
+        "union_adjacent": { "type": "boolean" },
+        "merge_lines": { "type": "boolean" },
+        "select_seaward_carriageway": { "type": "boolean" },
+        "clip_to_bbox_edge": { "type": "boolean" },
+        "secondary_name_regex": { "type": ["string", "null"] },
+        "secondary_highway_in": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "AnchorExpect": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min_area_m2": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "max_area_m2": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "min_length_m": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "max_length_m": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "bridge": { "type": ["boolean", "null"] },
+        "max_snap_distance_m": { "type": ["number", "null"], "minimum": 0 },
+        "max_sea_distance_m": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "min_sea_fraction": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "exclude_points": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/AnchorExcludePoint" }
+        }
+      }
+    },
+    "LandmarkAnchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "seed_source", "snap", "expect", "geometry_out"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": {
+          "type": "string",
+          "enum": ["building", "open_space", "road_structure", "waterfront"]
+        },
+        "seed_lat": { "type": ["number", "null"], "minimum": -90, "maximum": 90 },
+        "seed_lon": { "type": ["number", "null"], "minimum": -180, "maximum": 180 },
+        "extra_seeds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/AnchorExtraSeed" }
+        },
+        "derive_seed_from": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "seed_source": { "$ref": "#/$defs/AnchorSeedSource" },
+        "snap": { "$ref": "#/$defs/AnchorSnapRule" },
+        "expect": { "$ref": "#/$defs/AnchorExpect" },
+        "geometry_out": {
+          "type": "string",
+          "enum": ["point", "line", "polygon"]
+        }
+      }
+    }
+  }
+}

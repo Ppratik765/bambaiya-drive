@@ -1,0 +1,294 @@
+city_id: mumbai
+anchors:
+  - id: gateway-of-india
+    kind: building
+    seed_lat: 18.9220
+    seed_lon: 72.8347
+    seed_source:
+      url: https://en.wikipedia.org/wiki/Gateway_of_India
+      note: Public monument coordinate in Apollo Bunder, Colaba.
+    snap:
+      layer: buildings
+      fallback_layers: [places]
+      name_regex: "(?i)gateway of india"
+      aliases: ["gateway of india"]
+      search_radius_m: 250
+    expect:
+      max_snap_distance_m: 150
+    geometry_out: point
+
+  - id: taj-mahal-palace
+    kind: building
+    seed_lat: 18.9217
+    seed_lon: 72.8333
+    seed_source:
+      url: https://en.wikipedia.org/wiki/Taj_Mahal_Palace_Hotel
+      note: Public hotel coordinate facing Apollo Bunder; Overture/OSM often omits leading 'The'.
+    snap:
+      layer: buildings
+      fallback_layers: [places]
+      name_regex: "(?i)(?:the\\s+)?taj mahal palace"
+      aliases: ["taj mahal palace", "the taj mahal palace", "taj mahal tower"]
+      search_radius_m: 250
+    expect:
+      max_snap_distance_m: 150
+    geometry_out: point
+
+  - id: csmt
+    kind: building
+    seed_lat: 18.9398
+    seed_lon: 72.8355
+    seed_source:
+      url: https://en.wikipedia.org/wiki/Chhatrapati_Shivaji_Terminus
+      note: Historic main terminus building in Fort.
+    snap:
+      layer: buildings
+      fallback_layers: [places]
+      name_regex: "(?i)chhatrapati shivaji(?: maharaj)? terminus|victoria terminus|\\bcsmt\\b"
+      aliases:
+        - "chhatrapati shivaji maharaj terminus"
+        - "chhatrapati shivaji terminus"
+        - "victoria terminus"
+        - "csmt"
+      search_radius_m: 350
+    expect:
+      max_snap_distance_m: 150
+    geometry_out: point
+
+  - id: rajabai-clock-tower
+    kind: building
+    seed_lat: 18.9298
+    seed_lon: 72.8301
+    seed_source:
+      url: https://en.wikipedia.org/wiki/Rajabai_Clock_Tower
+      note: Clock tower inside University of Mumbai Fort campus.
+    snap:
+      layer: buildings
+      fallback_layers: [places]
+      name_regex: "(?i)rajabai(?: clock)? tower"
+      aliases: ["rajabai clock tower", "rajabai tower"]
+      search_radius_m: 250
+    expect:
+      max_snap_distance_m: 150
+    geometry_out: point
+
+  - id: mumbai-university-high-court
+    kind: building
+    seed_lat: 18.9301
+    seed_lon: 72.8304
+    seed_source:
+      url: https://en.wikipedia.org/wiki/Bombay_High_Court
+      note: University of Mumbai / Bombay High Court heritage precinct east of Oval Maidan.
+    snap:
+      layer: buildings
+      fallback_layers: [places]
+      name_regex: "(?i)bombay high court|high court of bombay|(?:university of mumbai|mumbai university)"
+      aliases:
+        - "bombay high court"
+        - "high court of bombay"
+        - "university of mumbai"
+        - "mumbai university"
+      search_radius_m: 300
+    expect:
+      max_snap_distance_m: 150
+    geometry_out: point
+
+  - id: flora-fountain
+    kind: building
+    seed_lat: 18.9323
+    seed_lon: 72.8316
+    seed_source:
+      url: https://en.wikipedia.org/wiki/Flora_Fountain
+      note: Heritage fountain and Hutatma Chowk landmark in Fort.
+    snap:
+      layer: buildings
+      fallback_layers: [places]
+      name_regex: "(?i)flora fountain|hutatma chowk"
+      aliases: ["flora fountain", "hutatma chowk"]
+      search_radius_m: 250
+    expect:
+      max_snap_distance_m: 150
+    geometry_out: point
+
+  - id: oval-maidan-frontage
+    kind: open_space
+    seed_lat: null
+    seed_lon: null
+    derive_seed_from: [rajabai-clock-tower, mumbai-university-high-court]
+    seed_source:
+      url: https://en.wikipedia.org/wiki/Oval_Maidan
+      note: 22-acre ground west of Bombay High Court & Rajabai Tower; seed derived from resolved buildings.
+    snap:
+      layer: land
+      land_class_in: [maidan, park, grass, recreation]
+      name_regex: "(?i)oval maidan"
+      search_radius_m: 350
+      union_adjacent: false
+    expect:
+      min_area_m2: 60000
+      max_area_m2: 130000
+      max_snap_distance_m: 250
+      exclude_points:
+        - name: Azad Maidan
+          lat: 18.9403
+          lon: 72.8317
+          min_distance_m: 300
+        - name: Cross Maidan
+          lat: 18.9363
+          lon: 72.8297
+          min_distance_m: 300
+    geometry_out: polygon
+
+  - id: wankhede-stadium
+    kind: building
+    seed_lat: 18.9389
+    seed_lon: 72.8258
+    seed_source:
+      url: https://en.wikipedia.org/wiki/Wankhede_Stadium
+      note: Cricket stadium in Churchgate.
+    snap:
+      layer: buildings
+      fallback_layers: [places]
+      name_regex: "(?i)wankhede"
+      aliases: ["wankhede stadium", "wankhede"]
+      search_radius_m: 350
+    expect:
+      max_snap_distance_m: 150
+    geometry_out: point
+
+  - id: marine-drive-promenade
+    kind: waterfront
+    seed_lat: 18.9438
+    seed_lon: 72.8232
+    seed_source:
+      url: https://en.wikipedia.org/wiki/Marine_Drive,_Mumbai
+      note: Curved coastal promenade along Netaji Subhash Chandra Bose Road (Marine Drive).
+    snap:
+      layer: roads
+      name_regex: "(?i)marine drive|netaji subhash"
+      highway_not_in: [pedestrian, footway, cycleway]
+      merge_lines: true
+      select_seaward_carriageway: true
+      secondary_name_regex: "(?i)marine drive promenade"
+      secondary_highway_in: [pedestrian, footway]
+      search_radius_m: 2000
+    expect:
+      min_length_m: 2500
+      max_length_m: 4500
+      max_sea_distance_m: 60
+      min_sea_fraction: 0.70
+      max_snap_distance_m: 150
+    geometry_out: line
+
+  - id: haji-ali-dargah
+    kind: building
+    seed_lat: 18.9827
+    seed_lon: 72.8090
+    seed_source:
+      url: https://en.wikipedia.org/wiki/Haji_Ali_Dargah
+      note: Mosque/dargah islet off Worli; Overture building record may carry alias 'haji ali'.
+    snap:
+      layer: buildings
+      fallback_layers: [places]
+      name_regex: "(?i)haji ali(?: dargah| mosque)?"
+      aliases: ["haji ali dargah", "haji ali", "haji ali mosque"]
+      search_radius_m: 300
+    expect:
+      max_snap_distance_m: 150
+    geometry_out: point
+
+  - id: mahalaxmi-racecourse
+    kind: open_space
+    seed_lat: 18.9840
+    seed_lon: 72.8200
+    extra_seeds:
+      - lat: 18.9840
+        lon: 72.8178
+        note: Alternate reference inside Mahalaxmi Racecourse grounds.
+    seed_source:
+      url: https://en.wikipedia.org/wiki/Mahalaxmi_Racecourse
+      note: ~225-acre racecourse oval in Mahalaxmi.
+    snap:
+      layer: land
+      land_class_in: [recreation, park, grass, maidan]
+      name_regex: "(?i)mahalaxmi racecourse|racecourse"
+      search_radius_m: 500
+      union_adjacent: true
+    expect:
+      min_area_m2: 150000
+      max_area_m2: 1000000
+      max_snap_distance_m: 500
+    geometry_out: polygon
+
+  - id: worli-sea-face-sea-link-south
+    kind: waterfront
+    seed_lat: 19.0170
+    seed_lon: 72.8130
+    seed_source:
+      url: https://en.wikipedia.org/wiki/Bandra%E2%80%93Worli_Sea_Link
+      note: Southern landing of Bandra-Worli (Rajiv Gandhi) Sea Link plus Worli Promenade.
+    snap:
+      layer: roads
+      name_regex: "(?i)sea link"
+      bridge: true
+      merge_lines: true
+      clip_to_bbox_edge: true
+      secondary_name_regex: "(?i)worli promenade"
+      secondary_highway_in: [cycleway, pedestrian, footway]
+      search_radius_m: 1500
+    expect:
+      min_length_m: 400
+      max_length_m: 3000
+      bridge: true
+      max_snap_distance_m: 600
+    geometry_out: line
+
+  - id: kemps-corner-flyover
+    kind: road_structure
+    seed_lat: 18.9629
+    seed_lon: 72.8054
+    extra_seeds:
+      - lat: 18.9637
+        lon: 72.8079
+        note: Venue listed on Kemps Corner Flyover.
+    seed_source:
+      url: https://en.wikipedia.org/wiki/Kemps_Corner
+      note: Kemps Corner neighbourhood and flyover bridge deck coordinates.
+    snap:
+      layer: roads
+      name_regex: "(?i)kemps corner"
+      bridge: true
+      min_layer: 1
+      search_radius_m: 400
+      merge_lines: true
+    expect:
+      min_length_m: 80
+      max_length_m: 600
+      bridge: true
+      max_snap_distance_m: 400
+    geometry_out: line
+
+  - id: jj-flyover
+    kind: road_structure
+    seed_lat: 18.9540
+    seed_lon: 72.8335
+    seed_source:
+      url: https://en.wikipedia.org/wiki/JJ_Flyover
+      note: ~2.5 km elevated viaduct from Crawford Market south end to Byculla north end.
+    snap:
+      layer: roads
+      name_regex: "(?i)j\\.?\\s*j\\.?\\s*flyover"
+      corridor_start_place_regex: "(?i)crawford market"
+      corridor_end_lat: 18.9800
+      corridor_end_lon: 72.8350
+      corridor_half_width_m: 150
+      bridge: true
+      min_layer: 1
+      search_radius_m: 300
+      merge_lines: true
+    expect:
+      min_length_m: 1500
+      max_length_m: 3200
+      bridge: true
+      max_snap_distance_m: 250
+    geometry_out: line

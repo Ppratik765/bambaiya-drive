@@ -284,3 +284,82 @@ def test_nullable_arrow_string_dtype_does_not_crash_alignment(tmp_path: Path) ->
         render_plots=False,
     )
     assert report.overall_status == "pass"
+
+
+def test_anchor_checks_fail_for_importance_ge_7_and_warn_below_7(tmp_path: Path) -> None:
+    data_dir = _build_full_landmark_dataset(tmp_path / "anchors")
+    lm_path = data_dir / "landmarks.resolved.json"
+    lm_data = json.loads(lm_path.read_text("utf-8"))
+    by_id = {e["id"]: e for e in lm_data["landmarks"]}
+
+    # Mark all existing entries as resolved and passing anchor checks except two test cases:
+    entries = []
+    for _lid, rec in by_id.items():
+        rec["resolved"] = True
+        rec["kind"] = "building"
+        rec["checks_passed"] = ["resolved"]
+        rec["checks_failed"] = []
+        rec["nearest_candidates"] = [{"id": "cand-1", "name": "Candidate One", "distance_m": 12.0}]
+        entries.append(rec)
+
+    # Importance 7 fails -> must FAIL validation with anchor id + failed check + nearest candidate
+    entries.append(
+        {
+            "id": "jj-flyover",
+            "name": "JJ Flyover",
+            "osm_name_query": "J.J. Flyover",
+            "resolved": False,
+            "kind": "road_structure",
+            "importance": 7,
+            "checks_passed": [],
+            "checks_failed": ["length_m=100.0 < min_length_m=1500.0"],
+            "nearest_candidates": [{"id": "999", "name": "Other Bridge", "distance_m": 45.0}],
+        }
+    )
+    # Importance 6 fails -> must WARN only if no >=7 failures exist
+    entries.append(
+        {
+            "id": "kemps-corner-flyover",
+            "name": "Kemps Corner Flyover",
+            "osm_name_query": "Kemps Corner Flyover",
+            "resolved": False,
+            "kind": "road_structure",
+            "importance": 6,
+            "checks_passed": [],
+            "checks_failed": ["resolved"],
+            "nearest_candidates": [{"id": "888", "name": "Pedder Rd", "distance_m": 18.0}],
+        }
+    )
+    lm_data["landmarks"] = entries
+    lm_path.write_text(json.dumps(lm_data, indent=2), encoding="utf-8")
+
+    fail_report = run_validation(
+        mode="full",
+        data_dirs=[data_dir],
+        report_path=tmp_path / "fail.html",
+        render_plots=False,
+    )
+    assert fail_report.overall_status == "fail"
+    assert any(
+        "jj-flyover" in err and "min_length_m=1500.0" in err and "Other Bridge" in err
+        for err in fail_report.errors
+    )
+
+    # Fix jj-flyover; kemps-corner-flyover (importance 6) only warns, does not fail
+    for rec in lm_data["landmarks"]:
+        if rec["id"] == "jj-flyover":
+            rec["resolved"] = True
+            rec["x"] = by_id["csmt"]["x"]
+            rec["y"] = by_id["csmt"]["y"]
+            rec["checks_failed"] = []
+            rec["checks_passed"] = ["resolved"]
+    lm_path.write_text(json.dumps(lm_data, indent=2), encoding="utf-8")
+
+    warn_report = run_validation(
+        mode="full",
+        data_dirs=[data_dir],
+        report_path=tmp_path / "warn.html",
+        render_plots=False,
+    )
+    assert warn_report.overall_status in ("pass", "warn")
+    assert any("kemps-corner-flyover" in w for w in warn_report.warnings)
