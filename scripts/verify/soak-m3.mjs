@@ -280,6 +280,7 @@ async function runSoakOrBench(page, server, opts, collector) {
       flyOffCount: tel.flyOffCount,
       waypointIndex: tel.waypointIndex,
       distanceTraveledM: tel.distanceTraveledM,
+      recoveryRepositions: typeof tel.recoveryRepositions === 'number' ? tel.recoveryRepositions : null,
       geometries: rt.geometries,
       textures: rt.textures,
       drawCalls: rt.drawCalls,
@@ -293,12 +294,14 @@ async function runSoakOrBench(page, server, opts, collector) {
     }
 
     if (mode === 'soak') {
+      const recStr =
+        typeof tel.recoveryRepositions === 'number' ? ` recov=${tel.recoveryRepositions}` : '';
       console.log(
         `  [t=${sample.elapsedSec}s] wp=${tel.waypointIndex}/${tel.totalWaypoints} ` +
           `dist=${tel.distanceTraveledM.toFixed(0)}m speed=${tel.speedKph.toFixed(1)}kph ` +
           `tiles=${tel.loadedTiles} colliders=${tel.activeTileColliders} ` +
           `geom=${rt.geometries ?? '?'} tex=${rt.textures ?? '?'} heap=${rt.jsHeapMb !== null ? rt.jsHeapMb.toFixed(1) : '?'}MB ` +
-          `tunnels=${tel.tunnelCount} flyOff=${tel.flyOffCount} stuck=${tel.stuckSec.toFixed(1)}s`,
+          `tunnels=${tel.tunnelCount} flyOff=${tel.flyOffCount} stuck=${tel.stuckSec.toFixed(1)}s${recStr}`,
       );
     }
   }
@@ -340,9 +343,13 @@ async function runSoakOrBench(page, server, opts, collector) {
       `heap=${finalRt.jsHeapMb !== null ? finalRt.jsHeapMb.toFixed(2) : 'n/a'} MB (delta=${heapDelta !== null ? heapDelta.toFixed(2) : 'n/a'})`,
   );
   if (finalTel) {
+    const recStr =
+      typeof finalTel.recoveryRepositions === 'number'
+        ? ` | recoveryRepositions=${finalTel.recoveryRepositions}`
+        : '';
     console.log(
       `  drive: dist=${finalTel.distanceTraveledM.toFixed(1)}m | wp=${finalTel.waypointIndex}/${finalTel.totalWaypoints} | ` +
-        `tunnels=${finalTel.tunnelCount} | flyOff=${finalTel.flyOffCount} | maxStuck=${maxStuckSec.toFixed(1)}s`,
+        `tunnels=${finalTel.tunnelCount} | flyOff=${finalTel.flyOffCount} | maxStuck=${maxStuckSec.toFixed(1)}s${recStr}`,
     );
   }
 
@@ -396,6 +403,18 @@ async function runSoakOrBench(page, server, opts, collector) {
       }
       if (finalTel.distanceTraveledM <= 5) {
         failures.push(`vehicle barely moved (${finalTel.distanceTraveledM.toFixed(1)}m)`);
+      }
+      if (mode === 'soak' && world === 'world' && durationSec >= 600) {
+        if (finalTel.distanceTraveledM < 1500) {
+          failures.push(
+            `600s full-world soak forward progress too low: distanceTraveledM=${finalTel.distanceTraveledM.toFixed(1)}m < 1500m`,
+          );
+        }
+        if (finalTel.waypointIndex < 60) {
+          failures.push(
+            `600s full-world soak waypoint progress too low: waypointIndex=${finalTel.waypointIndex} < 60`,
+          );
+        }
       }
     }
 
