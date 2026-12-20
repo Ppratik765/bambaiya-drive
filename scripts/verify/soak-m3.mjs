@@ -445,7 +445,7 @@ async function runGallery(page, server, opts, collector) {
   fs.mkdirSync(outDir, { recursive: true });
 
   const baseQuery = `world=${encodeURIComponent(world)}&preset=${encodeURIComponent(preset)}`;
-  const gatewayUrl = `${server.baseUrl}?${baseQuery}&bm=gateway`;
+  const gatewayUrl = `${server.baseUrl}?${baseQuery}&mode=drive&bm=gateway`;
   console.log(`[soak-m3] Gallery: opening ${gatewayUrl}`);
   await page.goto(gatewayUrl, { waitUntil: 'domcontentloaded' });
   await waitForOnFootReady(page, 20000);
@@ -508,7 +508,7 @@ async function runGallery(page, server, opts, collector) {
 
   // 4. Marine Drive chase/hood/bumper gallery (when world has Marine Drive)
   if (world === 'world') {
-    const mdUrl = `${server.baseUrl}?${baseQuery}&bm=marine-drive`;
+    const mdUrl = `${server.baseUrl}?${baseQuery}&mode=drive&bm=marine-drive`;
     console.log(`[soak-m3] Gallery: opening ${mdUrl}`);
     await page.goto(mdUrl, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(

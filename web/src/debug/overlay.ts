@@ -1,6 +1,6 @@
 import type * as THREE from 'three';
 import { DEFAULT_TILE_SIZE_M, worldToTile } from '../core/geo.ts';
-import type { QualityPresetName, TileStreamStats } from '../core/worldInterfaces.ts';
+import type { PhysicsStats, QualityPresetName, TileStreamStats } from '../core/worldInterfaces.ts';
 import type { BenchRunner } from './bench.ts';
 
 interface PerformanceMemory {
@@ -29,12 +29,13 @@ export interface DebugOverlayHandle {
     bench: BenchRunner,
     streamStats?: TileStreamStats | null,
     presetName?: QualityPresetName,
+    physicsStats?: PhysicsStats | null,
   ) => void;
   dispose: () => void;
 }
 
 /**
- * Lightweight FPS, frame-time, draw-call, triangle, GPU memory, streaming, and heap overlay.
+ * Lightweight FPS, frame-time, draw-call, triangle, GPU memory, streaming, physics, and heap overlay.
  */
 export function createDebugOverlay(container: HTMLElement): DebugOverlayHandle {
   const el = document.createElement('div');
@@ -67,6 +68,7 @@ export function createDebugOverlay(container: HTMLElement): DebugOverlayHandle {
     bench: BenchRunner,
     streamStats?: TileStreamStats | null,
     presetName: QualityPresetName = 'low',
+    physicsStats?: PhysicsStats | null,
   ): void => {
     const frameMs = dtSec * 1000;
     smoothedMs = smoothedMs * 0.9 + frameMs * 0.1;
@@ -82,7 +84,10 @@ export function createDebugOverlay(container: HTMLElement): DebugOverlayHandle {
     const heapMb = readJsHeapMb();
     const heapText = heapMb !== null ? `${heapMb.toFixed(1)} MB` : 'n/a (non-Chromium)';
 
-    let benchLine = 'Mode: FLY (Click canvas: mouse look | WASD+Shift | Q/E | H: controls)';
+    let benchLine = 'Mode: FLY (Click canvas: look | WASD+Shift | `: controls)';
+    if (physicsStats) {
+      benchLine = `Physics: ${physicsStats.activeTileColliders} tiles / ${physicsStats.totalColliders} col | step=${physicsStats.lastStepMs.toFixed(2)} ms`;
+    }
     if (bench.enabled) {
       if (bench.report) {
         const r = bench.report;
@@ -101,7 +106,7 @@ export function createDebugOverlay(container: HTMLElement): DebugOverlayHandle {
       : 'Tiles: n/a';
 
     el.textContent =
-      `Bambaiya Drive [M2 | ${presetName.toUpperCase()}]\n` +
+      `Bambaiya Drive [M3 | ${presetName.toUpperCase()}]\n` +
       `${benchLine}\n` +
       `FPS: ${fps.toFixed(1)} | Frame: ${smoothedMs.toFixed(2)} ms\n` +
       `Draws: ${renderer.info.render.calls} / 1500 | Tris: ${renderer.info.render.triangles} / 3M\n` +
