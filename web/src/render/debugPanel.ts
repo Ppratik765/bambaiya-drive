@@ -91,7 +91,7 @@ export function createDebugPanel(
   ].join(';');
 
   const titleSpan = document.createElement('span');
-  titleSpan.textContent = 'Controls [H]';
+  titleSpan.textContent = 'Controls [~]';
 
   const toggleBtn = document.createElement('button');
   toggleBtn.type = 'button';
@@ -319,7 +319,7 @@ export function createDebugPanel(
     ) {
       return;
     }
-    if (event.code === 'KeyH') {
+    if (event.code === 'Backquote') {
       setCollapsed(!collapsed);
     }
   };
