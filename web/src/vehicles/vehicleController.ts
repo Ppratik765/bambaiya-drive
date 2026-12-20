@@ -565,14 +565,16 @@ export class VehicleController {
       camera.lookAt(this.scratchCamLook);
     } else if (this.cameraMode === 'hood') {
       const seat = this.profile.driverSeatOffset;
+      const hoodY = Math.min(seat[1], 0.82);
+      const hoodZ = this.profile.chassisHalfExtents[2] * 0.52;
       this.scratchCamTarget
-        .set(seat[0], seat[1], seat[2])
+        .set(seat[0], hoodY, hoodZ)
         .applyQuaternion(this.scratchQuat)
         .add(this.scratchPos);
 
       this.scratchCamLook
         .copy(this.scratchCamTarget)
-        .addScaledVector(this.scratchForward, 18 * lookSign);
+        .addScaledVector(this.scratchForward, 20 * lookSign);
       camera.position.copy(this.scratchCamTarget);
       camera.lookAt(this.scratchCamLook);
     } else {
