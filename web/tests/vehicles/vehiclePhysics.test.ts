@@ -184,7 +184,7 @@ describe('Rapier VehicleController, PlayerSessionController, and Autodrive', () 
     }
     expect(vehicle.getForwardSpeedMps()).toBeLessThan(speedAfterAccel);
 
-    // Check hood camera sits on RIGHT side (-x) relative to vehicle heading
+    // Check hood camera sits on RIGHT side (-x) and forward over windscreen/bonnet
     expect(vehicle.getCameraMode()).toBe('chase');
     expect(vehicle.cycleCameraMode()).toBe('hood');
     chassis.body.setTranslation({ x: 0, y: 0.78, z: 0 }, true);
@@ -194,6 +194,8 @@ describe('Rapier VehicleController, PlayerSessionController, and Autodrive', () 
     vehicle.updateRender(1 / 60, 1, camera, true, 0);
     expect(camera.position.x).toBeCloseTo(profile.driverSeatOffset[0], 3);
     expect(camera.position.x).toBeLessThan(0);
+    expect(camera.position.z).toBeGreaterThan(0.8);
+    expect(camera.position.y).toBeLessThan(1.65);
 
     expect(vehicle.cycleCameraMode()).toBe('bumper');
     expect(vehicle.cycleCameraMode()).toBe('chase');
@@ -359,6 +361,87 @@ describe('Rapier VehicleController, PlayerSessionController, and Autodrive', () 
     expect(stats.waypointIndex).toBeGreaterThan(1);
     expect(stats.tunnelCount).toBe(0);
     expect(stats.flyOffCount).toBe(0);
+
+    vehicle.dispose();
+    physics.dispose();
+  });
+
+  it('applies lateral obstacle bypass and progressive Attempt 3 reposition without resetting stuckSec early', () => {
+    const outBypassRight: PurePursuitOutput = {
+      steer: 0,
+      throttle: 0,
+      brakeOrReverse: 0,
+      handbrake: false,
+      targetSpeedKph: 0,
+      headingErrorRad: 0,
+      lookaheadX: 0,
+      lookaheadZ: 0,
+      nextWaypointIndex: 0,
+    };
+    const outBypassLeft: PurePursuitOutput = { ...outBypassRight };
+    const straightWps = [
+      { x: 0, z: 0, speedKph: 40 },
+      { x: 0, z: 30, speedKph: 40 },
+    ];
+    computePurePursuitControl(0, 5, 0, 4, straightWps, 1, 0.52, outBypassRight, 3.5);
+    computePurePursuitControl(0, 5, 0, 4, straightWps, 1, 0.52, outBypassLeft, -4.5);
+    expect(outBypassRight.lookaheadX).toBeGreaterThan(3.0);
+    expect(outBypassRight.steer).toBeGreaterThan(0);
+    expect(outBypassLeft.lookaheadX).toBeLessThan(-4.0);
+    expect(outBypassLeft.steer).toBeLessThan(0);
+
+    // Block taxi completely with a wide static barrier wall across +z = 5 m
+    const physics = createTestPhysicsWorld(0);
+    const rawWorld = physics.getRawWorld();
+    const wallBody = rawWorld.createRigidBody(
+      RAPIER.RigidBodyDesc.fixed().setTranslation(0, 1.5, 5.2),
+    );
+    rawWorld.createCollider(RAPIER.ColliderDesc.cuboid(14, 2.0, 1.0), wallBody);
+
+    const profile = VEHICLE_PROFILES.taxi;
+    const chassis = physics.createVehicleChassis({ x: 0, y: 0.78, z: 0 }, 0, profile);
+    const model = createTaxiModel(undefined, profile);
+    const vehicle = new VehicleController({
+      physics,
+      chassis,
+      model,
+      profile,
+      enableKeyboard: false,
+    });
+
+    const blockedRoute: AutodriveRoute = {
+      name: 'blocked-test',
+      traffic_side: 'left',
+      startHeadingRad: 0,
+      waypoints: [
+        { x: 0, z: 18, speedKph: 40 },
+        { x: 0, z: 38, speedKph: 40 },
+        { x: 0, z: 58, speedKph: 40 },
+      ],
+      parkedTaxis: [],
+    };
+    const autodrive = new AutodriveController(vehicle, blockedRoute, false);
+
+    let maxStuckObserved = 0;
+    let sawAttempt1ReverseKeepStuck = false;
+    for (let i = 0; i < 1100; i += 1) {
+      const s = autodrive.update(1 / 60);
+      physics.step(1 / 60);
+      if (s.stuckSec > maxStuckObserved) {
+        maxStuckObserved = s.stuckSec;
+      }
+      if (s.stuckSec > 4.2 && s.recoveryRepositions === 0) {
+        sawAttempt1ReverseKeepStuck = true;
+      }
+    }
+
+    const finalStats = autodrive.getStats();
+    // stuckSec did not reset prematurely during reverse/bypass recovery
+    expect(sawAttempt1ReverseKeepStuck).toBe(true);
+    expect(maxStuckObserved).toBeGreaterThan(8);
+    // Attempt 3 repositioned past the barrier onto the next clear waypoint and resumed driving
+    expect(finalStats.recoveryRepositions).toBeGreaterThanOrEqual(1);
+    expect(chassis.body.translation().z).toBeGreaterThan(20);
 
     vehicle.dispose();
     physics.dispose();

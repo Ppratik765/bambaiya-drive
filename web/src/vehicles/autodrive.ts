@@ -34,6 +34,7 @@ export function computePurePursuitControl(
   currentWaypointIndex: number,
   maxSteerRad: number,
   out: PurePursuitOutput,
+  lateralBypassOffsetM = 0,
 ): PurePursuitOutput {
   if (waypoints.length === 0) {
     out.steer = 0;
@@ -87,6 +88,21 @@ export function computePurePursuitControl(
     targetIdx += 1;
   }
 
+  // Apply lateral perpendicular obstacle-bypass offset when recovering around a blockage
+  if (Math.abs(lateralBypassOffsetM) > 0.01) {
+    const segPrev = idx > 0 ? waypoints[idx - 1]! : null;
+    const segNext = waypoints[idx]!;
+    const dirX = segPrev ? segNext.x - segPrev.x : targetX - posX;
+    const dirZ = segPrev ? segNext.z - segPrev.z : targetZ - posZ;
+    const dirLen = Math.hypot(dirX, dirZ);
+    if (dirLen > 0.01) {
+      const perpX = dirZ / dirLen;
+      const perpZ = -dirX / dirLen;
+      targetX += perpX * lateralBypassOffsetM;
+      targetZ += perpZ * lateralBypassOffsetM;
+    }
+  }
+
   const toTargetX = targetX - posX;
   const toTargetZ = targetZ - posZ;
   const distToTarget = Math.hypot(toTargetX, toTargetZ);
@@ -128,11 +144,15 @@ export interface AutodriveStats {
   readonly waypointIndex: number;
   readonly totalWaypoints: number;
   readonly distanceTraveledM: number;
+  readonly recoveryRepositions: number;
   readonly completed: boolean;
 }
 
+type RecoveryPhase = 'none' | 'reverse' | 'bypass';
+
 /**
- * Pure-pursuit autonomous route driver for M3 corridor benchmarks and soak tests.
+ * Pure-pursuit autonomous route driver for M3 corridor benchmarks and soak tests,
+ * with progressive obstacle-bypass recovery and zero per-frame allocations.
  */
 export class AutodriveController {
   readonly route: AutodriveRoute;
@@ -141,7 +161,17 @@ export class AutodriveController {
 
   private waypointIndex = 0;
   private stuckSec = 0;
+  private hasStuckOrigin = false;
+  private stuckOriginX = 0;
+  private stuckOriginZ = 0;
+  private stuckOriginWp = -1;
+  private consecutiveStallsAtWp = 0;
+  private recoveryPhase: RecoveryPhase = 'none';
   private recoveryTimerSec = 0;
+  private recoverySteer = 0;
+  private lateralBypassM = 0;
+  private recoveryRepositions = 0;
+
   private tunnelCount = 0;
   private flyOffCount = 0;
   private tunnelCooldownSec = 0;
@@ -164,6 +194,19 @@ export class AutodriveController {
   };
   private readonly scratchUpVec = new THREE.Vector3();
   private readonly scratchQuat = new THREE.Quaternion();
+  private readonly scratchSnapPos = { x: 0, y: 0, z: 0 };
+  private readonly scratchSnapQuat = { x: 0, y: 0, z: 0, w: 1 };
+  private readonly scratchZeroVec = { x: 0, y: 0, z: 0 };
+  private readonly statsSnapshot: {
+    stuckSec: number;
+    tunnelCount: number;
+    flyOffCount: number;
+    waypointIndex: number;
+    totalWaypoints: number;
+    distanceTraveledM: number;
+    recoveryRepositions: number;
+    completed: boolean;
+  };
 
   constructor(vehicle: VehicleController, route: AutodriveRoute, loopRoute = true) {
     this.vehicle = vehicle;
@@ -172,6 +215,117 @@ export class AutodriveController {
     const pos = vehicle.chassis.body.translation();
     this.prevX = pos.x;
     this.prevZ = pos.z;
+    this.statsSnapshot = {
+      stuckSec: 0,
+      tunnelCount: 0,
+      flyOffCount: 0,
+      waypointIndex: 0,
+      totalWaypoints: route.waypoints.length,
+      distanceTraveledM: 0,
+      recoveryRepositions: 0,
+      completed: false,
+    };
+  }
+
+  private repositionToNextClearWaypoint(posX: number, posY: number, posZ: number): void {
+    const waypoints = this.route.waypoints;
+    if (waypoints.length === 0) {
+      return;
+    }
+
+    let nextIdx = this.waypointIndex + 1;
+    if (nextIdx < waypoints.length - 1) {
+      const candidate = waypoints[nextIdx]!;
+      if (Math.hypot(candidate.x - posX, candidate.z - posZ) < 12) {
+        nextIdx += 1;
+      }
+    }
+    if (nextIdx >= waypoints.length) {
+      if (this.loopRoute) {
+        nextIdx = 0;
+      } else {
+        this.completed = true;
+        return;
+      }
+    }
+
+    const wp = waypoints[nextIdx]!;
+    const hit = this.vehicle.physics.raycastGround(wp.x, wp.z, 200);
+    const targetY = hit ? hit.y + 0.72 : Math.max(posY + 0.5, 1.0);
+
+    let dirX = 0;
+    let dirZ = 1;
+    if (nextIdx + 1 < waypoints.length) {
+      const nxt = waypoints[nextIdx + 1]!;
+      dirX = nxt.x - wp.x;
+      dirZ = nxt.z - wp.z;
+    } else if (nextIdx > 0) {
+      const prv = waypoints[nextIdx - 1]!;
+      dirX = wp.x - prv.x;
+      dirZ = wp.z - prv.z;
+    }
+    const roadYaw = Math.hypot(dirX, dirZ) > 0.01 ? Math.atan2(dirX, dirZ) : 0;
+
+    const body = this.vehicle.chassis.body;
+    this.scratchSnapPos.x = wp.x;
+    this.scratchSnapPos.y = targetY;
+    this.scratchSnapPos.z = wp.z;
+    body.setTranslation(this.scratchSnapPos, true);
+
+    const halfYaw = roadYaw * 0.5;
+    this.scratchSnapQuat.x = 0;
+    this.scratchSnapQuat.y = Math.sin(halfYaw);
+    this.scratchSnapQuat.z = 0;
+    this.scratchSnapQuat.w = Math.cos(halfYaw);
+    body.setRotation(this.scratchSnapQuat, true);
+    body.setLinvel(this.scratchZeroVec, true);
+    body.setAngvel(this.scratchZeroVec, true);
+
+    this.vehicle.physics.setFocusPosition(wp.x, wp.z);
+    this.waypointIndex = nextIdx;
+    this.prevX = wp.x;
+    this.prevZ = wp.z;
+    this.recoveryRepositions += 1;
+
+    this.stuckSec = 0;
+    this.hasStuckOrigin = false;
+    this.stuckOriginWp = -1;
+    this.consecutiveStallsAtWp = 0;
+    this.recoveryPhase = 'none';
+    this.recoveryTimerSec = 0;
+    this.lateralBypassM = 0;
+  }
+
+  private startNextRecoveryAttempt(posX: number, posY: number, posZ: number): boolean {
+    if (!this.hasStuckOrigin) {
+      this.hasStuckOrigin = true;
+      this.stuckOriginX = posX;
+      this.stuckOriginZ = posZ;
+      this.stuckOriginWp = this.waypointIndex;
+    }
+    this.consecutiveStallsAtWp += 1;
+
+    if (this.consecutiveStallsAtWp === 1) {
+      // Attempt 1: reverse 2.0 s steering right (+1), then +3.5 m lateral bypass for 3.5 s
+      this.recoveryPhase = 'reverse';
+      this.recoveryTimerSec = 2.0;
+      this.recoverySteer = 1;
+      this.lateralBypassM = 3.5;
+      return false;
+    }
+
+    if (this.consecutiveStallsAtWp === 2) {
+      // Attempt 2: reverse 2.4 s steering left (-1), then -4.5 m opposite lateral bypass for 3.5 s
+      this.recoveryPhase = 'reverse';
+      this.recoveryTimerSec = 2.4;
+      this.recoverySteer = -1;
+      this.lateralBypassM = -4.5;
+      return false;
+    }
+
+    // Attempt >= 3: truly blocked M1 building/road overlap -> clean waypoint reposition
+    this.repositionToNextClearWaypoint(posX, posY, posZ);
+    return true;
   }
 
   update(dtSec: number): AutodriveStats {
@@ -220,9 +374,24 @@ export class AutodriveController {
       this.waypointIndex,
       this.vehicle.profile.maxSteerRad,
       this.pursuitOut,
+      this.recoveryPhase === 'bypass' ? this.lateralBypassM : 0,
     );
 
     this.waypointIndex = this.pursuitOut.nextWaypointIndex;
+
+    // Reset stuck origin & counters ONLY when waypoint advances AND vehicle clears > 6 m
+    if (this.hasStuckOrigin) {
+      const distFromOrigin = Math.hypot(pos.x - this.stuckOriginX, pos.z - this.stuckOriginZ);
+      if (this.waypointIndex > this.stuckOriginWp && distFromOrigin > 6.0) {
+        this.hasStuckOrigin = false;
+        this.stuckOriginWp = -1;
+        this.consecutiveStallsAtWp = 0;
+        this.stuckSec = 0;
+        this.recoveryPhase = 'none';
+        this.recoveryTimerSec = 0;
+        this.lateralBypassM = 0;
+      }
+    }
 
     // Loop or mark complete at final waypoint
     const lastWp = this.route.waypoints[this.route.waypoints.length - 1];
@@ -233,6 +402,12 @@ export class AutodriveController {
     ) {
       if (this.loopRoute) {
         this.waypointIndex = 0;
+        this.hasStuckOrigin = false;
+        this.stuckOriginWp = -1;
+        this.consecutiveStallsAtWp = 0;
+        this.stuckSec = 0;
+        this.recoveryPhase = 'none';
+        this.lateralBypassM = 0;
       } else {
         this.completed = true;
       }
@@ -248,25 +423,63 @@ export class AutodriveController {
       return this.getStats();
     }
 
-    // Stuck detection & automatic reverse-steer recovery
-    if (this.recoveryTimerSec > 0) {
+    // Active progressive recovery: do NOT reset stuckSec until cleared > 6 m
+    if (this.recoveryPhase === 'reverse') {
+      this.stuckSec += dt;
       this.recoveryTimerSec -= dt;
       this.vehicle.setExternalInput({
         throttle: 0,
-        brakeOrReverse: 0.75,
-        steer: -Math.sign(this.pursuitOut.steer || 1),
+        brakeOrReverse: 0.78,
+        steer: this.recoverySteer,
         handbrake: false,
       });
+      if (this.recoveryTimerSec <= 0) {
+        this.recoveryPhase = 'bypass';
+        this.recoveryTimerSec = 3.5;
+      }
       return this.getStats();
     }
 
+    if (this.recoveryPhase === 'bypass') {
+      this.stuckSec += dt;
+      this.recoveryTimerSec -= dt;
+      this.vehicle.setExternalInput({
+        throttle: Math.max(this.pursuitOut.throttle, 0.55),
+        brakeOrReverse: 0,
+        steer: this.pursuitOut.steer,
+        handbrake: false,
+      });
+      if (this.recoveryTimerSec <= 0) {
+        this.recoveryPhase = 'none';
+        this.lateralBypassM = 0;
+        // If still stalled/blocked at end of bypass attempt, escalate immediately
+        if (Math.abs(forwardSpeed) < 1.2 || this.hasStuckOrigin) {
+          this.startNextRecoveryAttempt(pos.x, pos.y, pos.z);
+        }
+      }
+      return this.getStats();
+    }
+
+    // Detect stall and preserve stuckOrigin until cleared > 6 m (once recovery starts)
     if (Math.abs(forwardSpeed) < 0.8) {
       this.stuckSec += dt;
-      if (this.stuckSec > 4.0) {
-        this.recoveryTimerSec = 1.8;
+      if (!this.hasStuckOrigin) {
+        this.hasStuckOrigin = true;
+        this.stuckOriginX = pos.x;
+        this.stuckOriginZ = pos.z;
+        this.stuckOriginWp = this.waypointIndex;
       }
-    } else if (Math.abs(forwardSpeed) > 1.5) {
+      if (this.stuckSec > 3.0) {
+        this.startNextRecoveryAttempt(pos.x, pos.y, pos.z);
+        return this.getStats();
+      }
+    } else if (this.consecutiveStallsAtWp === 0 && Math.abs(forwardSpeed) > 1.5) {
       this.stuckSec = 0;
+      this.hasStuckOrigin = false;
+      this.stuckOriginWp = -1;
+    } else if (this.hasStuckOrigin) {
+      // Keep counting true stuckSec while still recovering within 6 m / same waypoint
+      this.stuckSec += dt;
     }
 
     this.vehicle.setExternalInput({
@@ -280,14 +493,14 @@ export class AutodriveController {
   }
 
   getStats(): AutodriveStats {
-    return {
-      stuckSec: this.stuckSec,
-      tunnelCount: this.tunnelCount,
-      flyOffCount: this.flyOffCount,
-      waypointIndex: this.waypointIndex,
-      totalWaypoints: this.route.waypoints.length,
-      distanceTraveledM: this.distanceTraveledM,
-      completed: this.completed,
-    };
+    this.statsSnapshot.stuckSec = this.stuckSec;
+    this.statsSnapshot.tunnelCount = this.tunnelCount;
+    this.statsSnapshot.flyOffCount = this.flyOffCount;
+    this.statsSnapshot.waypointIndex = this.waypointIndex;
+    this.statsSnapshot.totalWaypoints = this.route.waypoints.length;
+    this.statsSnapshot.distanceTraveledM = this.distanceTraveledM;
+    this.statsSnapshot.recoveryRepositions = this.recoveryRepositions;
+    this.statsSnapshot.completed = this.completed;
+    return this.statsSnapshot;
   }
 }
