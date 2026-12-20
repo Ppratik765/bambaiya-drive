@@ -1,3 +1,4 @@
+import type * as RAPIER from '@dimforge/rapier3d-compat';
 import type * as THREE from 'three';
 
 export type QualityPresetName = 'low' | 'medium' | 'high' | 'ultra';
@@ -141,13 +142,77 @@ export interface GroundHit {
   readonly normalY: number;
 }
 
+export interface AutodriveWaypoint {
+  readonly x: number;
+  readonly z: number;
+  readonly speedKph: number;
+}
+
+export interface ParkedSpawnPose {
+  readonly id: string;
+  readonly x: number;
+  readonly z: number;
+  readonly headingRad: number;
+  readonly label: string;
+}
+
+export interface AutodriveRoute {
+  readonly name: string;
+  readonly traffic_side: 'left' | 'right';
+  readonly startHeadingRad: number;
+  readonly waypoints: readonly AutodriveWaypoint[];
+  readonly parkedTaxis: readonly ParkedSpawnPose[];
+}
+
+export interface VehicleChassisHandle {
+  readonly body: RAPIER.RigidBody;
+  readonly collider: RAPIER.Collider;
+  getInterpolatedPose(alpha: number, outPos: THREE.Vector3, outQuat: THREE.Quaternion): void;
+  dispose(): void;
+}
+
+export interface SoakTelemetrySnapshot {
+  readonly mode: 'on_foot' | 'driving' | 'fly';
+  readonly speedKph: number;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly headingRad: number;
+  readonly cameraMode: CameraMode;
+  readonly handbrake: boolean;
+  readonly headlightsOn: boolean;
+  readonly loadedTiles: number;
+  readonly activeTileColliders: number;
+  readonly physicsStepMs: number;
+  readonly stuckSec: number;
+  readonly tunnelCount: number;
+  readonly flyOffCount: number;
+  readonly waypointIndex: number;
+  readonly totalWaypoints: number;
+  readonly distanceTraveledM: number;
+}
+
+export interface PhysicsStats {
+  readonly activeTileColliders: number;
+  readonly totalColliders: number;
+  readonly lastStepMs: number;
+  readonly physicsRadiusTiles: number;
+  readonly maxColliders: number;
+}
+
 export interface PhysicsWorldHandle {
   step(dtSec: number): void;
+  attachTileLifecycle(events: TileLifecycleEvents): () => void;
+  setFocusPosition(x: number, z: number): void;
+  createVehicleChassis(
+    pos: { readonly x: number; readonly y: number; readonly z: number },
+    yawRad: number,
+    profile: VehicleProfile,
+  ): VehicleChassisHandle;
+  getRawWorld(): RAPIER.World;
+  registerFixedStepCallback(cb: (fixedDtSec: number) => void): () => void;
+  getInterpolationAlpha(): number;
   raycastGround(x: number, z: number, fromY?: number): GroundHit | null;
-  getStats(): {
-    readonly activeTileColliders: number;
-    readonly totalColliders: number;
-    readonly lastStepMs: number;
-  };
+  getStats(): PhysicsStats;
   dispose(): void;
 }
