@@ -19,6 +19,7 @@ import {
   parseDebugColorMode,
   parseTimeOfDay,
 } from './render/worldScene.ts';
+import type { RadioSystemHandle } from './radio/index.ts';
 import type { SpeedHudHandle } from './ui/speedHud.ts';
 import type {
   AutodriveController,
@@ -68,6 +69,7 @@ interface ActiveDrivingRuntime {
   readonly physics: PhysicsWorldHandle;
   readonly parkedTaxis: ParkedTaxiManager;
   readonly speedHud: SpeedHudHandle;
+  readonly radio: RadioSystemHandle | null;
   readonly detachLifecycle: () => void;
   session: PlayerSessionController | null;
   autodrive: AutodriveController | null;
@@ -81,6 +83,17 @@ function bootstrap(): void {
   }
 
   const params = new URLSearchParams(window.location.search);
+  if (params.has('radio-demo')) {
+    let demoHandle: RadioSystemHandle | null = null;
+    void import('./radio/index.ts').then((radioMod) => {
+      demoHandle = radioMod.initRadioDemo(container);
+    });
+    window.addEventListener('beforeunload', () => {
+      demoHandle?.dispose();
+      demoHandle = null;
+    });
+    return;
+  }
   const initialPresetName = parsePresetName(params.get('preset'));
   const initialPreset = getQualityPreset(initialPresetName);
   const initialTod = parseTimeOfDay(params.get('tod'), 10.5);
@@ -167,10 +180,11 @@ function bootstrap(): void {
       autodriveParam ?? (worldDir === 'world' ? 'gateway-marine-worli' : 'gateway-smoke');
 
     void (async () => {
-      const [physicsMod, vehiclesMod, uiMod, route] = await Promise.all([
+      const [physicsMod, vehiclesMod, uiMod, radioMod, route] = await Promise.all([
         import('./physics/index.ts'),
         import('./vehicles/index.ts'),
         import('./ui/index.ts'),
+        import('./radio/index.ts'),
         loadAutodriveRoute(routeName),
       ]);
 
@@ -181,11 +195,16 @@ function bootstrap(): void {
         route.parkedTaxis,
       );
       const speedHud = uiMod.createSpeedHud(container);
+      const radio =
+        autodriveParam === null
+          ? radioMod.initRadioSystem({ container, enableKeyboard: true })
+          : null;
 
       const runtime: ActiveDrivingRuntime = {
         physics,
         parkedTaxis,
         speedHud,
+        radio,
         detachLifecycle,
         session: null,
         autodrive: null,
@@ -286,6 +305,7 @@ function bootstrap(): void {
   window.addEventListener('resize', onResize);
 
   let lastTimeMs = performance.now();
+  let lastHookedVehicle: unknown = null;
   let rafId = 0;
 
   const tick = (nowMs: number): void => {
@@ -330,6 +350,10 @@ function bootstrap(): void {
         physicsStats = driveRuntime.physics.getStats();
 
         const activeVehicle = driveRuntime.session.getActiveVehicle();
+        if (driveRuntime.radio && activeVehicle && activeVehicle !== lastHookedVehicle) {
+          activeVehicle.setAudioHook(driveRuntime.radio.audio);
+          lastHookedVehicle = activeVehicle;
+        }
         const bodyPos = activeVehicle
           ? activeVehicle.chassis.body.translation()
           : driveRuntime.session.onFoot.position;
@@ -389,6 +413,7 @@ function bootstrap(): void {
       driveRuntime.session?.dispose();
       driveRuntime.parkedTaxis.dispose();
       driveRuntime.speedHud.dispose();
+      driveRuntime.radio?.dispose();
       driveRuntime.detachLifecycle();
       driveRuntime.physics.dispose();
       driveRuntime = null;
