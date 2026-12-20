@@ -15,6 +15,7 @@ from sb_pipeline.tiler.buildings_mesh import (
     _triangulate_polygon_xz,
 )
 from sb_pipeline.tiler.glb import GlbNodeSpec, MeshBuffer
+from sb_pipeline.tiler.roads_mesh import ROAD_SURFACE_Z_OFFSET_M
 from sb_pipeline.tiler.terrain_snap import TerrainSnapper
 
 
@@ -104,7 +105,7 @@ def build_collider_nodes(
         g1d = np.linspace(-half, half, seg + 1, dtype=np.float64)
         gx, gz = np.meshgrid(g1d, g1d)
         east, north = local_to_utm(cx + gx, cz + gz, origin_easting, origin_northing)
-        gy = snapper.sample_snapped_dem(east, north)
+        gy = snapper.sample_snapped_dem(east, north, road_z_bias_m=ROAD_SURFACE_Z_OFFSET_M)
         n_v = (seg + 1) * (seg + 1)
         pos = np.stack([gx, gy, gz], axis=-1).reshape(n_v, 3).astype(np.float32)
         norm = np.tile(np.array([[0.0, 1.0, 0.0]], dtype=np.float32), (n_v, 1))

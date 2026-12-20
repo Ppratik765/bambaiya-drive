@@ -145,7 +145,7 @@ def test_bake_fixture_determinism_and_budgets(tmp_path: Path) -> None:
     )
 
     assert sum1.max_snap_residual_m < 0.5
-    assert sum1.clamped_dem_min_m >= 0.0
+    assert sum1.clamped_dem_min_m >= -1.5
     assert sum1.peak_ram_mb > 0.0
 
     m1 = _validate_world_dir(out1, expect_meshopt=False)

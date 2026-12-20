@@ -10,7 +10,11 @@ from shapely.geometry import LineString, MultiLineString, box
 
 from sb_pipeline.geo import local_to_utm, utm_to_local
 from sb_pipeline.tiler.glb import GlbNodeSpec, MeshBuffer
-from sb_pipeline.tiler.terrain_snap import SnappedRoadProfile, TerrainSnapper
+from sb_pipeline.tiler.terrain_snap import (
+    ROAD_CARVE_Z_BIAS_M,
+    SnappedRoadProfile,
+    TerrainSnapper,
+)
 
 ARTERIAL_HIGHWAYS = frozenset(
     {"motorway", "trunk", "primary", "secondary", "motorway_link", "trunk_link", "primary_link"}
@@ -21,9 +25,11 @@ SIDEWALK_ELIGIBLE_HIGHWAYS = frozenset(
     {"motorway", "trunk", "primary", "secondary", "tertiary", "residential", "unclassified"}
 )
 
-ROAD_SURFACE_Z_OFFSET_M = 0.01  # Terrain under road is -0.02 m -> +0.03 m total clearance
+ROAD_SURFACE_Z_OFFSET_M = 0.04  # Road sits +0.04 m above profile (+0.14 m above carved terrain)
+CROSSWALK_Z_OFFSET_M = 0.06  # Crosswalk sits +0.02 m above road surface
 SIDEWALK_WIDTH_M = 1.5
-SIDEWALK_CURB_HEIGHT_M = 0.15
+SIDEWALK_KERB_HEIGHT_M = 0.12  # Sidewalk sits +0.12 m above carriageway surface
+SIDEWALK_CURB_HEIGHT_M = ROAD_SURFACE_Z_OFFSET_M + SIDEWALK_KERB_HEIGHT_M  # +0.16 m above profile
 PIER_SPACING_M = 28.0
 PIER_MIN_CLEARANCE_M = 2.0
 
@@ -354,9 +360,11 @@ def build_roads_and_rail_nodes(
             lx = wx - cx
             lz = wz - cz
             cw = max(float(cx_rec.get("width_m", 3.5)), 2.0) * 0.5
+            # Crosswalk sits +0.02 m above carriageway (road_profile + 0.06 m)
+            cw_y = gy + ROAD_CARVE_Z_BIAS_M + CROSSWALK_Z_OFFSET_M
             # Small 3.0 m x width crosswalk pad
             xs_c = np.array([lx - 1.5, lx + 1.5], dtype=np.float64)
-            ys_c = np.array([gy + 0.03, gy + 0.03], dtype=np.float64)
+            ys_c = np.array([cw_y, cw_y], dtype=np.float64)
             zs_c = np.array([lz, lz], dtype=np.float64)
             _append_ribbon(buffers["crosswalk"], xs_c, ys_c, zs_c, cw)
 

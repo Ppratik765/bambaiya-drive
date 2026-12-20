@@ -153,13 +153,13 @@
     {
       "id": "taxi-gateway-smoke",
       "x": 371.131,
-      "z": 3656.71,
+      "z": 3657.31,
       "headingRad": 1.5708,
       "label": "Gateway Fixture Stand"
     },
     {
       "id": "taxi-south-smoke",
-      "x": 170.531,
+      "x": 171.131,
       "z": 3857.31,
       "headingRad": 3.14159,
       "label": "Colaba Fixture Start"

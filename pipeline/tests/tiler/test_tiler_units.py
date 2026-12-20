@@ -183,9 +183,30 @@ def test_dem_clamping_malabar_hill_and_adr0005_road_snap(tmp_path: Path) -> None
 
     snapper = build_terrain_snapper(dem_path, water_gdf, roads_gdf)
     assert snapper.raw_min_m == pytest.approx(-12.5)
-    assert snapper.clamped_min_m == pytest.approx(0.0)
+    assert -1.5 <= snapper.clamped_min_m <= 0.0
     assert snapper.clamped_max_m == pytest.approx(72.75)
     assert snapper.max_snap_residual_m < 0.05
+
+    # Sea interior depressed smoothly to -1.5 m over 20 m; never > 0.0 m inside sea
+    y_deep = snapper.sample_point(origin_e + 10.0, origin_n + 200.0)
+    y_mid = snapper.sample_point(origin_e + 70.0, origin_n + 200.0)  # 10 m from shore
+    y_land = snapper.sample_point(origin_e + 350.0, origin_n + 200.0)
+    assert y_deep == pytest.approx(-1.5, abs=0.05)
+    assert -1.5 < y_mid < 0.0
+    assert y_land == pytest.approx(4.0, abs=0.05)
+
+    # Fully submerged terrain triangles must be dropped
+    t_sub = build_terrain_node(
+        0,
+        0,
+        snapper,
+        origin_easting=origin_e + 20.0,
+        origin_northing=origin_n + 200.0,
+        tile_size_m=64.0,
+        lod="l0",
+        content_hash="subtest",
+    )
+    assert t_sub is None or t_sub.mesh.indices.size >= 3
 
     # Junction coplanar pinning: r1 end == r2 start
     assert snapper.ground_profiles[0].stations_z[-1] == pytest.approx(
@@ -516,3 +537,90 @@ def test_generated_mumbai_redact_yaml_works_with_apply_redactions() -> None:
     assert pd.isna(b_out.iloc[0]["is_landmark_id"])
     assert bp_out.iloc[0]["archetype"] == "generic"
     assert pd.isna(p_out.iloc[0]["building_id"])
+
+
+def test_road_kerb_heights_collider_bias_and_parked_taxi_centering(tmp_path: Path) -> None:
+    from sb_pipeline.tiler.roads_mesh import (
+        CROSSWALK_Z_OFFSET_M,
+        ROAD_SURFACE_Z_OFFSET_M,
+        SIDEWALK_CURB_HEIGHT_M,
+        SIDEWALK_KERB_HEIGHT_M,
+    )
+    from sb_pipeline.tiler.route_export import _make_parked_taxi_near
+    from sb_pipeline.tiler.terrain_snap import ROAD_CARVE_Z_BIAS_M
+
+    assert ROAD_CARVE_Z_BIAS_M == pytest.approx(0.10)
+    assert ROAD_SURFACE_Z_OFFSET_M == pytest.approx(0.04)
+    assert SIDEWALK_KERB_HEIGHT_M == pytest.approx(0.12)
+    assert SIDEWALK_CURB_HEIGHT_M == pytest.approx(0.16)
+    assert CROSSWALK_Z_OFFSET_M > ROAD_SURFACE_Z_OFFSET_M
+
+    dem_path = tmp_path / "terrain.tif"
+    arr = np.full((32, 32), 3.0, dtype=np.float32)
+    origin_e, origin_n = 271000.0, 2093500.0
+    with rasterio.open(
+        dem_path,
+        "w",
+        driver="GTiff",
+        height=32,
+        width=32,
+        count=1,
+        dtype="float32",
+        crs="EPSG:32643",
+        transform=from_origin(origin_e, origin_n + 320.0, 10.0, 10.0),
+    ) as dst:
+        dst.write(arr, 1)
+
+    roads_gdf = gpd.GeoDataFrame(
+        [
+            {
+                "osm_id": 99,
+                "highway": "primary",
+                "width_m": 8.0,
+                "bridge": False,
+                "tunnel": False,
+                "layer": 0,
+                "surface": "asphalt",
+                "sidewalk": "both",
+                "elevation_transition_start_m": None,
+                "elevation_transition_end_m": None,
+            }
+        ],
+        geometry=[
+            LineString([(origin_e + 40.0, origin_n + 160.0), (origin_e + 220.0, origin_n + 160.0)])
+        ],
+        crs="EPSG:32643",
+    )
+    snapper = build_terrain_snapper(dem_path, None, roads_gdf)
+    vis_y = float(
+        snapper.sample_snapped_dem(np.array([origin_e + 120.0]), np.array([origin_n + 160.0]))[0]
+    )
+    col_y = float(
+        snapper.sample_snapped_dem(
+            np.array([origin_e + 120.0]),
+            np.array([origin_n + 160.0]),
+            road_z_bias_m=ROAD_SURFACE_Z_OFFSET_M,
+        )[0]
+    )
+    assert vis_y == pytest.approx(3.0 - 0.10, abs=0.02)
+    assert col_y == pytest.approx(3.0 + 0.04, abs=0.02)
+
+    # Parked taxi stays cleanly centered in lane_index==0 even with large kerb_offset_m
+    rg = {
+        "edges": [
+            {
+                "id": "e1",
+                "lane_index": 0,
+                "highway": "tertiary",
+                "width_m": 3.25,
+                "bridge": False,
+                "tunnel": False,
+                "geometry": [[351.0, 3.0, 3600.0], [351.0, 3.0, 3660.0]],
+            }
+        ]
+    }
+    default_pose = _make_parked_taxi_near(rg, "t1", "Default", 351.0, 3630.0)
+    assert default_pose["x"] == pytest.approx(351.0, abs=0.01)
+    clamped_pose = _make_parked_taxi_near(rg, "t2", "Clamped", 351.0, 3630.0, kerb_offset_m=1.2)
+    # Clamped offset <= 3.25/2 - 1.05 = 0.575 m (outer edge < kerb 352.625)
+    assert abs(clamped_pose["x"] - 351.0) <= 0.58

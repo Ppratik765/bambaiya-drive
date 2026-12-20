@@ -3812,50 +3812,50 @@
   "parkedTaxis": [
     {
       "id": "taxi-gateway",
-      "x": 351.608,
-      "z": 3628.811,
+      "x": 351.008,
+      "z": 3628.808,
       "headingRad": -0.00525,
       "label": "Gateway of India Stand"
     },
     {
       "id": "taxi-taj",
-      "x": 316.627,
-      "z": 3684.335,
+      "x": 317.179,
+      "z": 3684.57,
       "headingRad": 2.73803,
       "label": "Apollo Bunder / Taj Stand"
     },
     {
       "id": "taxi-flora",
-      "x": 159.883,
-      "z": 2523.114,
+      "x": 159.304,
+      "z": 2522.955,
       "headingRad": -0.268,
       "label": "Hutatma Chowk / Flora Fountain"
     },
     {
       "id": "taxi-csmt",
-      "x": 673.957,
-      "z": 1730.68,
+      "x": 674.023,
+      "z": 1731.276,
       "headingRad": 1.68109,
       "label": "CSMT Junction"
     },
     {
       "id": "taxi-marine-drive",
-      "x": -813.177,
-      "z": 1169.576,
+      "x": -812.631,
+      "z": 1169.329,
       "headingRad": -2.71601,
       "label": "Marine Drive Promenade"
     },
     {
       "id": "taxi-haji-ali",
-      "x": -2110.218,
-      "z": -2792.944,
+      "x": -2110.078,
+      "z": -2792.361,
       "headingRad": 1.80612,
       "label": "Haji Ali Corner"
     },
     {
       "id": "taxi-worli",
-      "x": -1278.533,
-      "z": -6836.026,
+      "x": -1278.238,
+      "z": -6835.504,
       "headingRad": 2.08438,
       "label": "Worli Sea Face"
     }

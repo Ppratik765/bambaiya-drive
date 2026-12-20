@@ -19,6 +19,7 @@ import {
   MumbaiMaterialFactory,
   ROAD_FRAGMENT_COLOR,
   ROAD_FRAGMENT_ROUGHNESS,
+  ROAD_POLYGON_OFFSETS,
   ROAD_VERTEX_BODY,
   ROAD_VERTEX_PREAMBLE,
   TERRAIN_FRAGMENT_COLOR,
@@ -114,6 +115,20 @@ describe('MumbaiMaterialFactory', () => {
       expect(m1).toBe(m2);
       expect(m1).toBeInstanceOf(THREE.MeshStandardMaterial);
     }
+
+    // Verify deterministic polygonOffset ordering: crosswalk < road/marking < sidewalk
+    const sidewalkMat = factory.getRoadMaterial('sidewalk') as THREE.MeshStandardMaterial;
+    const asphaltMat = factory.getRoadMaterial('asphalt') as THREE.MeshStandardMaterial;
+    const concreteMat = factory.getRoadMaterial('concrete') as THREE.MeshStandardMaterial;
+    const crosswalkMat = factory.getRoadMaterial('crosswalk') as THREE.MeshStandardMaterial;
+    expect(sidewalkMat.polygonOffset).toBe(true);
+    expect(asphaltMat.polygonOffset).toBe(true);
+    expect(concreteMat.polygonOffset).toBe(true);
+    expect(crosswalkMat.polygonOffset).toBe(true);
+    expect(crosswalkMat.polygonOffsetFactor).toBeLessThan(asphaltMat.polygonOffsetFactor);
+    expect(asphaltMat.polygonOffsetFactor).toBeLessThan(sidewalkMat.polygonOffsetFactor);
+    expect(crosswalkMat.polygonOffsetUnits).toBeLessThan(asphaltMat.polygonOffsetUnits);
+    expect(ROAD_POLYGON_OFFSETS.bridge_pier.polygonOffset).toBe(false);
 
     const plainTerrain = factory.getTerrainMaterial(null);
     expect(plainTerrain).toBeInstanceOf(THREE.MeshStandardMaterial);

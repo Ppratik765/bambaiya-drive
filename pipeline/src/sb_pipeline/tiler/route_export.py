@@ -392,10 +392,10 @@ def _make_parked_taxi_near(
     target_x: float,
     target_z: float,
     *,
-    kerb_offset_m: float = 0.6,
+    kerb_offset_m: float = 0.0,
     avoid_polygons: list[Any] | None = None,
 ) -> dict[str, Any]:
-    """Find a left-hand lane edge near ``(target_x, target_z)`` and orient taxi along it."""
+    """Place a parked taxi cleanly inside a left-hand lane near ``(target_x, target_z)``."""
     best_edge: dict[str, Any] | None = None
     best_pt: tuple[float, float] = (target_x, target_z)
     best_dir: tuple[float, float] = (0.0, 1.0)
@@ -411,6 +411,10 @@ def _make_parked_taxi_near(
         geom = e.get("geometry") or []
         if len(geom) < 2:
             continue
+        lane_w = float(e.get("width_m", 3.25) or 3.25)
+        # Keep taxi half-width (0.88 m) + kerb margin (~0.17 m) cleanly on carriageway
+        max_shift = max(0.0, lane_w * 0.5 - 1.05)
+        eff_offset = max(-max_shift, min(max_shift, kerb_offset_m))
         for i in range(len(geom) - 1):
             x0, z0 = float(geom[i][0]), float(geom[i][-1])
             x1, z1 = float(geom[i + 1][0]), float(geom[i + 1][-1])
@@ -424,8 +428,8 @@ def _make_parked_taxi_near(
             if d < best_dist:
                 ux, uz = _unit_dir((x0, z0), (x1, z1))
                 # Left kerb offset in (x east, z south): (+uz, -ux)
-                kx = px + uz * kerb_offset_m
-                kz = pz - ux * kerb_offset_m
+                kx = px + uz * eff_offset
+                kz = pz - ux * eff_offset
                 if avoid_polygons:
                     pt_sh = Point(kx, kz)
                     if any(p.contains(pt_sh) for p in avoid_polygons):
@@ -628,7 +632,7 @@ def export_routes(
             "Gateway Fixture Stand",
             405.0,
             3657.31,
-            kerb_offset_m=0.6,
+            kerb_offset_m=0.0,
             avoid_polygons=avoid_polys,
         ),
         _make_parked_taxi_near(
@@ -637,7 +641,7 @@ def export_routes(
             "Colaba Fixture Start",
             171.131,
             3860.0,
-            kerb_offset_m=0.6,
+            kerb_offset_m=0.0,
             avoid_polygons=avoid_polys,
         ),
     ]

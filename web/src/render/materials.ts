@@ -9,6 +9,25 @@ import type {
 import type { WeatherState } from '../weather/index.ts';
 import type { ComputedSkyState } from './sky.ts';
 
+/**
+ * Depth-bias ordering for road surface materials to prevent z-fighting with terrain
+ * and keep layer order deterministic: crosswalk > marking/road > sidewalk.
+ */
+export const ROAD_POLYGON_OFFSETS: Readonly<
+  Record<
+    RoadSurfaceKind,
+    { readonly polygonOffset: boolean; readonly factor: number; readonly units: number }
+  >
+> = {
+  sidewalk: { polygonOffset: true, factor: -1, units: -1 },
+  asphalt: { polygonOffset: true, factor: -2, units: -2 },
+  concrete: { polygonOffset: true, factor: -2, units: -2 },
+  bridge_deck: { polygonOffset: true, factor: -2, units: -2 },
+  crosswalk: { polygonOffset: true, factor: -3, units: -4 },
+  rail: { polygonOffset: true, factor: -2, units: -2 },
+  bridge_pier: { polygonOffset: false, factor: 0, units: 0 },
+};
+
 export const ARCHETYPE_DEBUG_PALETTE: readonly {
   readonly id: number;
   readonly name: string;
@@ -1174,10 +1193,14 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
       bridge_pier: 0x6f747c,
       rail: 0x4b4844,
     };
+    const offsetCfg = ROAD_POLYGON_OFFSETS[surface];
     const mat = new THREE.MeshStandardMaterial({
       color: baseColors[surface],
       roughness: surface === 'rail' ? 0.65 : 0.88,
       metalness: surface === 'rail' ? 0.25 : 0.04,
+      polygonOffset: offsetCfg.polygonOffset,
+      polygonOffsetFactor: offsetCfg.factor,
+      polygonOffsetUnits: offsetCfg.units,
     });
     mat.customProgramCacheKey = () => `bambaiya-road-${surface}`;
     const preamble = buildRoadFragmentPreamble(surface);

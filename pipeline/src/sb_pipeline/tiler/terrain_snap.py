@@ -1,4 +1,4 @@
-"""ADR-0005 terrain clamping, road-corridor snapping, and bridge profile solver."""
+"""ADR-0005 terrain clamping, sea depression, road-corridor snapping, and bridge solver."""
 
 from __future__ import annotations
 
@@ -13,16 +13,19 @@ import rasterio
 import shapely
 from numpy.typing import NDArray
 from rasterio.features import geometry_mask
-from scipy.ndimage import gaussian_filter1d, median_filter
+from scipy.ndimage import distance_transform_edt, gaussian_filter1d, median_filter
 from shapely import STRtree
 from shapely.geometry import LineString, MultiLineString, box
+from shapely.geometry.base import BaseGeometry
 
-ROAD_CARVE_Z_BIAS_M = 0.02
-CORRIDOR_SHOULDER_M = 1.0
-LATERAL_SKIRT_M = 10.0
+ROAD_CARVE_Z_BIAS_M = 0.10  # Terrain flattened to road_profile - 0.10 m
+CORRIDOR_SHOULDER_M = 1.5  # Flat corridor extends width/2 + 1.5 m on each side
+LATERAL_SKIRT_M = 4.0  # Smooth cosine blend into surrounding terrain over ~4 m
 STATION_STEP_M = 5.0
 MIN_COASTAL_ROAD_ELEV_M = 1.5
 COASTAL_BUFFER_M = 25.0
+SEA_MAX_DEPTH_M = 1.5  # Seafloor depressed smoothly from 0.0 m at shore to -1.5 m
+SEA_SHORE_RAMP_M = 20.0  # Smooth ramp distance offshore inside sea polygons
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,9 +48,9 @@ class SnappedRoadProfile:
 
 @dataclass(slots=True)
 class TerrainSnapper:
-    """Global clamped DEM + ADR-0005 ground road corridor carving evaluator."""
+    """Global clamped DEM + sea depression + ADR-0005 ground road corridor carving evaluator."""
 
-    dem: NDArray[np.float32]  # (H, W) clamped >= 0 and sea=0
+    dem: NDArray[np.float32]  # (H, W) clamped >= 0 on land, <= 0 (0..-1.5 m) inside sea
     min_x: float
     max_y: float
     pixel_w: float
@@ -67,6 +70,44 @@ class TerrainSnapper:
     clamped_min_m: float
     clamped_max_m: float
     max_snap_residual_m: float
+    sea_geoms: list[BaseGeometry] | None = None
+    sea_tree: STRtree | None = None
+    sea_union: BaseGeometry | None = None
+    sea_boundary_segs: list[LineString] | None = None
+    sea_boundary_tree: STRtree | None = None
+    sea_mask: NDArray[np.bool_] | None = None
+    max_corridor_clearance_residual_m: float = 0.0
+
+    def is_in_sea(self, xs: NDArray[np.float64], ys: NDArray[np.float64]) -> NDArray[np.bool_]:
+        """Return boolean mask of UTM ``(xs, ys)`` points strictly inside sea/harbour polygons."""
+        xs_arr = np.asarray(xs, dtype=np.float64)
+        ys_arr = np.asarray(ys, dtype=np.float64)
+        shape = xs_arr.shape
+        x_flat = xs_arr.ravel()
+        y_flat = ys_arr.ravel()
+        out = np.zeros(x_flat.size, dtype=bool)
+        if self.sea_tree is None or not self.sea_geoms or x_flat.size == 0:
+            return out.reshape(shape)
+        pts = shapely.points(x_flat, y_flat)
+        pt_idx, _ = self.sea_tree.query(pts, predicate="within")
+        if len(pt_idx) > 0:
+            out[pt_idx] = True
+        return out.reshape(shape)
+
+    def _sea_depth_at(
+        self, x_sea: NDArray[np.float64], y_sea: NDArray[np.float64]
+    ) -> NDArray[np.float64]:
+        """Compute smooth shoreline ramp depth in ``[-SEA_MAX_DEPTH_M, 0.0]`` for sea points."""
+        if x_sea.size == 0:
+            return np.zeros(0, dtype=np.float64)
+        if self.sea_boundary_tree is None or not self.sea_boundary_segs:
+            return np.full(x_sea.size, -SEA_MAX_DEPTH_M, dtype=np.float64)
+        pts = shapely.points(x_sea, y_sea)
+        nearest_idx = self.sea_boundary_tree.nearest(pts)
+        nearest_geoms = np.array(self.sea_boundary_segs, dtype=object)[nearest_idx]
+        dist_m = shapely.distance(pts, nearest_geoms)
+        t = np.clip(dist_m / SEA_SHORE_RAMP_M, 0.0, 1.0)
+        return -SEA_MAX_DEPTH_M * t
 
     def sample_base_dem(
         self, xs: NDArray[np.float64], ys: NDArray[np.float64]
@@ -89,9 +130,19 @@ class TerrainSnapper:
         return top * (1.0 - fr) + bot * fr
 
     def sample_snapped_dem(
-        self, xs: NDArray[np.float64], ys: NDArray[np.float64]
+        self,
+        xs: NDArray[np.float64],
+        ys: NDArray[np.float64],
+        *,
+        road_z_bias_m: float = -ROAD_CARVE_Z_BIAS_M,
+        apply_sea_depression: bool = True,
     ) -> NDArray[np.float64]:
-        """Evaluate ADR-0005 road-carved DEM at vectorized UTM ``(xs, ys)`` coordinates."""
+        """Evaluate ADR-0005 road-carved DEM at vectorized UTM ``(xs, ys)`` coordinates.
+
+        ``road_z_bias_m`` is added to the snapped road elevation inside corridors:
+        default ``-0.10 m`` flattens visual terrain beneath roads, while physics
+        colliders can pass ``+0.04 m`` to match the rendered carriageway surface.
+        """
         xs_arr = np.asarray(xs, dtype=np.float64)
         ys_arr = np.asarray(ys, dtype=np.float64)
         shape = xs_arr.shape
@@ -99,63 +150,65 @@ class TerrainSnapper:
         y_flat = ys_arr.ravel()
         base = self.sample_base_dem(x_flat, y_flat)
 
-        if self.seg_tree is None or len(self.seg_p0) == 0 or x_flat.size == 0:
-            return base.reshape(shape)
-
-        pad = float(np.max(self.seg_hw) + LATERAL_SKIRT_M)
-        boxes = shapely.box(x_flat - pad, y_flat - pad, x_flat + pad, y_flat + pad)
-        pt_idx, seg_idx = self.seg_tree.query(boxes)
-        if len(pt_idx) == 0:
-            return base.reshape(shape)
-
-        p0 = self.seg_p0[seg_idx]  # (P, 2)
-        p1 = self.seg_p1[seg_idx]  # (P, 2)
-        z0 = self.seg_z0[seg_idx]  # (P,)
-        z1 = self.seg_z1[seg_idx]  # (P,)
-        hw = self.seg_hw[seg_idx]  # (P,)
-
-        seg_vec = p1 - p0
-        seg_len2 = np.maximum(np.sum(seg_vec * seg_vec, axis=1), 1e-9)
-        qx = x_flat[pt_idx]
-        qy = y_flat[pt_idx]
-        dx = qx - p0[:, 0]
-        dy = qy - p0[:, 1]
-        t = np.clip((dx * seg_vec[:, 0] + dy * seg_vec[:, 1]) / seg_len2, 0.0, 1.0)
-        proj_x = p0[:, 0] + t * seg_vec[:, 0]
-        proj_y = p0[:, 1] + t * seg_vec[:, 1]
-        dist = np.hypot(qx - proj_x, qy - proj_y)
-
-        outer = hw + LATERAL_SKIRT_M
-        in_range = dist < outer
-        if not np.any(in_range):
-            return base.reshape(shape)
-
-        pt_act = pt_idx[in_range]
-        dist_act = dist[in_range]
-        hw_act = hw[in_range]
-        t_act = t[in_range]
-        z_seg = (z0[in_range] + t_act * (z1[in_range] - z0[in_range])) - ROAD_CARVE_Z_BIAS_M
-
-        w = np.ones_like(dist_act)
-        skirt_mask = dist_act > hw_act
-        if np.any(skirt_mask):
-            u = (dist_act[skirt_mask] - hw_act[skirt_mask]) / LATERAL_SKIRT_M
-            w[skirt_mask] = 0.5 * (1.0 + np.cos(math.pi * u))
-
-        w_pow = (w**4) / ((dist_act + 0.25) ** 2)
-        n_pts = x_flat.size
-        w_max = np.zeros(n_pts, dtype=np.float64)
-        np.maximum.at(w_max, pt_act, w)
-        w_sum = np.zeros(n_pts, dtype=np.float64)
-        np.add.at(w_sum, pt_act, w_pow)
-        wz_sum = np.zeros(n_pts, dtype=np.float64)
-        np.add.at(wz_sum, pt_act, w_pow * z_seg)
-
         out = base.copy()
-        active = w_max > 0.0
-        z_road = wz_sum[active] / np.maximum(w_sum[active], 1e-12)
-        wm = w_max[active]
-        out[active] = (1.0 - wm) * out[active] + wm * z_road
+        if self.seg_tree is not None and len(self.seg_p0) > 0 and x_flat.size > 0:
+            pad = float(np.max(self.seg_hw) + LATERAL_SKIRT_M)
+            boxes = shapely.box(x_flat - pad, y_flat - pad, x_flat + pad, y_flat + pad)
+            pt_idx, seg_idx = self.seg_tree.query(boxes)
+            if len(pt_idx) > 0:
+                p0 = self.seg_p0[seg_idx]
+                p1 = self.seg_p1[seg_idx]
+                z0 = self.seg_z0[seg_idx]
+                z1 = self.seg_z1[seg_idx]
+                hw = self.seg_hw[seg_idx]
+
+                seg_vec = p1 - p0
+                seg_len2 = np.maximum(np.sum(seg_vec * seg_vec, axis=1), 1e-9)
+                qx = x_flat[pt_idx]
+                qy = y_flat[pt_idx]
+                dx = qx - p0[:, 0]
+                dy = qy - p0[:, 1]
+                t = np.clip((dx * seg_vec[:, 0] + dy * seg_vec[:, 1]) / seg_len2, 0.0, 1.0)
+                proj_x = p0[:, 0] + t * seg_vec[:, 0]
+                proj_y = p0[:, 1] + t * seg_vec[:, 1]
+                dist = np.hypot(qx - proj_x, qy - proj_y)
+
+                outer = hw + LATERAL_SKIRT_M
+                in_range = dist < outer
+                if np.any(in_range):
+                    pt_act = pt_idx[in_range]
+                    dist_act = dist[in_range]
+                    hw_act = hw[in_range]
+                    t_act = t[in_range]
+                    z_seg = (z0[in_range] + t_act * (z1[in_range] - z0[in_range])) + road_z_bias_m
+
+                    w = np.ones_like(dist_act)
+                    skirt_mask = dist_act > hw_act
+                    if np.any(skirt_mask):
+                        u = (dist_act[skirt_mask] - hw_act[skirt_mask]) / LATERAL_SKIRT_M
+                        w[skirt_mask] = 0.5 * (1.0 + np.cos(math.pi * u))
+
+                    # Sharp weighting so overlapping/nearby roads don't pull corridor up
+                    w_pow = (w**4) / ((dist_act + 0.10) ** 4)
+                    n_pts = x_flat.size
+                    w_max = np.zeros(n_pts, dtype=np.float64)
+                    np.maximum.at(w_max, pt_act, w)
+                    w_sum = np.zeros(n_pts, dtype=np.float64)
+                    np.add.at(w_sum, pt_act, w_pow)
+                    wz_sum = np.zeros(n_pts, dtype=np.float64)
+                    np.add.at(wz_sum, pt_act, w_pow * z_seg)
+
+                    active = w_max > 0.0
+                    z_road = wz_sum[active] / np.maximum(w_sum[active], 1e-18)
+                    wm = w_max[active]
+                    out[active] = (1.0 - wm) * out[active] + wm * z_road
+
+        if apply_sea_depression and self.sea_tree is not None and x_flat.size > 0:
+            in_sea = self.is_in_sea(x_flat, y_flat)
+            if np.any(in_sea):
+                sea_depths = self._sea_depth_at(x_flat[in_sea], y_flat[in_sea])
+                out[in_sea] = np.minimum(0.0, np.minimum(out[in_sea], sea_depths))
+
         return out.reshape(shape)
 
     def sample_point(self, x: float, y: float) -> float:
@@ -191,12 +244,32 @@ def _endpoint_key(x: float, y: float) -> tuple[int, int]:
     return int(round(x * 2.0)), int(round(y * 2.0))
 
 
+def _extract_boundary_segments(geom: BaseGeometry) -> list[LineString]:
+    """Split polygon boundary into short segments for fast STRtree nearest-shore distance."""
+    boundary = geom.boundary
+    if boundary.is_empty:
+        return []
+    lines: list[LineString] = []
+    stack: list[BaseGeometry] = [boundary]
+    while stack:
+        g = stack.pop()
+        if g.geom_type == "LineString" and not g.is_empty:
+            coords = list(g.coords)
+            for i in range(len(coords) - 1):
+                p0, p1 = coords[i], coords[i + 1]
+                if p0[0] != p1[0] or p0[1] != p1[1]:
+                    lines.append(LineString([p0, p1]))
+        elif hasattr(g, "geoms"):
+            stack.extend(g.geoms)
+    return lines
+
+
 def build_terrain_snapper(
     terrain_tif_path: Path,
     water_gdf: gpd.GeoDataFrame | None,
     roads_gdf: gpd.GeoDataFrame | None,
 ) -> TerrainSnapper:
-    """Load terrain.tif, clamp negatives/sea to 0.0 m, and solve ADR-0005 road snapping."""
+    """Load terrain.tif, depress sea polygons smoothly, and solve ADR-0005 road snapping."""
     with rasterio.open(terrain_tif_path) as src:
         band = src.read(1).astype(np.float32)
         nodata = src.nodata
@@ -209,15 +282,35 @@ def build_terrain_snapper(
     raw_min = float(np.min(band))
     raw_max = float(np.max(band))
 
-    # Clamp DEM < 0 m to 0.0 m while preserving Malabar Hill & positive heights
-    dem = np.maximum(band, np.float32(0.0)).astype(np.float32)
+    min_x = float(transform.c)
+    max_y = float(transform.f)
+    pixel_w = float(abs(transform.a))
+    pixel_h = float(abs(transform.e))
 
-    sea_geoms = []
+    # Land DEM stays >= 0.0 m (positive heights unchanged)
+    land_dem = np.maximum(band, np.float32(0.0)).astype(np.float32)
+    sea_dem = land_dem.copy()
+
+    sea_geoms: list[BaseGeometry] = []
+    sea_union: BaseGeometry | None = None
+    sea_boundary_segs: list[LineString] = []
+    sea_boundary_tree: STRtree | None = None
+    sea_mask: NDArray[np.bool_] | None = None
+
     if water_gdf is not None and not water_gdf.empty:
         sea_sub = water_gdf[water_gdf["water_type"].isin(["sea", "harbour"])]
-        sea_geoms = [g for g in sea_sub.geometry if g is not None and not g.is_empty]
+        sea_geoms = [
+            shapely.make_valid(g) if not g.is_valid else g
+            for g in sea_sub.geometry
+            if g is not None and not g.is_empty
+        ]
         if sea_geoms:
-            # geometry_mask returns True where pixels are OUTSIDE geometries when invert=False
+            sea_union = shapely.unary_union(sea_geoms)
+            if not sea_union.is_valid:
+                sea_union = shapely.make_valid(sea_union)
+            sea_boundary_segs = _extract_boundary_segments(sea_union)
+            sea_boundary_tree = STRtree(sea_boundary_segs) if sea_boundary_segs else None
+
             outside_mask = geometry_mask(
                 sea_geoms,
                 out_shape=(height, width),
@@ -225,17 +318,18 @@ def build_terrain_snapper(
                 invert=False,
                 all_touched=False,
             )
-            dem[~outside_mask] = np.float32(0.0)
+            sea_mask = ~outside_mask
+            land_dem[sea_mask] = np.float32(0.0)
+            if np.any(sea_mask):
+                dist_px = distance_transform_edt(sea_mask, sampling=(pixel_h, pixel_w))
+                ramp = np.clip(dist_px / SEA_SHORE_RAMP_M, 0.0, 1.0).astype(np.float32)
+                sea_dem[sea_mask] = -np.float32(SEA_MAX_DEPTH_M) * ramp[sea_mask]
 
     sea_tree = STRtree(sea_geoms) if sea_geoms else None
-    min_x = float(transform.c)
-    max_y = float(transform.f)
-    pixel_w = float(abs(transform.a))
-    pixel_h = float(abs(transform.e))
 
-    # Build temporary snapper without road segments to sample clamped DEM
+    # Sample road base profiles against land_dem so offshore bathymetry doesn't pull roads down
     base_snapper = TerrainSnapper(
-        dem=dem,
+        dem=land_dem,
         min_x=min_x,
         max_y=max_y,
         pixel_w=pixel_w,
@@ -252,9 +346,15 @@ def build_terrain_snapper(
         bridge_profiles=[],
         raw_min_m=raw_min,
         raw_max_m=raw_max,
-        clamped_min_m=float(np.min(dem)),
-        clamped_max_m=float(np.max(dem)),
+        clamped_min_m=float(np.min(sea_dem)),
+        clamped_max_m=float(np.max(sea_dem)),
         max_snap_residual_m=0.0,
+        sea_geoms=sea_geoms or None,
+        sea_tree=sea_tree,
+        sea_union=sea_union,
+        sea_boundary_segs=sea_boundary_segs or None,
+        sea_boundary_tree=sea_boundary_tree,
+        sea_mask=sea_mask,
     )
 
     ground_items: list[
@@ -414,7 +514,7 @@ def build_terrain_snapper(
         seg_tree = None
 
     snapper = TerrainSnapper(
-        dem=dem,
+        dem=sea_dem,
         min_x=min_x,
         max_y=max_y,
         pixel_w=pixel_w,
@@ -431,20 +531,35 @@ def build_terrain_snapper(
         bridge_profiles=[],
         raw_min_m=raw_min,
         raw_max_m=raw_max,
-        clamped_min_m=float(np.min(dem)),
-        clamped_max_m=float(np.max(dem)),
+        clamped_min_m=float(np.min(sea_dem)),
+        clamped_max_m=float(np.max(sea_dem)),
         max_snap_residual_m=0.0,
+        sea_geoms=sea_geoms or None,
+        sea_tree=sea_tree,
+        sea_union=sea_union,
+        sea_boundary_segs=sea_boundary_segs or None,
+        sea_boundary_tree=sea_boundary_tree,
+        sea_mask=sea_mask,
     )
 
-    # Measure road-snap residual error at ground road stations
+    # Measure road-snap residual error on land ground road stations
     max_resid = 0.0
+    max_clearance_resid = 0.0
     for prof in ground_profiles:
-        carved_ground = snapper.sample_snapped_dem(prof.stations_x, prof.stations_y)
+        carved_ground = snapper.sample_snapped_dem(
+            prof.stations_x, prof.stations_y, apply_sea_depression=False
+        )
         target_ground = prof.stations_z - ROAD_CARVE_Z_BIAS_M
         resid = float(np.max(np.abs(carved_ground - target_ground)))
         if resid > max_resid:
             max_resid = resid
+        # Residual under road surface (+0.04 m above profile); positive means terrain pokes up
+        road_y = prof.stations_z + 0.04
+        poke = float(np.max(carved_ground - road_y))
+        if poke > max_clearance_resid:
+            max_clearance_resid = poke
     snapper.max_snap_residual_m = round(max_resid, 4)
+    snapper.max_corridor_clearance_residual_m = round(max_clearance_resid, 4)
 
     # Solve bridge deck profiles on top of the carved ground
     bridge_profiles: list[SnappedRoadProfile] = []

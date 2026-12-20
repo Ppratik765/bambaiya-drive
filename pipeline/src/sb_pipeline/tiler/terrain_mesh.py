@@ -27,8 +27,12 @@ def build_terrain_mesh(
     origin_northing: float,
     tile_size_m: float = 256.0,
     segments: int = 32,
-) -> FinalizedMesh:
-    """Build tile-local heightfield mesh with ``-4 m`` boundary skirts."""
+) -> FinalizedMesh | None:
+    """Build tile-local heightfield mesh with ``-4 m`` boundary skirts.
+
+    Triangles whose 3 vertices are all submerged inside sea/harbour polygons are
+    dropped to eliminate coastal z-fighting under the water plane.
+    """
     half = tile_size_m * 0.5
     cx = (tx + 0.5) * tile_size_m
     cz = (tz + 0.5) * tile_size_m
@@ -41,6 +45,7 @@ def build_terrain_mesh(
     wz = cz + gz
     east, north = local_to_utm(wx, wz, origin_easting, origin_northing)
     gy = snapper.sample_snapped_dem(east, north)
+    submerged_flat = snapper.is_in_sea(east, north).ravel()
 
     n_grid = (segments + 1) * (segments + 1)
     pos_grid = np.stack([gx, gy, gz], axis=-1).reshape(n_grid, 3).astype(np.float32)
@@ -71,12 +76,22 @@ def build_terrain_mesh(
     se = sw + 1
     tri1 = np.stack([nw, sw, se], axis=-1).reshape(-1, 3)
     tri2 = np.stack([nw, se, ne], axis=-1).reshape(-1, 3)
-    idx_grid = np.concatenate([tri1, tri2], axis=0).astype(np.uint32).ravel()
+    all_tris = np.concatenate([tri1, tri2], axis=0)
+    # Drop terrain faces fully submerged inside sea/harbour polygons
+    keep_tri = ~(
+        submerged_flat[all_tris[:, 0]]
+        & submerged_flat[all_tris[:, 1]]
+        & submerged_flat[all_tris[:, 2]]
+    )
+    kept_tris = all_tris[keep_tri]
+    if kept_tris.shape[0] == 0:
+        return None
+    idx_grid = kept_tris.astype(np.uint32).ravel()
 
     buf = MeshBuffer()
     buf.add_chunk(pos_grid, norm_grid, uv_grid, idx_grid)
 
-    # 4 boundary skirts extruded down by 4.0 m, outward normals
+    # 4 boundary skirts extruded down by 4.0 m, outward normals (skip fully submerged edges)
     s1 = segments + 1
     edges = [
         # (top_indices along edge in outward CCW order, outward_normal)
@@ -94,20 +109,22 @@ def build_terrain_mesh(
         skirt_norm = np.broadcast_to(np.array(out_n, dtype=np.float32), skirt_pos.shape).copy()
         m = len(top_ids)
         i_arr = np.arange(m - 1, dtype=np.uint32)
-        t0 = i_arr
-        t1 = i_arr + 1
-        b0 = i_arr + m
-        b1 = i_arr + m + 1
+        edge_sub = submerged_flat[top_ids[:-1]] & submerged_flat[top_ids[1:]]
+        keep_q = ~edge_sub
+        if not np.any(keep_q):
+            continue
+        i_keep = i_arr[keep_q]
+        t0 = i_keep
+        t1 = i_keep + 1
+        b0 = i_keep + m
+        b1 = i_keep + m + 1
         # Facing outward along the clockwise boundary traversal: (t0, t1, b1) and (t0, b1, b0)
         st1 = np.stack([t0, t1, b1], axis=-1)
         st2 = np.stack([t0, b1, b0], axis=-1)
         skirt_idx = np.concatenate([st1, st2], axis=0).ravel()
         buf.add_chunk(skirt_pos, skirt_norm, skirt_uv, skirt_idx)
 
-    final = buf.finalize()
-    if final is None:
-        raise RuntimeError(f"Empty terrain mesh for tile ({tx}, {tz})")
-    return final
+    return buf.finalize()
 
 
 def build_terrain_node(
@@ -120,7 +137,7 @@ def build_terrain_node(
     tile_size_m: float,
     lod: str,
     content_hash: str,
-) -> GlbNodeSpec:
+) -> GlbNodeSpec | None:
     """Create the glTF node spec for ``l0_terrain.glb`` or ``l1_terrain.glb``."""
     segments = 32 if lod == "l0" else 8
     mesh = build_terrain_mesh(
@@ -132,6 +149,8 @@ def build_terrain_node(
         tile_size_m=tile_size_m,
         segments=segments,
     )
+    if mesh is None:
+        return None
     return GlbNodeSpec(
         name=f"terrain_t_{tx}_{tz}",
         material_name="mat_terrain_macro",
