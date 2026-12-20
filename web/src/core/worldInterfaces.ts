@@ -201,6 +201,22 @@ export interface PhysicsStats {
   readonly maxColliders: number;
 }
 
+export interface AmbientMixParams {
+  readonly seaLevel?: number;
+  readonly trafficLevel?: number;
+  readonly rainIntensity?: number;
+}
+
+export interface VehicleAudioHook {
+  setEngine(rpm: number, load: number): void;
+  setHorn(active: boolean, type?: 'taxi' | 'bus' | 'scooter'): void;
+  horn(type?: 'taxi' | 'bus' | 'scooter'): void;
+  setInterior(interior: boolean): void;
+  setTireSkid(intensity: number): void;
+  setAmbientMix?(mix: AmbientMixParams): void;
+  triggerThunder?(intensity?: number): void;
+}
+
 export interface PhysicsWorldHandle {
   step(dtSec: number): void;
   attachTileLifecycle(events: TileLifecycleEvents): () => void;
