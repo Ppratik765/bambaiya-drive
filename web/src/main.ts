@@ -356,6 +356,7 @@ function bootstrap(): void {
           waypointIndex: adStats?.waypointIndex ?? 0,
           totalWaypoints: adStats?.totalWaypoints ?? 0,
           distanceTraveledM: adStats?.distanceTraveledM ?? 0,
+          recoveryRepositions: adStats?.recoveryRepositions ?? 0,
         };
         window.__BAMBAIYA_DRIVE_TELEMETRY__ = telemetrySnapshot;
       } else {

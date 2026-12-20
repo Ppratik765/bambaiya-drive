@@ -190,6 +190,7 @@ export interface SoakTelemetrySnapshot {
   readonly waypointIndex: number;
   readonly totalWaypoints: number;
   readonly distanceTraveledM: number;
+  readonly recoveryRepositions?: number;
 }
 
 export interface PhysicsStats {
