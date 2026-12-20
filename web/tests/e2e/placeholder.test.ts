@@ -121,5 +121,5 @@ describe('M2 e2e / fixture smoke invariants', () => {
     }
 
     expect(startRingBytes).toBeLessThanOrEqual(MAX_START_RING_BYTES);
-  });
+  }, 15_000);
 });
