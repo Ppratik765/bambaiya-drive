@@ -13,8 +13,8 @@ export const VEHICLE_LOCAL_RIGHT: readonly [number, number, number] = [-1, 0, 0]
 export const VEHICLE_LOCAL_LEFT: readonly [number, number, number] = [1, 0, 0];
 
 /**
- * South Mumbai (Colaba-to-Worli) v1 drivable vehicle profiles.
- * Auto-rickshaw is intentionally omitted in South Mumbai v1.
+ * South Mumbai (Colaba-to-Worli) v1 drivable vehicle profiles
+ * (taxi, scooter, and bicycle only; three-wheelers are restricted south of Bandra).
  */
 export const VEHICLE_PROFILES: Readonly<Record<VehicleProfile['id'], VehicleProfile>> = {
   taxi: {
