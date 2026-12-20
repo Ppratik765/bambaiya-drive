@@ -29,16 +29,34 @@ const WORKER_OWNERSHIP = {
     /^docs\/reports\/tile-sizes\.md$/,
     /^scripts\/compress-tiles\.mjs$/,
     /^web\/public\/world-fixture\//,
+    /^web\/tests\/fixtures\/routes\//,
   ],
   streamer: [
     /^web\/src\/world\//,
     /^web\/src\/core\/floatingOrigin\.ts$/,
     /^web\/tests\/world\//,
+    /^web\/src\/physics\//,
+    /^web\/tests\/physics\//,
+  ],
+  physics: [
+    /^web\/src\/physics\//,
+    /^web\/tests\/physics\//,
   ],
   look: [
     /^web\/src\/render\//,
     /^web\/src\/weather\//,
     /^web\/tests\/render\//,
+    /^web\/src\/vehicles\//,
+    /^web\/src\/ui\//,
+    /^web\/tests\/vehicles\//,
+    /^assets\/ASSETS\.md$/,
+  ],
+  vehicle: [
+    /^web\/src\/vehicles\//,
+    /^web\/src\/ui\//,
+    /^web\/tests\/vehicles\//,
+    /^assets\/ASSETS\.md$/,
+    /^web\/src\/render\/debugPanel\.ts$/,
   ],
   verifier: [
     /^scripts\/verify\//,
@@ -151,6 +169,33 @@ function checkFileContentForHeuristics(filePath, content, issues, warnings) {
       );
     }
   }
+
+  if (filePath === 'web/src/vehicles/vehicleProfiles.ts') {
+    if (/auto[-_]?rickshaw/i.test(content)) {
+      issues.push(`${filePath}: auto-rickshaw must NOT be included in South Mumbai v1 profiles`);
+    }
+    const seatMatch = content.match(/driverSeatOffset\s*:\s*\[\s*([-+]?\d*\.?\d+)/);
+    if (seatMatch && Number(seatMatch[1]) >= 0) {
+      issues.push(
+        `${filePath}: driverSeatOffset X=${seatMatch[1]} should be < 0 (RIGHT side facing +z for left-hand traffic)`,
+      );
+    }
+    const exitMatch = content.match(/exitKerbOffset\s*:\s*\[\s*([-+]?\d*\.?\d+)/);
+    if (exitMatch && Number(exitMatch[1]) <= 0) {
+      issues.push(
+        `${filePath}: exitKerbOffset X=${exitMatch[1]} should be > 0 (LEFT kerb side facing +z for left-hand traffic)`,
+      );
+    }
+  }
+
+  if (filePath.startsWith('web/src/physics/') && content.includes('new RAPIER.World')) {
+    if (!content.includes('.free()')) {
+      issues.push(`${filePath}: creates RAPIER.World without calling .free()`);
+    }
+    if (content.includes('createCollider') && !content.includes('removeCollider')) {
+      issues.push(`${filePath}: creates Rapier colliders without removeCollider cleanup`);
+    }
+  }
 }
 
 function inspectBranch(baseRef, worker, branch) {
@@ -210,6 +255,11 @@ function inspectBranch(baseRef, worker, branch) {
     } catch {
       // Ignore unreadable/binary entries
     }
+  }
+
+  const changedPaths = new Set(changedEntries.map((e) => e.filePath));
+  if (changedPaths.has('web/src/vehicles/taxiModel.ts') && !changedPaths.has('assets/ASSETS.md')) {
+    issues.push('web/src/vehicles/taxiModel.ts added/modified without updating assets/ASSETS.md');
   }
 
   return { branch, files: changedEntries.length, issues, warnings, empty: false };
