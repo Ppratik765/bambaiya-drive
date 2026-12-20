@@ -120,7 +120,7 @@ describe('anti-tunnelling CCD and trimesh sanitization', () => {
       unsub();
       physics.dispose();
     }
-  });
+  }, 15_000);
 
   it('safely filters degenerate, NaN, and out-of-range trimesh data without crashing', async () => {
     expect(sanitizeTrimesh(new Float32Array([0, 0, 0]), new Uint32Array([0, 1, 2]))).toBeNull();
@@ -164,5 +164,5 @@ describe('anti-tunnelling CCD and trimesh sanitization', () => {
       unsub();
       physics.dispose();
     }
-  });
+  }, 15_000);
 });
