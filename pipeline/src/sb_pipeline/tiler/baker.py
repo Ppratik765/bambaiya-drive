@@ -23,6 +23,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 from shapely.geometry import box
 
 from sb_pipeline.buildings.redact import apply_redactions, load_redact_zones
+from sb_pipeline.cleanup import CleanupReport, run_cleanup, write_cleanup_report
 from sb_pipeline.contracts import (
     CityConfig,
     LodThresholds,
@@ -69,6 +70,8 @@ class BakeSummary:
     warnings: list[str]
     peak_ram_mb: float
     manifest_path: Path
+    max_corridor_clearance_residual_m: float = 0.0
+    cleanup_report: CleanupReport | None = None
 
 
 def get_peak_rss_mb() -> float:
@@ -226,6 +229,8 @@ def bake_world(
     redact_path: Path | None = None,
     contracts_dir: Path | None = None,
     scope: str = "auto",
+    cleanup_report_path: Path | None = None,
+    apply_cleanup: bool = True,
 ) -> BakeSummary:
     """Bake processed geospatial layers in ``data_dir`` into 256 m tiles in ``out_dir``."""
     city_raw = yaml.safe_load(city_path.read_text(encoding="utf-8"))
@@ -261,6 +266,27 @@ def bake_world(
                 else gpd.GeoDataFrame(geometry=[], crs=city.crs)
             )
             buildings_gdf, parts_gdf, _ = apply_redactions(buildings_gdf, empty_bp, empty_pl, zones)
+
+    # Apply deterministic bake-time cleanup before terrain snapping and tile bucketing
+    cleanup_report: CleanupReport | None = None
+    if apply_cleanup:
+        areas_path = city_path.parent / city.config_files.areas
+        cleanup_res = run_cleanup(
+            buildings_gdf,
+            parts_gdf,
+            roads_gdf,
+            trees_gdf,
+            lamps_gdf,
+            areas_yaml_path=areas_path if areas_path.is_file() else None,
+            crs=city.crs,
+        )
+        buildings_gdf = cleanup_res.buildings
+        parts_gdf = cleanup_res.parts
+        trees_gdf = cleanup_res.trees
+        lamps_gdf = cleanup_res.lamps
+        cleanup_report = cleanup_res.report
+        if cleanup_report_path is not None:
+            write_cleanup_report(cleanup_report, cleanup_report_path)
 
     snapper = build_terrain_snapper(terrain_path, water_gdf, roads_gdf)
 
@@ -471,11 +497,12 @@ def bake_world(
                         lod="l0",
                         content_hash=tile_seed_hash,
                     )
-                    t_l0_path = tile_dir / "l0_terrain.glb"
-                    _, t_l0_tris = write_glb(t_l0_path, [t_l0_node])
-                    _record_file(l0_files, "terrain_glb", t_l0_path, t_l0_tris)
+                    if t_l0_node is not None:
+                        t_l0_path = tile_dir / "l0_terrain.glb"
+                        _, t_l0_tris = write_glb(t_l0_path, [t_l0_node])
+                        _record_file(l0_files, "terrain_glb", t_l0_path, t_l0_tris)
 
-                    if macro_src is not None:
+                    if macro_src is not None and t_l0_node is not None:
                         mc_path = tile_dir / "macrocolor.webp"
                         slice_macrocolor_webp(
                             tx,
@@ -587,9 +614,10 @@ def bake_world(
                         lod="l1",
                         content_hash=tile_seed_hash,
                     )
-                    t_l1_path = tile_dir / "l1_terrain.glb"
-                    _, t_l1_tris = write_glb(t_l1_path, [t_l1_node])
-                    _record_file(l1_files, "terrain_glb", t_l1_path, t_l1_tris)
+                    if t_l1_node is not None:
+                        t_l1_path = tile_dir / "l1_terrain.glb"
+                        _, t_l1_tris = write_glb(t_l1_path, [t_l1_node])
+                        _record_file(l1_files, "terrain_glb", t_l1_path, t_l1_tris)
 
                 if tile_buildings:
                     b_l1_nodes = build_buildings_nodes(
@@ -742,4 +770,6 @@ def bake_world(
         warnings=bake_warnings,
         peak_ram_mb=get_peak_rss_mb(),
         manifest_path=manifest_path,
+        max_corridor_clearance_residual_m=snapper.max_corridor_clearance_residual_m,
+        cleanup_report=cleanup_report,
     )

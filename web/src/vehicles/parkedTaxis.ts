@@ -10,9 +10,9 @@ import { VEHICLE_PROFILES } from './vehicleProfiles.ts';
 export const DEFAULT_PARKED_TAXIS: readonly ParkedSpawnPose[] = [
   {
     id: 'taxi-gateway',
-    x: 435.6,
-    z: 3663.5,
-    headingRad: 0.4,
+    x: 351.008,
+    z: 3628.808,
+    headingRad: -0.00525,
     label: 'Gateway of India Stand',
   },
   {
