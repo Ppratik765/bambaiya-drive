@@ -17,3 +17,16 @@ export async function initPhysics(): Promise<RapierModule> {
   }
   return rapierPromise;
 }
+
+export {
+  createPhysicsWorld,
+  DEFAULT_FIXED_DT_SEC,
+  DEFAULT_MAX_CCD_SUBSTEPS,
+  DEFAULT_MAX_COLLIDERS,
+  DEFAULT_MAX_FIXED_STEPS,
+  DEFAULT_MAX_FRAME_DT_SEC,
+  DEFAULT_NUM_SOLVER_ITERATIONS,
+  DEFAULT_PHYSICS_RADIUS_TILES,
+  sanitizeTrimesh,
+  type PhysicsWorldOptions,
+} from './physicsWorld.ts';
