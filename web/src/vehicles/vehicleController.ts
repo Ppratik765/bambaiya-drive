@@ -4,6 +4,7 @@ import type {
   CameraMode,
   DriveTelemetry,
   PhysicsWorldHandle,
+  VehicleAudioHook,
   VehicleChassisHandle,
   VehicleModel,
   VehicleProfile,
@@ -113,6 +114,7 @@ export interface VehicleControllerOptions {
   readonly profile: VehicleProfile;
   readonly enableKeyboard?: boolean;
   readonly initiallyActive?: boolean;
+  readonly audio?: VehicleAudioHook | null;
 }
 
 /**
@@ -149,6 +151,7 @@ export class VehicleController {
   private latestHandbrake = false;
 
   private readonly horn = new HornSynth();
+  private audioHook: VehicleAudioHook | null = null;
   private readonly unregisterFixedStep: () => void;
 
   // Pre-allocated scratch math objects (zero per-frame heap allocations)
@@ -192,6 +195,7 @@ export class VehicleController {
     this.profile = options.profile;
     this.enableKeyboard = options.enableKeyboard ?? true;
     this.active = options.initiallyActive ?? true;
+    this.audioHook = options.audio ?? null;
 
     const rawWorld = this.physics.getRawWorld();
     const controller = rawWorld.createVehicleController(this.chassis.body);
@@ -256,7 +260,7 @@ export class VehicleController {
     this.keys.add(event.code);
 
     if (event.code === 'KeyE') {
-      this.horn.setHonking(true);
+      this.setHornActive(true);
     } else if (event.code === 'KeyH' && !event.repeat) {
       this.toggleHeadlights();
     } else if (event.code === 'KeyB' && !event.repeat) {
@@ -271,7 +275,7 @@ export class VehicleController {
   private readonly onKeyUp = (event: KeyboardEvent): void => {
     this.keys.delete(event.code);
     if (event.code === 'KeyE') {
-      this.horn.setHonking(false);
+      this.setHornActive(false);
     } else if (event.code === 'KeyC') {
       this.lookBehind = false;
     }
@@ -280,15 +284,33 @@ export class VehicleController {
   private readonly onBlur = (): void => {
     this.keys.clear();
     this.lookBehind = false;
-    this.horn.setHonking(false);
+    this.setHornActive(false);
   };
+
+  setAudioHook(audio: VehicleAudioHook | null): void {
+    if (this.audioHook === audio) {
+      return;
+    }
+    this.setHornActive(false);
+    this.audioHook = audio;
+  }
+
+  private setHornActive(active: boolean): void {
+    if (this.audioHook) {
+      const hornType =
+        this.profile.id === 'scooter' || this.profile.id === 'bicycle' ? 'scooter' : 'taxi';
+      this.audioHook.setHorn(active, hornType);
+    } else {
+      this.horn.setHonking(active);
+    }
+  }
 
   setActive(active: boolean): void {
     this.active = active;
     if (!active) {
       this.keys.clear();
       this.lookBehind = false;
-      this.horn.setHonking(false);
+      this.setHornActive(false);
       this.hasSmoothedCam = false;
     }
   }
@@ -535,6 +557,25 @@ export class VehicleController {
       this.model.setHeadlights(desiredLights);
     }
     this.model.setBrakeLights(this.brakingVisual);
+
+    if (this.audioHook) {
+      const speedNorm = Math.min(1, this.latestSpeedKph / Math.max(1, this.profile.topSpeedKph));
+      const gearFrac =
+        this.latestGear <= 0
+          ? speedNorm * 0.25
+          : ((this.latestSpeedKph % 24) / 24) * 0.72 + speedNorm * 0.28;
+      const rpm = 850 + gearFrac * 5200;
+      const load = Math.max(this.externalInput.throttle, speedNorm * 0.35);
+      this.audioHook.setEngine(rpm, load);
+      this.audioHook.setInterior(driveCameraEnabled && this.cameraMode === 'hood');
+      const skid =
+        this.latestHandbrake && this.latestSpeedKph > 6
+          ? Math.min(1, this.latestSpeedKph / 45)
+          : this.externalInput.brakeOrReverse > 0.5 && this.latestSpeedKph > 35
+            ? Math.min(0.65, (this.latestSpeedKph - 35) / 60)
+            : 0;
+      this.audioHook.setTireSkid(skid);
+    }
 
     if (!driveCameraEnabled) {
       return;

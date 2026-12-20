@@ -1,0 +1,408 @@
+/* Bambaiya Drive — original Mumbai radio dial & wheel UI (plain CSS, no frameworks) */
+
+.bd-radio-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(
+    circle at center,
+    rgba(16, 18, 24, 0.56) 0%,
+    rgba(7, 9, 13, 0.84) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  color: #f8fafc;
+  user-select: none;
+}
+
+.bd-radio-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.bd-radio-wheel {
+  position: relative;
+  width: min(560px, 90vw);
+  height: min(560px, 90vw);
+  border-radius: 50%;
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  background: radial-gradient(
+    circle at center,
+    rgba(24, 24, 27, 0.94) 0%,
+    rgba(24, 24, 27, 0.72) 52%,
+    rgba(15, 23, 42, 0.35) 100%
+  );
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.bd-radio-ring-accent {
+  position: absolute;
+  inset: 44px;
+  border-radius: 50%;
+  border: 1px dashed rgba(251, 191, 36, 0.22);
+  pointer-events: none;
+}
+
+.bd-radio-disc {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 78px;
+  height: 78px;
+  margin-left: -39px;
+  margin-top: -39px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px;
+  cursor: pointer;
+  color: #ffffff;
+  background: #1e293b;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  transition:
+    transform 120ms ease,
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.bd-radio-disc:hover,
+.bd-radio-disc.is-hovered {
+  transform: scale(1.12);
+  border-color: #fbbf24;
+  box-shadow:
+    0 0 0 4px rgba(251, 191, 36, 0.28),
+    0 12px 26px rgba(0, 0, 0, 0.52);
+  z-index: 3;
+}
+
+.bd-radio-disc.is-active {
+  border-color: #fde68a;
+  box-shadow:
+    0 0 0 2px #f59e0b,
+    0 10px 24px rgba(0, 0, 0, 0.48);
+}
+
+.bd-radio-disc-monogram {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.bd-radio-disc-freq {
+  font-size: 0.66rem;
+  font-weight: 600;
+  opacity: 0.92;
+  letter-spacing: 0.03em;
+}
+
+.bd-radio-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 244px;
+  height: 244px;
+  border-radius: 50%;
+  background: rgba(12, 14, 19, 0.94);
+  border: 2px solid rgba(251, 191, 36, 0.48);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  box-sizing: border-box;
+  gap: 6px;
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65);
+}
+
+.bd-radio-center-kicker {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #fbbf24;
+}
+
+.bd-radio-center-name {
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #f8fafc;
+}
+
+.bd-radio-center-freq {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fde68a;
+  font-variant-numeric: tabular-nums;
+}
+
+.bd-radio-center-tagline {
+  font-size: 0.74rem;
+  line-height: 1.25;
+  color: #cbd5e1;
+  max-width: 196px;
+}
+
+.bd-radio-center-status {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.bd-radio-center-status.is-live {
+  color: #4ade80;
+}
+
+.bd-radio-center-status.is-warn {
+  color: #fbbf24;
+}
+
+.bd-radio-center-status.is-error {
+  color: #f87171;
+}
+
+.bd-radio-volume-hint {
+  margin-top: 2px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  background: rgba(251, 191, 36, 0.12);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: #fef3c7;
+  cursor: pointer;
+}
+
+.bd-radio-power-btn {
+  margin-top: 4px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  background: rgba(30, 41, 59, 0.9);
+  color: #f8fafc;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease;
+}
+
+.bd-radio-power-btn.is-on {
+  border-color: rgba(74, 222, 128, 0.65);
+  background: rgba(20, 83, 45, 0.72);
+  color: #dcfce7;
+}
+
+.bd-radio-power-btn:hover {
+  border-color: #fbbf24;
+}
+
+.bd-radio-attribution {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90vw;
+  font-size: 0.7rem;
+  color: rgba(226, 232, 240, 0.72);
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
+.bd-radio-toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 850;
+  min-width: 210px;
+  max-width: 300px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  background: rgba(15, 18, 24, 0.88);
+  backdrop-filter: blur(8px);
+  color: #f8fafc;
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+.bd-radio-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.bd-radio-toast-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fbbf24;
+}
+
+.bd-radio-toast-name {
+  margin-top: 2px;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.bd-radio-toast-sub {
+  margin-top: 2px;
+  font-size: 0.72rem;
+  color: #cbd5e1;
+}
+
+/* Standalone ?radio-demo layout */
+.bd-radio-demo {
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: linear-gradient(160deg, #0b1220 0%, #171923 55%, #1e1b24 100%);
+  color: #f8fafc;
+  font-family:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  overflow-y: auto;
+}
+
+.bd-radio-demo-card {
+  width: min(760px, 96vw);
+  padding: 24px;
+  border-radius: 18px;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  background: rgba(17, 24, 39, 0.86);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.bd-radio-demo-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #fde68a;
+}
+
+.bd-radio-demo-subtitle {
+  margin: 6px 0 18px;
+  font-size: 0.88rem;
+  color: #cbd5e1;
+}
+
+.bd-radio-demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.bd-radio-demo-btn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(30, 41, 59, 0.9);
+  color: #f8fafc;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bd-radio-demo-btn:hover {
+  border-color: #fbbf24;
+}
+
+.bd-radio-demo-btn.is-primary {
+  background: #d97706;
+  border-color: #fbbf24;
+  color: #111827;
+}
+
+.bd-radio-demo-status {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #e2e8f0;
+  margin-bottom: 16px;
+}
+
+.bd-radio-demo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+}
+
+.bd-radio-demo-station {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(30, 41, 59, 0.55);
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bd-radio-demo-station.is-active {
+  border-color: #fbbf24;
+  background: rgba(217, 119, 6, 0.2);
+}
+
+.bd-radio-demo-station-name {
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+
+.bd-radio-demo-station-meta {
+  font-size: 0.72rem;
+  color: #cbd5e1;
+  margin-top: 2px;
+}
