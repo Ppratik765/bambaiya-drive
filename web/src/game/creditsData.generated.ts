@@ -14,111 +14,98 @@ export interface CreditSourceEntry {
 
 export const GENERATED_CREDIT_SOURCES: readonly CreditSourceEntry[] = [
   {
-    id: 'osm-geofabrik-western-zone-261206',
-    name: 'OpenStreetMap India Western Zone Extract (Geofabrik)',
-    version: '261206',
-    url: 'https://download.geofabrik.de/asia/india/western-zone/western-zone-261206.osm.pbf',
-    licence: 'ODbL-1.0',
-    attribution: '© OpenStreetMap contributors',
-    retrievedOn: '2026-12-08',
-    notes:
-      'Stream-clipped via pyosmium to Mumbai bbox (+450 m margin) for roads, rail, signals, crossings, turn restrictions, and street lamps.',
+    "id": "osm-geofabrik-western-zone-261206",
+    "name": "OpenStreetMap India Western Zone Extract (Geofabrik)",
+    "version": "261206",
+    "url": "https://download.geofabrik.de/asia/india/western-zone/western-zone-261206.osm.pbf",
+    "licence": "ODbL-1.0",
+    "attribution": "© OpenStreetMap contributors",
+    "retrievedOn": "2026-12-08",
+    "notes": "Stream-clipped via pyosmium to Mumbai bbox (+450 m margin) for roads, rail, signals, crossings, turn restrictions, and street lamps."
   },
   {
-    id: 'copernicus-dem-glo30',
-    name: 'Copernicus DEM GLO-30 (30 m Global Digital Elevation Model)',
-    version: 'GLO-30-COG-2024',
-    url: 'https://copernicus-dem-30m.s3.amazonaws.com/',
-    licence: 'Copernicus-DEM-Licence',
-    attribution:
-      '© DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.',
-    retrievedOn: '2026-12-08',
-    notes:
-      'Tiles Copernicus_DSM_COG_10_N18_00_E072_00_DEM and Copernicus_DSM_COG_10_N19_00_E072_00_DEM, clipped to bbox + 500 m margin, bilinear-resampled to 10 m in EPSG:32643 (terrain.tif).',
+    "id": "copernicus-dem-glo30",
+    "name": "Copernicus DEM GLO-30 (30 m Global Digital Elevation Model)",
+    "version": "GLO-30-COG-2024",
+    "url": "https://copernicus-dem-30m.s3.amazonaws.com/",
+    "licence": "Copernicus-DEM-Licence",
+    "attribution": "© DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+    "retrievedOn": "2026-12-08",
+    "notes": "Tiles Copernicus_DSM_COG_10_N18_00_E072_00_DEM and Copernicus_DSM_COG_10_N19_00_E072_00_DEM, clipped to bbox + 500 m margin, bilinear-resampled to 10 m in EPSG:32643 (terrain.tif)."
   },
   {
-    id: 'overture-base-2026-11-18.0',
-    name: 'Overture Maps Base Theme (water, land_use) & Building Footprints',
-    version: '2026-11-18.0',
-    url: 'https://overturemaps.org',
-    licence: 'ODbL-1.0',
-    attribution:
-      '© Overture Maps Foundation (includes OpenStreetMap contributors, Esri Community Maps, Microsoft, and Google Open Buildings)',
-    retrievedOn: '2026-12-08',
-    notes:
-      'Overture base/water and base/land_use for water.parquet/land.parquet; buildings/building footprints queried directly via DuckDB to mask building interiors when sampling canopy trees.',
+    "id": "overture-base-2026-11-18.0",
+    "name": "Overture Maps Base Theme (water, land_use) & Building Footprints",
+    "version": "2026-11-18.0",
+    "url": "https://overturemaps.org",
+    "licence": "ODbL-1.0",
+    "attribution": "© Overture Maps Foundation (includes OpenStreetMap contributors, Esri Community Maps, Microsoft, and Google Open Buildings)",
+    "retrievedOn": "2026-12-08",
+    "notes": "Overture base/water and base/land_use for water.parquet/land.parquet; buildings/building footprints queried directly via DuckDB to mask building interiors when sampling canopy trees."
   },
   {
-    id: 'osm-geofabrik-western-zone-env-261206',
-    name: 'OpenStreetMap Western India Extract (land use, water, natural=tree)',
-    version: '2026-12-06T21:21:20Z',
-    url: 'https://download.geofabrik.de/asia/india/western-zone-latest.osm.pbf',
-    licence: 'ODbL-1.0',
-    attribution: '© OpenStreetMap contributors',
-    retrievedOn: '2026-12-08',
-    notes:
-      'Geofabrik western-zone extract clipped via pyosmium IdTracker to Mumbai bbox + 500 m margin for land.parquet, water.parquet, and natural=tree nodes.',
+    "id": "osm-geofabrik-western-zone-env-261206",
+    "name": "OpenStreetMap Western India Extract (land use, water, natural=tree)",
+    "version": "2026-12-06T21:21:20Z",
+    "url": "https://download.geofabrik.de/asia/india/western-zone-latest.osm.pbf",
+    "licence": "ODbL-1.0",
+    "attribution": "© OpenStreetMap contributors",
+    "retrievedOn": "2026-12-08",
+    "notes": "Geofabrik western-zone extract clipped via pyosmium IdTracker to Mumbai bbox + 500 m margin for land.parquet, water.parquet, and natural=tree nodes."
   },
   {
-    id: 'sentinel2-l2a-mumbai-dry-2025',
-    name: 'Copernicus Sentinel-2 L2A Dry-Season Median Composite (Jan–Mar 2025)',
-    version: '2025-Q1-composite',
-    url: 'https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a',
-    licence: 'CC-BY-4.0',
-    attribution:
-      'Contains modified Copernicus Sentinel data [2025], processed by ESA / Microsoft Planetary Computer',
-    retrievedOn: '2026-12-08',
-    notes:
-      '10 m RGB8 SCL-cloud-masked median composite (macrocolor.tif). Full-bbox T42QZG scenes (<0.01% cloud): S2C_MSIL2A_20250312T053701_R005_T42QZG_20250312T104508, S2B_MSIL2A_20250307T053649_R005_T42QZG_20250307T082113, S2B_MSIL2A_20250215T053829_R005_T42QZG_20250215T074546, S2A_MSIL2A_20250314T054241_R005_T42QZG_20250314T103620.',
+    "id": "sentinel2-l2a-mumbai-dry-2025",
+    "name": "Copernicus Sentinel-2 L2A Dry-Season Median Composite (Jan–Mar 2025)",
+    "version": "2025-Q1-composite",
+    "url": "https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a",
+    "licence": "CC-BY-4.0",
+    "attribution": "Contains modified Copernicus Sentinel data [2025], processed by ESA / Microsoft Planetary Computer",
+    "retrievedOn": "2026-12-08",
+    "notes": "10 m RGB8 SCL-cloud-masked median composite (macrocolor.tif). Full-bbox T42QZG scenes (<0.01% cloud): S2C_MSIL2A_20250312T053701_R005_T42QZG_20250312T104508, S2B_MSIL2A_20250307T053649_R005_T42QZG_20250307T082113, S2B_MSIL2A_20250215T053829_R005_T42QZG_20250215T074546, S2A_MSIL2A_20250314T054241_R005_T42QZG_20250314T103620."
   },
   {
-    id: 'meta-wri-canopy-height-v1',
-    name: 'Meta & WRI High Resolution 1m Global Canopy Height Maps (v1)',
-    version: 'alsgedi_global_v6_float',
-    url: 'https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/',
-    licence: 'CC-BY-4.0',
-    attribution:
-      'High Resolution 1m Global Canopy Height Maps by Meta and World Resources Institute (WRI), licensed under CC BY 4.0',
-    retrievedOn: '2026-12-08',
-    notes:
-      'Quadkey 123300311 cropped via HTTP range requests and reprojected to EPSG:32643 at 2 m (canopy.tif); trees sampled > 3 m outside building footprints and water.',
+    "id": "meta-wri-canopy-height-v1",
+    "name": "Meta & WRI High Resolution 1m Global Canopy Height Maps (v1)",
+    "version": "alsgedi_global_v6_float",
+    "url": "https://dataforgood-fb-data.s3.amazonaws.com/forests/v1/alsgedi_global_v6_float/",
+    "licence": "CC-BY-4.0",
+    "attribution": "High Resolution 1m Global Canopy Height Maps by Meta and World Resources Institute (WRI), licensed under CC BY 4.0",
+    "retrievedOn": "2026-12-08",
+    "notes": "Quadkey 123300311 cropped via HTTP range requests and reprojected to EPSG:32643 at 2 m (canopy.tif); trees sampled > 3 m outside building footprints and water."
   },
   {
-    id: 'overture-buildings-2026-11-18.0',
-    name: 'Overture Maps Buildings (building and building_part)',
-    version: '2026-11-18.0',
-    url: 'https://stac.overturemaps.org/2026-11-18.0/buildings/catalog.json',
-    licence: 'ODbL-1.0',
-    attribution:
-      '© Overture Maps Foundation (Buildings theme; incorporates OpenStreetMap, Microsoft Building Footprints, and Google Open Buildings, ODbL-1.0).',
-    retrievedOn: '2026-12-08',
-    notes:
-      'Mumbai v1 slice bbox (south=18.89, north=19.02, west=72.80, east=72.86) and smoke_bbox; fetched via DuckDB from AWS S3 public release.',
+    "id": "overture-buildings-2026-11-18.0",
+    "name": "Overture Maps Buildings (building and building_part)",
+    "version": "2026-11-18.0",
+    "url": "https://stac.overturemaps.org/2026-11-18.0/buildings/catalog.json",
+    "licence": "ODbL-1.0",
+    "attribution": "© Overture Maps Foundation (Buildings theme; incorporates OpenStreetMap, Microsoft Building Footprints, and Google Open Buildings, ODbL-1.0).",
+    "retrievedOn": "2026-12-08",
+    "notes": "Mumbai v1 slice bbox (south=18.89, north=19.02, west=72.80, east=72.86) and smoke_bbox; fetched via DuckDB from AWS S3 public release."
   },
   {
-    id: 'overture-places-2026-11-18.0',
-    name: 'Overture Maps Places',
-    version: '2026-11-18.0',
-    url: 'https://stac.overturemaps.org/2026-11-18.0/places/catalog.json',
-    licence: 'CDLA-Permissive-2.0',
-    attribution: '© Overture Maps Foundation (Places theme, CDLA-Permissive-2.0).',
-    retrievedOn: '2026-12-08',
-    notes:
-      'Mumbai v1 slice bbox and smoke_bbox; used for place signage and building class enrichment.',
-  },
+    "id": "overture-places-2026-11-18.0",
+    "name": "Overture Maps Places",
+    "version": "2026-11-18.0",
+    "url": "https://stac.overturemaps.org/2026-11-18.0/places/catalog.json",
+    "licence": "CDLA-Permissive-2.0",
+    "attribution": "© Overture Maps Foundation (Places theme, CDLA-Permissive-2.0).",
+    "retrievedOn": "2026-12-08",
+    "notes": "Mumbai v1 slice bbox and smoke_bbox; used for place signage and building class enrichment."
+  }
 ];
 
 export const STATIC_ATTRIBUTION_BLOCK: readonly string[] = [
-  'OpenStreetMap contributors (ODbL-1.0) — roads, rail, signals, crossings, lamps, land use, and water.',
-  'Overture Maps Foundation (ODbL-1.0 / CDLA-Permissive-2.0) — buildings (incl. OSM, Esri, Microsoft, Google Open Buildings), places, and base layers.',
-  'Copernicus DEM GLO-30 (DLR / Airbus / EU / ESA) — terrain elevation.',
-  'Copernicus Sentinel-2 L2A (ESA / Microsoft Planetary Computer, CC-BY-4.0) — dry-season ground colour.',
-  'Meta & World Resources Institute (WRI) High Resolution 1m Global Canopy Height Maps (CC-BY-4.0) — tree canopy sampling.',
+  "OpenStreetMap contributors (ODbL-1.0) — roads, rail, signals, crossings, lamps, land use, and water.",
+  "Overture Maps Foundation (ODbL-1.0 / CDLA-Permissive-2.0) — buildings (incl. OSM, Esri, Microsoft, Google Open Buildings), places, and base layers.",
+  "Copernicus DEM GLO-30 (DLR / Airbus / EU / ESA) — terrain elevation.",
+  "Copernicus Sentinel-2 L2A (ESA / Microsoft Planetary Computer, CC-BY-4.0) — dry-season ground colour.",
+  "Meta & World Resources Institute (WRI) High Resolution 1m Global Canopy Height Maps (CC-BY-4.0) — tree canopy sampling."
 ];
 
 export const RADIO_LEGAL_NOTICE: readonly string[] = [
-  'Live radio broadcasts belong to their respective broadcasters and rights holders.',
-  'Bambaiya Drive connects directly to public HTTPS streams and never records, caches, or re-broadcasts audio.',
-  'Neutral typographic station wordmarks are used by default (no downloaded broadcaster logos).',
-  'A remote kill-switch (stations.json) allows instant disabling of any or all streams.',
+  "Live radio broadcasts belong to their respective broadcasters and rights holders.",
+  "Bambaiya Drive connects directly to public HTTPS streams and never records, caches, or re-broadcasts audio.",
+  "Neutral typographic station wordmarks are used by default (no downloaded broadcaster logos).",
+  "A remote kill-switch (stations.json) allows instant disabling of any or all streams."
 ];

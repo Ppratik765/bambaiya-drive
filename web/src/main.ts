@@ -75,6 +75,17 @@ function isDebugQueryEnabled(params: URLSearchParams): boolean {
   return params.has('debug') || params.has('bench') || params.has('autodrive');
 }
 
+function readSavedReduceFlashes(): boolean {
+  try {
+    const raw = window.localStorage.getItem('bambaiya.settings');
+    if (!raw) return true;
+    const parsed = JSON.parse(raw) as { reduceFlashes?: unknown };
+    return typeof parsed.reduceFlashes === 'boolean' ? parsed.reduceFlashes : true;
+  } catch {
+    return true;
+  }
+}
+
 interface ActiveDrivingRuntime {
   readonly physics: PhysicsWorldHandle;
   readonly parkedTaxis: ParkedTaxiManager;
@@ -144,7 +155,7 @@ function bootstrap(): void {
   sceneHandle.setDebugColorMode(initialColorMode);
   sceneHandle.weather.setWeather(initialWeather, hasExplicitWeather);
   sceneHandle.weather.setQualityPreset(initialPreset.name);
-  sceneHandle.weather.setReducedLightning(true);
+  sceneHandle.weather.setReducedLightning(readSavedReduceFlashes());
   sceneHandle.applyBookmark(initialBookmark);
 
   const monsoonScheduler = new MonsoonWeatherScheduler({ enabled: false });
@@ -218,6 +229,19 @@ function bootstrap(): void {
   let lastNearestRoad: { x: number; z: number; headingRad: number } | null = null;
   let latestNavState: NavigationHudState | null = null;
   const benchFrameSamplesMs: number[] = [];
+  const m5StateSnapshot = {
+    clockHour: initialTod,
+    weatherKind: initialWeather,
+    lightningFlash: 0,
+    rainIntensity: 0,
+    activeRainCount: 0,
+    qualityPreset: initialPreset.name,
+    reduceFlashes: sceneHandle.weather.isReducedLightning(),
+    nav: null as NavigationHudState | null,
+    isFullMapOpen: false,
+    isPaused: false,
+  };
+  window.__BAMBAIYA_M5_STATE__ = m5StateSnapshot;
 
   const applySettings = (settings: GameSettings, rt: ActiveDrivingRuntime): void => {
     if (rt.radio) {
@@ -656,18 +680,16 @@ function bootstrap(): void {
     }
 
     const wState = sceneHandle.weather.getState();
-    window.__BAMBAIYA_M5_STATE__ = {
-      clockHour: sceneHandle.getTimeOfDay(),
-      weatherKind: wState.kind,
-      lightningFlash: wState.lightningFlash,
-      rainIntensity: wState.rainIntensity,
-      activeRainCount: sceneHandle.weather.getActiveRainCount(),
-      qualityPreset: sceneHandle.getPreset().name,
-      reduceFlashes: sceneHandle.weather.isReducedLightning(),
-      nav: latestNavState,
-      isFullMapOpen: driveRuntime?.map?.isFullMapOpen() ?? false,
-      isPaused: driveRuntime?.gameUi.isPaused() ?? false,
-    };
+    m5StateSnapshot.clockHour = sceneHandle.getTimeOfDay();
+    m5StateSnapshot.weatherKind = wState.kind;
+    m5StateSnapshot.lightningFlash = wState.lightningFlash;
+    m5StateSnapshot.rainIntensity = wState.rainIntensity;
+    m5StateSnapshot.activeRainCount = sceneHandle.weather.getActiveRainCount();
+    m5StateSnapshot.qualityPreset = sceneHandle.getPreset().name;
+    m5StateSnapshot.reduceFlashes = sceneHandle.weather.isReducedLightning();
+    m5StateSnapshot.nav = latestNavState;
+    m5StateSnapshot.isFullMapOpen = driveRuntime?.map?.isFullMapOpen() ?? false;
+    m5StateSnapshot.isPaused = driveRuntime?.gameUi.isPaused() ?? false;
 
     sceneHandle.render();
 

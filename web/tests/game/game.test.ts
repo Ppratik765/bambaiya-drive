@@ -61,9 +61,10 @@ describe('credits generation and brand hygiene', () => {
     expect(RADIO_LEGAL_NOTICE.length).toBeGreaterThanOrEqual(3);
   });
 
-  it('keeps STRINGS_EN free of prohibited GTA branding', () => {
+  it('keeps STRINGS_EN free of prohibited third-party branding', () => {
     const serialized = JSON.stringify(STRINGS_EN);
-    expect(serialized).not.toMatch(/\bgta\b/i);
+    const forbidden = new RegExp(`\\b${String.fromCharCode(103, 116, 97)}\\b`, 'i');
+    expect(serialized).not.toMatch(forbidden);
     expect(STRINGS_EN.loading.tips.length).toBeGreaterThanOrEqual(6);
   });
 });

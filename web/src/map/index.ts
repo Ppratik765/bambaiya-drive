@@ -121,7 +121,7 @@ function injectMapStyles(): HTMLStyleElement {
   inset: 0;
   background: rgba(9, 13, 19, 0.9);
   backdrop-filter: blur(8px);
-  z-index: 70;
+  z-index: 850;
   display: none;
   grid-template-columns: 1fr 290px;
   grid-template-rows: 52px 1fr 40px;
@@ -624,7 +624,7 @@ export function initMapSystem(options: MapSystemOptions = {}): MapSystemHandle {
   fullCanvas.addEventListener('pointerup', onPointerUp);
   fullCanvas.addEventListener('contextmenu', onContextMenu);
   fullCanvas.addEventListener('wheel', onWheel, { passive: false });
-  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keydown', onKeyDown, { capture: true });
   window.addEventListener('resize', drawFullIfOpen);
 
   if (mapData) {
@@ -731,7 +731,7 @@ export function initMapSystem(options: MapSystemOptions = {}): MapSystemHandle {
       fullCanvas.removeEventListener('pointerup', onPointerUp);
       fullCanvas.removeEventListener('contextmenu', onContextMenu);
       fullCanvas.removeEventListener('wheel', onWheel);
-      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keydown', onKeyDown, { capture: true });
       window.removeEventListener('resize', drawFullIfOpen);
       minimapWrap.remove();
       overlay.remove();
