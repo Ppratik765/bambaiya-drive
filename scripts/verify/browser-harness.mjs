@@ -8,7 +8,9 @@ import { fileURLToPath } from 'node:url';
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(SCRIPT_DIR, '../..');
 export const WEB_DIR = path.join(REPO_ROOT, 'web');
-export const DIST_DIR = path.join(WEB_DIR, 'dist');
+export const DIST_DIR = process.env.BAMBAIYA_DIST_DIR
+  ? path.resolve(process.env.BAMBAIYA_DIST_DIR)
+  : path.join(WEB_DIR, 'dist');
 export const VITE_BIN = path.join(WEB_DIR, 'node_modules', 'vite', 'bin', 'vite.js');
 
 const requireFromWeb = createRequire(path.join(WEB_DIR, 'package.json'));
@@ -66,21 +68,27 @@ export async function waitForServer(url, timeoutMs = 15000) {
   throw new Error(`Timed out waiting for preview server at ${url}`);
 }
 
-export async function startPreviewServer() {
-  if (!fs.existsSync(path.join(DIST_DIR, 'index.html'))) {
-    throw new Error('web/dist/index.html not found. Run "make build" first.');
+export async function startPreviewServer(options = {}) {
+  const distDir = options.distDir ? path.resolve(options.distDir) : DIST_DIR;
+  if (!fs.existsSync(path.join(distDir, 'index.html'))) {
+    throw new Error(`index.html not found in ${distDir}. Run "make build" first.`);
   }
 
+  const candidateWebDir = path.dirname(distDir);
+  const previewCwd = fs.existsSync(path.join(candidateWebDir, 'vite.config.ts'))
+    ? candidateWebDir
+    : WEB_DIR;
+  const viteArgs = [VITE_BIN, 'preview', '--host', '127.0.0.1', '--port', '0', '--strictPort'];
   const port = await getFreePort();
+  viteArgs[5] = String(port);
+  if (distDir !== path.join(previewCwd, 'dist')) {
+    viteArgs.push('--outDir', distDir);
+  }
   const baseUrl = `http://127.0.0.1:${port}/`;
-  const preview = spawn(
-    process.execPath,
-    [VITE_BIN, 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'],
-    {
-      cwd: WEB_DIR,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    },
-  );
+  const preview = spawn(process.execPath, viteArgs, {
+    cwd: previewCwd,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
 
   let previewOutput = '';
   preview.stdout.on('data', (d) => {
