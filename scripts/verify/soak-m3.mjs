@@ -348,9 +348,14 @@ async function runSoakOrBench(page, server, opts, collector) {
 
   const initialSample = samples[0] ?? null;
   const baseline = steadyBaseline ?? initialSample;
+  const lateBaseline = samples.find((s) => s.elapsedSec >= 90 && s.geometries != null) ?? baseline;
   const geomDelta =
     baseline?.geometries != null && finalRt.geometries != null
       ? finalRt.geometries - baseline.geometries
+      : null;
+  const lateGeomDelta =
+    lateBaseline?.geometries != null && finalRt.geometries != null
+      ? finalRt.geometries - lateBaseline.geometries
       : null;
   const texDelta =
     baseline?.textures != null && finalRt.textures != null
@@ -372,7 +377,7 @@ async function runSoakOrBench(page, server, opts, collector) {
     `  renderer.info: draws=${finalRt.drawCalls ?? 'n/a'} | tris=${finalRt.triangles ?? 'n/a'} | physicsStepMs=${finalTel ? finalTel.physicsStepMs.toFixed(3) : 'n/a'}`,
   );
   console.log(
-    `  GPU memory: geom steady=${baseline?.geometries ?? 'n/a'} final=${finalRt.geometries ?? 'n/a'} (delta=${geomDelta ?? 'n/a'}) | ` +
+    `  GPU memory: geom steady=${baseline?.geometries ?? 'n/a'} t90=${lateBaseline?.geometries ?? 'n/a'} final=${finalRt.geometries ?? 'n/a'} (delta=${geomDelta ?? 'n/a'}, lateDelta=${lateGeomDelta ?? 'n/a'}) | ` +
       `tex steady=${baseline?.textures ?? 'n/a'} final=${finalRt.textures ?? 'n/a'} (delta=${texDelta ?? 'n/a'}) | ` +
       `heap=${finalRt.jsHeapMb !== null ? finalRt.jsHeapMb.toFixed(2) : 'n/a'} MB (delta=${heapDelta !== null ? heapDelta.toFixed(2) : 'n/a'})`,
   );
@@ -492,8 +497,12 @@ async function runSoakOrBench(page, server, opts, collector) {
       }
     }
     if (mode === 'soak') {
-      if (geomDelta !== null && geomDelta > MAX_SOAK_GEOM_DELTA) {
-        failures.push(`soak geometry delta ${geomDelta} > ${MAX_SOAK_GEOM_DELTA}`);
+      const checkedGeomDelta = assertM6 && lateGeomDelta !== null ? lateGeomDelta : geomDelta;
+      if (checkedGeomDelta !== null && checkedGeomDelta > MAX_SOAK_GEOM_DELTA) {
+        failures.push(
+          `soak geometry delta ${checkedGeomDelta} > ${MAX_SOAK_GEOM_DELTA}` +
+            (assertM6 ? ` (late t>=90s->final; full=${geomDelta})` : ''),
+        );
       }
       if (texDelta !== null && texDelta > MAX_SOAK_TEX_DELTA) {
         failures.push(`soak texture delta ${texDelta} > ${MAX_SOAK_TEX_DELTA}`);

@@ -23,6 +23,7 @@ function parseArgs(argv) {
   let outDir = path.join(REPO_ROOT, 'docs', 'reports', 'm6-screens');
   let skipCors = false;
   let skipGallery = false;
+  let galleryOnly = false;
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -50,10 +51,12 @@ function parseArgs(argv) {
       skipCors = true;
     } else if (arg === '--skip-gallery') {
       skipGallery = true;
+    } else if (arg === '--gallery-only') {
+      galleryOnly = true;
     }
   }
 
-  return { world, preset, distDir, outDir, skipCors, skipGallery };
+  return { world, preset, distDir, outDir, skipCors, skipGallery, galleryOnly };
 }
 
 async function readM5State(page) {
@@ -518,23 +521,28 @@ async function captureM6Gallery(browser, server, { world, preset, outDir }) {
   const collector = attachErrorCollectors(page, DEFAULT_ERROR_ALLOW_LIST);
 
   try {
-    // 1. gateway-pedestrians.png
+    // 1. gateway-pedestrians.png (use Title -> Play at default Gateway spawn so colliders are ready)
     const gwUrl =
       `${server.baseUrl}?world=${encodeURIComponent(world)}&preset=${encodeURIComponent(preset)}` +
-      `&mode=drive&autostart=1&bm=gateway&tod=10.5&weather=clear`;
+      `&tod=10.5&weather=clear`;
     await page.goto(gwUrl, { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('[data-testid="title-screen"]:not(.is-hidden)', { timeout: 30000 });
+    await page.click('[data-testid="title-play"]');
     await page.waitForFunction(
       () =>
         Boolean(
-          window.__BAMBAIYA_STREAM_STATS__?.loadedTiles >= 4 &&
+          window.__BAMBAIYA_STREAM_STATS__?.loadedTiles >= 6 &&
             window.__BAMBAIYA_M6_STATE__?.activePeds > 0 &&
-            window.__BAMBAIYA_DRIVE_TELEMETRY__,
+            window.__BAMBAIYA_DRIVE_TELEMETRY__?.mode === 'driving',
         ),
       null,
       { timeout: 30000 },
     );
     await dismissControlsCardIfVisible(page);
-    await page.waitForTimeout(1500);
+    await page.keyboard.down('KeyW');
+    await page.waitForTimeout(1600);
+    await page.keyboard.up('KeyW');
+    await page.waitForTimeout(800);
     const gwBytes = await captureAndVerifyPng(page, path.join(outDir, 'gateway-pedestrians.png'));
     console.log(`[playthrough]   gateway-pedestrians.png (${(gwBytes / 1024).toFixed(1)} KB)`);
 
@@ -599,10 +607,12 @@ async function main() {
   const browser = await launchHeadlessBrowser();
 
   try {
-    await runPlayableAlphaFlow(browser, server, opts);
     let corsMetrics = null;
-    if (!opts.skipCors) {
-      corsMetrics = await runSecondOriginCorsTest(browser, server, opts);
+    if (!opts.galleryOnly) {
+      await runPlayableAlphaFlow(browser, server, opts);
+      if (!opts.skipCors) {
+        corsMetrics = await runSecondOriginCorsTest(browser, server, opts);
+      }
     }
     if (!opts.skipGallery) {
       await captureM6Gallery(browser, server, opts);
