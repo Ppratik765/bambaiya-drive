@@ -578,6 +578,7 @@ export function initMapSystem(options: MapSystemOptions = {}): MapSystemHandle {
     }
     if (fullMapOpen && ev.code === 'Escape') {
       ev.preventDefault();
+      ev.stopImmediatePropagation();
       closeFullMap();
       return;
     }

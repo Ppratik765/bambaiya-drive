@@ -3,14 +3,20 @@ import { getQualityPreset, parsePresetName } from './core/cityConfig.ts';
 import type {
   AutodriveRoute,
   BookmarkPose,
+  NavigationHudState,
   PhysicsStats,
   PhysicsWorldHandle,
+  QualityPresetName,
   SoakTelemetrySnapshot,
   TileStreamStats,
   WeatherKind,
 } from './core/worldInterfaces.ts';
 import { BenchRunner, parseBenchOptions, parseBenchRoute } from './debug/bench.ts';
 import { createDebugOverlay, readJsHeapMb } from './debug/overlay.ts';
+import type { GameUiHandle, WorldClock } from './game/index.ts';
+import { shouldBypassTitleScreen } from './game/urlFlags.ts';
+import type { MapSystemHandle } from './map/index.ts';
+import type { RadioSystemHandle } from './radio/index.ts';
 import { createDebugPanel } from './render/debugPanel.ts';
 import { createFlyCamera } from './render/flyCamera.ts';
 import {
@@ -19,33 +25,33 @@ import {
   parseDebugColorMode,
   parseTimeOfDay,
 } from './render/worldScene.ts';
-import type { RadioSystemHandle } from './radio/index.ts';
-import type { SpeedHudHandle } from './ui/speedHud.ts';
+import type { GameSettings } from './settings/index.ts';
+import { runAutoQualityBenchmark } from './settings/index.ts';
 import type {
   AutodriveController,
   ParkedTaxiManager,
   PlayerSessionController,
 } from './vehicles/index.ts';
+import { MonsoonWeatherScheduler, parseWeatherKind } from './weather/index.ts';
 import { TileManager } from './world/tileManager.ts';
 
 declare global {
   interface Window {
     __BAMBAIYA_STREAM_STATS__?: TileStreamStats;
     __BAMBAIYA_DRIVE_TELEMETRY__?: SoakTelemetrySnapshot;
+    __BAMBAIYA_M5_STATE__?: {
+      readonly clockHour: number;
+      readonly weatherKind: WeatherKind;
+      readonly lightningFlash: number;
+      readonly rainIntensity: number;
+      readonly activeRainCount: number;
+      readonly qualityPreset: QualityPresetName;
+      readonly reduceFlashes: boolean;
+      readonly nav: NavigationHudState | null;
+      readonly isFullMapOpen: boolean;
+      readonly isPaused: boolean;
+    };
   }
-}
-
-function parseWeatherKind(raw: string | null): WeatherKind {
-  if (
-    raw === 'clear' ||
-    raw === 'haze' ||
-    raw === 'overcast' ||
-    raw === 'rain' ||
-    raw === 'monsoon'
-  ) {
-    return raw;
-  }
-  return 'clear';
 }
 
 async function loadAutodriveRoute(routeName: string): Promise<AutodriveRoute> {
@@ -65,11 +71,17 @@ function findBookmarkTaxiId(bookmarkId: BookmarkPose['id'] | null): string | nul
   return null;
 }
 
+function isDebugQueryEnabled(params: URLSearchParams): boolean {
+  return params.has('debug') || params.has('bench') || params.has('autodrive');
+}
+
 interface ActiveDrivingRuntime {
   readonly physics: PhysicsWorldHandle;
   readonly parkedTaxis: ParkedTaxiManager;
-  readonly speedHud: SpeedHudHandle;
   readonly radio: RadioSystemHandle | null;
+  readonly map: MapSystemHandle | null;
+  readonly gameUi: GameUiHandle;
+  readonly clock: WorldClock;
   readonly detachLifecycle: () => void;
   session: PlayerSessionController | null;
   autodrive: AutodriveController | null;
@@ -94,6 +106,10 @@ function bootstrap(): void {
     });
     return;
   }
+
+  const hasExplicitPreset = params.has('preset');
+  const hasExplicitTod = params.has('tod');
+  const hasExplicitWeather = params.has('weather');
   const initialPresetName = parsePresetName(params.get('preset'));
   const initialPreset = getQualityPreset(initialPresetName);
   const initialTod = parseTimeOfDay(params.get('tod'), 10.5);
@@ -103,6 +119,7 @@ function bootstrap(): void {
   const initialBookmark = explicitBookmark ?? 'gateway';
   const autodriveParam = params.get('autodrive')?.trim() ?? null;
   const modeParam = params.get('mode')?.trim() ?? null;
+  const bypassTitle = shouldBypassTitleScreen(window.location.search);
 
   const defaultWorldDir =
     typeof __DEFAULT_WORLD_DIR__ !== 'undefined' ? __DEFAULT_WORLD_DIR__ : 'world-fixture';
@@ -125,8 +142,12 @@ function bootstrap(): void {
   const sceneHandle = createWorldScene(container, initialPreset);
   sceneHandle.setTimeOfDay(initialTod);
   sceneHandle.setDebugColorMode(initialColorMode);
-  sceneHandle.weather.setWeather(initialWeather);
+  sceneHandle.weather.setWeather(initialWeather, hasExplicitWeather);
+  sceneHandle.weather.setQualityPreset(initialPreset.name);
+  sceneHandle.weather.setReducedLightning(true);
   sceneHandle.applyBookmark(initialBookmark);
+
+  const monsoonScheduler = new MonsoonWeatherScheduler({ enabled: false });
 
   const tileManager = new TileManager({
     baseUrl: worldBaseUrl,
@@ -144,16 +165,22 @@ function bootstrap(): void {
     bench.enabled || useDriveMode
       ? null
       : createFlyCamera(sceneHandle.camera, sceneHandle.renderer.domElement);
+
   const overlay = createDebugOverlay(container);
+  let debugVisible = isDebugQueryEnabled(params) || (!useDriveMode && explicitBookmark !== null);
+  overlay.setVisible(debugVisible);
 
   const debugPanel = createDebugPanel(container, sceneHandle.renderer.domElement, {
     initialTimeOfDay: initialTod,
     initialWeather,
     initialPreset: initialPresetName,
     initialColorMode,
-    initiallyCollapsed: bench.enabled || autodriveParam !== null,
+    initiallyCollapsed: bench.enabled || autodriveParam !== null || !debugVisible,
     onTimeOfDayChange: (tod) => {
       sceneHandle.setTimeOfDay(tod);
+      if (driveRuntime) {
+        driveRuntime.clock.setHour(tod);
+      }
     },
     onWeatherChange: (weatherKind) => {
       sceneHandle.weather.setWeather(weatherKind);
@@ -161,6 +188,7 @@ function bootstrap(): void {
     onPresetChange: (presetName) => {
       const nextPreset = getQualityPreset(presetName);
       sceneHandle.setPreset(nextPreset);
+      sceneHandle.weather.setQualityPreset(nextPreset.name);
       tileManager.setQualityPreset(nextPreset);
     },
     onBookmarkSelect: (bookmarkId) => {
@@ -171,19 +199,92 @@ function bootstrap(): void {
     },
   });
 
+  // Keep debug overlay in sync behind backtick key in release builds
+  const onDebugToggleKey = (ev: KeyboardEvent): void => {
+    if (ev.code === 'Backquote' && !ev.repeat) {
+      debugVisible = !debugVisible;
+      overlay.setVisible(debugVisible);
+    }
+  };
+  window.addEventListener('keydown', onDebugToggleKey);
+
   let driveRuntime: ActiveDrivingRuntime | null = null;
   let telemetrySnapshot: SoakTelemetrySnapshot | null = null;
   let spawnTimerSec = 0;
+  let playerInTitle = useDriveMode && !bypassTitle;
+  let autoBenchActive = false;
+  let lastAmbientSyncSec = 0;
+  let lastHookedVehicle: unknown = null;
+  let lastNearestRoad: { x: number; z: number; headingRad: number } | null = null;
+  let latestNavState: NavigationHudState | null = null;
+  const benchFrameSamplesMs: number[] = [];
+
+  const applySettings = (settings: GameSettings, rt: ActiveDrivingRuntime): void => {
+    if (rt.radio) {
+      rt.radio.audio.setBusVolume('master', settings.volumes.master);
+      rt.radio.audio.setBusVolume('music', settings.volumes.music);
+      rt.radio.audio.setBusVolume('sfx', settings.volumes.sfx);
+      rt.radio.audio.setBusVolume('ambient', settings.volumes.ambient);
+    }
+    if (!hasExplicitPreset && settings.qualityPreset !== 'auto') {
+      const nextPreset = getQualityPreset(settings.qualityPreset);
+      sceneHandle.setPreset(nextPreset);
+      sceneHandle.weather.setQualityPreset(nextPreset.name);
+      tileManager.setQualityPreset(nextPreset);
+      debugPanel.syncValues({ preset: nextPreset.name });
+    }
+    sceneHandle.renderer.setPixelRatio(
+      Math.min(Math.max(window.devicePixelRatio || 1, 1), 2) * settings.renderScale,
+    );
+    if (Math.abs(sceneHandle.camera.fov - settings.fov) > 0.25) {
+      sceneHandle.camera.fov = settings.fov;
+      sceneHandle.camera.updateProjectionMatrix();
+    }
+    sceneHandle.weather.setReducedLightning(settings.reduceFlashes);
+    monsoonScheduler.setEnabled(!hasExplicitWeather && settings.monsoonSchedule);
+    rt.clock.setClockScale(settings.clockScale);
+    rt.clock.setPaused(settings.clockPaused);
+    const matcher = rt.gameUi.settingsStore.getActionMatcher();
+    rt.session?.setActionKeyMatcher(matcher);
+    rt.session?.onFoot.setMouseSettings(settings.mouseSensitivity, settings.invertY);
+    rt.map?.setActionKeyMatcher(matcher);
+  };
+
+  const respawnPlayer = (rt: ActiveDrivingRuntime): void => {
+    if (!rt.session) return;
+    const target = lastNearestRoad ?? {
+      x: rt.parkedTaxis.entries[0]?.x ?? 351.008,
+      z: rt.parkedTaxis.entries[0]?.z ?? 3628.808,
+      headingRad: rt.parkedTaxis.entries[0]?.headingRad ?? -0.005,
+    };
+    rt.session.teleportTo(target.x, target.z, target.headingRad);
+  };
+
+  const onPointerLockChange = (): void => {
+    if (!driveRuntime || driveRuntime.disposed || playerInTitle) return;
+    const locked = document.pointerLockElement === sceneHandle.renderer.domElement;
+    if (
+      !locked &&
+      driveRuntime.session?.getMode() === 'on_foot' &&
+      !driveRuntime.gameUi.isPaused()
+    ) {
+      driveRuntime.gameUi.setPointerLockLost(true);
+    } else if (locked) {
+      driveRuntime.gameUi.setPointerLockLost(false);
+    }
+  };
+  document.addEventListener('pointerlockchange', onPointerLockChange);
 
   if (useDriveMode) {
     const routeName =
       autodriveParam ?? (worldDir === 'world' ? 'gateway-marine-worli' : 'gateway-smoke');
 
     void (async () => {
-      const [physicsMod, vehiclesMod, uiMod, radioMod, route] = await Promise.all([
+      const [physicsMod, vehiclesMod, gameMod, mapMod, radioMod, route] = await Promise.all([
         import('./physics/index.ts'),
         import('./vehicles/index.ts'),
-        import('./ui/index.ts'),
+        import('./game/index.ts'),
+        import('./map/index.ts'),
         import('./radio/index.ts'),
         loadAutodriveRoute(routeName),
       ]);
@@ -194,23 +295,138 @@ function bootstrap(): void {
         sceneHandle.worldRoot,
         route.parkedTaxis,
       );
-      const speedHud = uiMod.createSpeedHud(container);
       const radio =
         autodriveParam === null
           ? radioMod.initRadioSystem({ container, enableKeyboard: true })
           : null;
 
+      let runtimeRef: ActiveDrivingRuntime | null = null;
+
+      const gameUi = gameMod.initGameUi({
+        container,
+        bypassTitle,
+        onPlay: () => {
+          playerInTitle = false;
+          radio?.audio.unlock();
+          radio?.stream.unlock();
+          if (runtimeRef) {
+            runtimeRef.map?.setMinimapVisible(true);
+            runtimeRef.gameUi.setPaused(false);
+            if (
+              runtimeRef.session &&
+              runtimeRef.session.getMode() === 'on_foot' &&
+              modeParam !== 'drive'
+            ) {
+              const firstTaxi = runtimeRef.parkedTaxis.entries[0];
+              if (firstTaxi) {
+                runtimeRef.session.enterTaxiEntry(
+                  firstTaxi.id,
+                  firstTaxi.x,
+                  firstTaxi.y,
+                  firstTaxi.z,
+                  firstTaxi.headingRad,
+                );
+              }
+            }
+          }
+        },
+        onResume: () => {
+          if (runtimeRef && !runtimeRef.map?.isFullMapOpen()) {
+            runtimeRef.map?.setMinimapVisible(true);
+          }
+        },
+        onQuitToTitle: () => {
+          playerInTitle = true;
+          runtimeRef?.map?.closeFullMap();
+          runtimeRef?.map?.setMinimapVisible(false);
+        },
+        onRespawn: () => {
+          if (runtimeRef) respawnPlayer(runtimeRef);
+        },
+        onTeleportLandmark: (lm) => {
+          runtimeRef?.session?.teleportTo(lm.x, lm.z, lm.headingRad);
+          runtimeRef?.map?.closeFullMap();
+        },
+        onSettingsChanged: (settings) => {
+          if (runtimeRef) applySettings(settings, runtimeRef);
+        },
+        onRequestPointerLock: () => {
+          void sceneHandle.renderer.domElement.requestPointerLock?.();
+        },
+      });
+
+      const savedSettings = gameUi.settingsStore.get();
+      const startHour = hasExplicitTod ? initialTod : savedSettings.startTimeOfDay;
+      const clock = new gameMod.WorldClock({
+        initialHour: startHour,
+        clockScale: hasExplicitTod ? 0 : savedSettings.clockScale,
+        paused: hasExplicitTod ? true : savedSettings.clockPaused,
+      });
+      sceneHandle.setTimeOfDay(clock.getHour());
+      debugPanel.syncValues({ timeOfDay: clock.getHour() });
+
+      const map =
+        autodriveParam === null
+          ? mapMod.initMapSystem({
+              container,
+              prefix: worldDir === 'world' ? 'world' : 'fixture',
+              baseUrl: '/map',
+              actionKeyMatcher: gameUi.settingsStore.getActionMatcher(),
+              onTeleport: (pose) => {
+                runtimeRef?.session?.teleportTo(pose.x, pose.z, pose.headingRad);
+                lastNearestRoad = { x: pose.x, z: pose.z, headingRad: pose.headingRad };
+              },
+              onNavigationChange: (nav) => {
+                latestNavState = nav;
+                gameUi.setNavigationState(nav);
+              },
+              onFullMapToggle: (isOpen) => {
+                if (isOpen && document.pointerLockElement) {
+                  document.exitPointerLock?.();
+                }
+              },
+            })
+          : null;
+
+      if (map) {
+        map.setMinimapVisible(bypassTitle);
+        void map.ready().then(() => {
+          if (!runtimeRef?.disposed) {
+            gameUi.setLandmarks(map.getLandmarks());
+          }
+        });
+      }
+
       const runtime: ActiveDrivingRuntime = {
         physics,
         parkedTaxis,
-        speedHud,
         radio,
+        map,
+        gameUi,
+        clock,
         detachLifecycle,
         session: null,
         autodrive: null,
         disposed: false,
       };
+      runtimeRef = runtime;
       driveRuntime = runtime;
+      applySettings(savedSettings, runtime);
+
+      if (!hasExplicitPreset && savedSettings.qualityPreset === 'auto' && !autodriveParam) {
+        autoBenchActive = true;
+        benchFrameSamplesMs.length = 0;
+        void runAutoQualityBenchmark({ durationMs: 3000 }).then((picked) => {
+          autoBenchActive = false;
+          if (!runtime.disposed && !hasExplicitPreset) {
+            const preset = getQualityPreset(picked);
+            sceneHandle.setPreset(preset);
+            sceneHandle.weather.setQualityPreset(preset.name);
+            tileManager.setQualityPreset(preset);
+            debugPanel.syncValues({ preset: preset.name });
+          }
+        });
+      }
 
       const finishSpawn = (): void => {
         if (runtime.disposed || runtime.session) {
@@ -240,34 +456,48 @@ function bootstrap(): void {
           const autodrive = new vehiclesMod.AutodriveController(taxi, route, true);
           runtime.session = session;
           runtime.autodrive = autodrive;
+          gameUi.setLoadingProgress(tileManager.getStats().loadedTiles, 16, true);
           return;
         }
 
+        const startInTaxi = !bypassTitle || params.get('autostart') === '1';
         const session = new vehiclesMod.PlayerSessionController({
           physics,
           worldGroup: sceneHandle.worldRoot,
           parkedTaxis,
           domElement: sceneHandle.renderer.domElement,
-          initialMode: 'on_foot',
+          initialMode: startInTaxi ? 'driving' : 'on_foot',
           enableKeyboard: true,
         });
+        session.setActionKeyMatcher(gameUi.settingsStore.getActionMatcher());
+        session.onFoot.setMouseSettings(
+          gameUi.settingsStore.get().mouseSensitivity,
+          gameUi.settingsStore.get().invertY,
+        );
 
         const preferredTaxiId = findBookmarkTaxiId(explicitBookmark);
         const preferred = preferredTaxiId
           ? parkedTaxis.entries.find((e) => e.id === preferredTaxiId)
           : parkedTaxis.entries[0];
         if (preferred) {
-          const spawnX = preferred.x + 3.6;
-          const spawnZ = preferred.z + 1.0;
-          const hit = physics.raycastGround(spawnX, spawnZ, 200);
-          const spawnY = hit ? hit.y : preferred.y - 0.72;
-          const spawnYaw = Math.atan2(spawnX - preferred.x, spawnZ - preferred.z);
-          session.onFoot.setPose(spawnX, spawnY, spawnZ, spawnYaw);
+          lastNearestRoad = {
+            x: preferred.x,
+            z: preferred.z,
+            headingRad: preferred.headingRad,
+          };
+          if (!startInTaxi) {
+            const spawnX = preferred.x + 3.6;
+            const spawnZ = preferred.z + 1.0;
+            const hit = physics.raycastGround(spawnX, spawnZ, 200);
+            const spawnY = hit ? hit.y : preferred.y - 0.72;
+            const spawnYaw = Math.atan2(spawnX - preferred.x, spawnZ - preferred.z);
+            session.onFoot.setPose(spawnX, spawnY, spawnZ, spawnYaw);
+          }
         }
         runtime.session = session;
+        gameUi.setLoadingProgress(tileManager.getStats().loadedTiles, 16, true);
       };
 
-      // Pre-focus camera & physics near spawn point so core tiles stream immediately.
       const focusTarget =
         autodriveParam !== null && route.waypoints.length > 0
           ? route.waypoints[0]!
@@ -276,23 +506,24 @@ function bootstrap(): void {
               const match = preferredTaxiId
                 ? route.parkedTaxis.find((p) => p.id === preferredTaxiId)
                 : route.parkedTaxis[0];
-              return match ?? { x: 435.6, z: 3663.5 };
+              return match ?? { x: 351.008, z: 3628.808 };
             })();
 
       physics.setFocusPosition(focusTarget.x, focusTarget.z);
       sceneHandle.camera.position.set(focusTarget.x + 6, 12, focusTarget.z + 12);
       sceneHandle.camera.lookAt(focusTarget.x, 1, focusTarget.z);
 
-      // Expose spawn helper invoked once ground collider is ready (or timeout fallback).
       (runtime as unknown as { tryFinishSpawn: () => void }).tryFinishSpawn = () => {
         if (runtime.session || runtime.disposed) return;
+        const loaded = tileManager.getStats().loadedTiles;
+        gameUi.setLoadingProgress(loaded, 16, false);
         const groundReady = physics.raycastGround(focusTarget.x, focusTarget.z, 200) !== null;
         if (groundReady || spawnTimerSec > 10.0) {
           finishSpawn();
         }
       };
     })().catch((err: unknown) => {
-      console.error('[m3] Failed to initialize driving runtime:', err);
+      console.error('[m5] Failed to initialize driving runtime:', err);
     });
   }
 
@@ -305,7 +536,6 @@ function bootstrap(): void {
   window.addEventListener('resize', onResize);
 
   let lastTimeMs = performance.now();
-  let lastHookedVehicle: unknown = null;
   let rafId = 0;
 
   const tick = (nowMs: number): void => {
@@ -313,6 +543,10 @@ function bootstrap(): void {
     const rawFrameMs = Math.max(nowMs - lastTimeMs, 0.001);
     const dtSec = Math.min(rawFrameMs / 1000, 0.1);
     lastTimeMs = nowMs;
+
+    if (autoBenchActive) {
+      benchFrameSamplesMs.push(rawFrameMs);
+    }
 
     if (bench.enabled) {
       bench.step(
@@ -328,25 +562,53 @@ function bootstrap(): void {
       flyCamera.update(dtSec);
     }
 
+    const scheduledWeather = monsoonScheduler.step(dtSec);
+    if (scheduledWeather) {
+      sceneHandle.weather.setWeather(scheduledWeather);
+      debugPanel.syncValues({ weather: scheduledWeather });
+    }
+
     tileManager.update(sceneHandle.camera);
     sceneHandle.update(dtSec);
 
+    const thunder = sceneHandle.weather.consumeThunderEvent();
+    if (thunder !== null && driveRuntime?.radio) {
+      driveRuntime.radio.audio.triggerThunder(thunder);
+    }
+    if (driveRuntime?.radio && nowMs - lastAmbientSyncSec > 250) {
+      lastAmbientSyncSec = nowMs;
+      driveRuntime.radio.audio.setAmbientMix(sceneHandle.weather.getAudioAmbientMix());
+    }
+
     let physicsStats: PhysicsStats | null = null;
     if (driveRuntime && !driveRuntime.disposed) {
+      const uiPaused = driveRuntime.gameUi.isPaused();
+      const mapOpen = driveRuntime.map?.isFullMapOpen() ?? false;
+      const simActive = !playerInTitle && !uiPaused && !mapOpen;
+
+      const nextHour = driveRuntime.clock.step(simActive ? dtSec : 0);
+      if (simActive && !hasExplicitTod) {
+        sceneHandle.setTimeOfDay(nextHour);
+      }
+      driveRuntime.gameUi.setClockTime(sceneHandle.getTimeOfDay());
+      driveRuntime.gameUi.setWeatherKind(sceneHandle.weather.getKind());
+
       if (!driveRuntime.session) {
         spawnTimerSec += dtSec;
         const rt = driveRuntime as unknown as { tryFinishSpawn?: () => void };
         rt.tryFinishSpawn?.();
       }
       if (driveRuntime.session) {
-        if (driveRuntime.autodrive) {
-          driveRuntime.autodrive.update(dtSec);
+        if (simActive) {
+          if (driveRuntime.autodrive) {
+            driveRuntime.autodrive.update(dtSec);
+          }
+          driveRuntime.physics.step(dtSec);
+          driveRuntime.session.update(dtSec, sceneHandle.camera, sceneHandle.sky.state.nightFactor);
         }
-        driveRuntime.physics.step(dtSec);
-        driveRuntime.session.update(dtSec, sceneHandle.camera, sceneHandle.sky.state.nightFactor);
 
         const tel = driveRuntime.session.getTelemetry();
-        driveRuntime.speedHud.update(tel);
+        driveRuntime.gameUi.setTelemetry(tel);
         physicsStats = driveRuntime.physics.getStats();
 
         const activeVehicle = driveRuntime.session.getActiveVehicle();
@@ -358,6 +620,11 @@ function bootstrap(): void {
           ? activeVehicle.chassis.body.translation()
           : driveRuntime.session.onFoot.position;
         const headingRad = activeVehicle ? activeVehicle.getHeadingRad() : 0;
+
+        if (driveRuntime.map) {
+          driveRuntime.map.update(bodyPos, headingRad, tel.speedKph / 3.6);
+        }
+
         const adStats = driveRuntime.autodrive?.getStats();
         const streamStatsNow = tileManager.getStats();
 
@@ -388,6 +655,20 @@ function bootstrap(): void {
       }
     }
 
+    const wState = sceneHandle.weather.getState();
+    window.__BAMBAIYA_M5_STATE__ = {
+      clockHour: sceneHandle.getTimeOfDay(),
+      weatherKind: wState.kind,
+      lightningFlash: wState.lightningFlash,
+      rainIntensity: wState.rainIntensity,
+      activeRainCount: sceneHandle.weather.getActiveRainCount(),
+      qualityPreset: sceneHandle.getPreset().name,
+      reduceFlashes: sceneHandle.weather.isReducedLightning(),
+      nav: latestNavState,
+      isFullMapOpen: driveRuntime?.map?.isFullMapOpen() ?? false,
+      isPaused: driveRuntime?.gameUi.isPaused() ?? false,
+    };
+
     sceneHandle.render();
 
     const streamStats = tileManager.getStats();
@@ -408,12 +689,15 @@ function bootstrap(): void {
   window.addEventListener('beforeunload', () => {
     window.cancelAnimationFrame(rafId);
     window.removeEventListener('resize', onResize);
+    window.removeEventListener('keydown', onDebugToggleKey);
+    document.removeEventListener('pointerlockchange', onPointerLockChange);
     if (driveRuntime) {
       driveRuntime.disposed = true;
       driveRuntime.session?.dispose();
       driveRuntime.parkedTaxis.dispose();
-      driveRuntime.speedHud.dispose();
+      driveRuntime.map?.dispose();
       driveRuntime.radio?.dispose();
+      driveRuntime.gameUi.dispose();
       driveRuntime.detachLifecycle();
       driveRuntime.physics.dispose();
       driveRuntime = null;
