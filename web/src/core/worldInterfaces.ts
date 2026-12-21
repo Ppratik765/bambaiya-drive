@@ -15,7 +15,7 @@ export interface QualityPreset {
 
 export type DebugColorMode = 'normal' | 'archetype' | 'height_source';
 
-export type WeatherKind = 'clear' | 'haze' | 'overcast' | 'rain' | 'monsoon';
+export type WeatherKind = 'clear' | 'haze' | 'mist' | 'overcast' | 'drizzle' | 'rain' | 'monsoon';
 
 export interface BookmarkPose {
   readonly id: 'gateway' | 'marine-drive' | 'worli' | 'csmt';
@@ -216,6 +216,43 @@ export interface VehicleAudioHook {
   setAmbientMix?(mix: AmbientMixParams): void;
   triggerThunder?(intensity?: number): void;
 }
+
+export type TurnInstruction = 'straight' | 'left' | 'right' | 'uturn' | 'arrive';
+
+export interface NavigationHudState {
+  readonly placeName: string;
+  readonly roadName: string | null;
+  readonly hasWaypoint: boolean;
+  readonly waypointLabel: string | null;
+  readonly distanceM: number | null;
+  readonly etaSec: number | null;
+  readonly nextTurn: TurnInstruction | null;
+  readonly nextTurnDistM: number | null;
+}
+
+export interface MinimapTrafficDot {
+  readonly x: number;
+  readonly z: number;
+  readonly headingRad: number;
+  readonly kind: 'taxi' | 'car' | 'bus' | 'two_wheeler';
+}
+
+export interface TeleportPose {
+  readonly x: number;
+  readonly z: number;
+  readonly headingRad: number;
+  readonly label?: string;
+}
+
+export interface LandmarkTeleportItem {
+  readonly id: string;
+  readonly name: string;
+  readonly x: number;
+  readonly z: number;
+  readonly headingRad: number;
+}
+
+export type KeyActionMatcher = (action: string, code: string) => boolean;
 
 export interface PhysicsWorldHandle {
   step(dtSec: number): void;

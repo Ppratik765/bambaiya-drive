@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import type {
   CameraMode,
   DriveTelemetry,
+  KeyActionMatcher,
   PhysicsWorldHandle,
   VehicleAudioHook,
   VehicleChassisHandle,
@@ -152,6 +153,7 @@ export class VehicleController {
 
   private readonly horn = new HornSynth();
   private audioHook: VehicleAudioHook | null = null;
+  private actionKeyMatcher: KeyActionMatcher | null = null;
   private readonly unregisterFixedStep: () => void;
 
   // Pre-allocated scratch math objects (zero per-frame heap allocations)
@@ -259,24 +261,24 @@ export class VehicleController {
 
     this.keys.add(event.code);
 
-    if (event.code === 'KeyE') {
+    if (this.matches('horn', event.code, 'KeyE')) {
       this.setHornActive(true);
-    } else if (event.code === 'KeyH' && !event.repeat) {
+    } else if (this.matches('headlights', event.code, 'KeyH') && !event.repeat) {
       this.toggleHeadlights();
-    } else if (event.code === 'KeyB' && !event.repeat) {
+    } else if (this.matches('flip', event.code, 'KeyB') && !event.repeat) {
       this.flipUpright();
-    } else if (event.code === 'KeyV' && !event.repeat) {
+    } else if (this.matches('camera', event.code, 'KeyV') && !event.repeat) {
       this.cycleCameraMode();
-    } else if (event.code === 'KeyC') {
+    } else if (this.matches('lookBehind', event.code, 'KeyC')) {
       this.lookBehind = true;
     }
   };
 
   private readonly onKeyUp = (event: KeyboardEvent): void => {
     this.keys.delete(event.code);
-    if (event.code === 'KeyE') {
+    if (this.matches('horn', event.code, 'KeyE')) {
       this.setHornActive(false);
-    } else if (event.code === 'KeyC') {
+    } else if (this.matches('lookBehind', event.code, 'KeyC')) {
       this.lookBehind = false;
     }
   };
@@ -293,6 +295,29 @@ export class VehicleController {
     }
     this.setHornActive(false);
     this.audioHook = audio;
+  }
+
+  setActionKeyMatcher(matcher: KeyActionMatcher | null): void {
+    this.actionKeyMatcher = matcher;
+  }
+
+  private matches(action: string, code: string, fallback: string): boolean {
+    if (this.actionKeyMatcher) {
+      return this.actionKeyMatcher(action, code);
+    }
+    return code === fallback;
+  }
+
+  private hasActionKey(action: string, defaultA: string, defaultB?: string): boolean {
+    if (this.actionKeyMatcher) {
+      for (const code of this.keys) {
+        if (this.actionKeyMatcher(action, code)) {
+          return true;
+        }
+      }
+      return false;
+    }
+    return this.keys.has(defaultA) || (defaultB !== undefined && this.keys.has(defaultB));
   }
 
   private setHornActive(active: boolean): void {
@@ -406,14 +431,14 @@ export class VehicleController {
       this.externalInput.handbrake = false;
       return;
     }
-    const fwd = this.keys.has('KeyW') || this.keys.has('ArrowUp') ? 1 : 0;
-    const rev = this.keys.has('KeyS') || this.keys.has('ArrowDown') ? 1 : 0;
-    const left = this.keys.has('KeyA') || this.keys.has('ArrowLeft') ? 1 : 0;
-    const right = this.keys.has('KeyD') || this.keys.has('ArrowRight') ? 1 : 0;
+    const fwd = this.hasActionKey('throttle', 'KeyW', 'ArrowUp') ? 1 : 0;
+    const rev = this.hasActionKey('brake', 'KeyS', 'ArrowDown') ? 1 : 0;
+    const left = this.hasActionKey('steerLeft', 'KeyA', 'ArrowLeft') ? 1 : 0;
+    const right = this.hasActionKey('steerRight', 'KeyD', 'ArrowRight') ? 1 : 0;
     this.externalInput.throttle = fwd;
     this.externalInput.brakeOrReverse = rev;
     this.externalInput.steer = left - right;
-    this.externalInput.handbrake = this.keys.has('Space');
+    this.externalInput.handbrake = this.hasActionKey('handbrake', 'Space');
   }
 
   private stepFixed(fixedDtSec: number): void {

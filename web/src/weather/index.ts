@@ -22,7 +22,9 @@ export interface WeatherTarget {
 export const WEATHER_KINDS: readonly WeatherKind[] = [
   'clear',
   'haze',
+  'mist',
   'overcast',
+  'drizzle',
   'rain',
   'monsoon',
 ];
@@ -42,12 +44,26 @@ export const WEATHER_PRESETS: Readonly<Record<WeatherKind, WeatherTarget>> = {
     cloudCover: 0.25,
     rainIntensity: 0.0,
   },
+  mist: {
+    wetness: 0.12,
+    fogDensityMultiplier: 2.55,
+    sunIntensityMultiplier: 0.65,
+    cloudCover: 0.65,
+    rainIntensity: 0.0,
+  },
   overcast: {
     wetness: 0.18,
     fogDensityMultiplier: 1.45,
     sunIntensityMultiplier: 0.5,
     cloudCover: 0.88,
     rainIntensity: 0.0,
+  },
+  drizzle: {
+    wetness: 0.48,
+    fogDensityMultiplier: 1.75,
+    sunIntensityMultiplier: 0.42,
+    cloudCover: 0.9,
+    rainIntensity: 0.35,
   },
   rain: {
     wetness: 0.75,
@@ -130,7 +146,9 @@ export function parseWeatherKind(raw: string | null): WeatherKind {
   if (
     raw === 'clear' ||
     raw === 'haze' ||
+    raw === 'mist' ||
     raw === 'overcast' ||
+    raw === 'drizzle' ||
     raw === 'rain' ||
     raw === 'monsoon'
   ) {

@@ -22,6 +22,7 @@ export function readJsHeapMb(): number | null {
 }
 
 export interface DebugOverlayHandle {
+  setVisible: (visible: boolean) => void;
   update: (
     dtSec: number,
     renderer: THREE.WebGLRenderer,
@@ -116,9 +117,13 @@ export function createDebugOverlay(container: HTMLElement): DebugOverlayHandle {
       `Pos: (${camera.position.x.toFixed(1)}, ${camera.position.y.toFixed(1)}, ${camera.position.z.toFixed(1)}) m | Tile (${tile.tx}, ${tile.tz})`;
   };
 
+  const setVisible = (visible: boolean): void => {
+    el.style.display = visible ? 'block' : 'none';
+  };
+
   const dispose = (): void => {
     el.remove();
   };
 
-  return { update, dispose };
+  return { setVisible, update, dispose };
 }

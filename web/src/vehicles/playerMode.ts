@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type {
   DriveTelemetry,
+  KeyActionMatcher,
   PhysicsWorldHandle,
   VehicleProfile,
 } from '../core/worldInterfaces.ts';
@@ -65,6 +66,9 @@ export class OnFootController {
   private isDragging = false;
   private lastMouseX = 0;
   private lastMouseY = 0;
+  private mouseSensitivity = 0.0024;
+  private invertY = false;
+  private actionKeyMatcher: KeyActionMatcher | null = null;
 
   private readonly keys = new Set<string>();
   private readonly scratchForward = new THREE.Vector3();
@@ -139,8 +143,12 @@ export class OnFootController {
     } else {
       return;
     }
-    this.yawRad -= dx * 0.0024;
-    this.pitchRad = Math.max(-1.2, Math.min(1.1, this.pitchRad - dy * 0.0024));
+    this.yawRad -= dx * this.mouseSensitivity;
+    const pitchSign = this.invertY ? 1 : -1;
+    this.pitchRad = Math.max(
+      -1.2,
+      Math.min(1.1, this.pitchRad + dy * this.mouseSensitivity * pitchSign),
+    );
   };
 
   private readonly onBlur = (): void => {
@@ -155,6 +163,27 @@ export class OnFootController {
       this.keys.clear();
       this.isDragging = false;
     }
+  }
+
+  setMouseSettings(sensitivityMultiplier: number, invertY: boolean): void {
+    this.mouseSensitivity = 0.0024 * Math.max(0.1, Math.min(4, sensitivityMultiplier));
+    this.invertY = invertY;
+  }
+
+  setActionKeyMatcher(matcher: KeyActionMatcher | null): void {
+    this.actionKeyMatcher = matcher;
+  }
+
+  private hasActionKey(action: string, defaultA: string, defaultB?: string): boolean {
+    if (this.actionKeyMatcher) {
+      for (const code of this.keys) {
+        if (this.actionKeyMatcher(action, code)) {
+          return true;
+        }
+      }
+      return false;
+    }
+    return this.keys.has(defaultA) || (defaultB !== undefined && this.keys.has(defaultB));
   }
 
   setPose(x: number, y: number, z: number, yawRad: number): void {
@@ -175,16 +204,16 @@ export class OnFootController {
     this.scratchRight.set(Math.cos(this.yawRad), 0, -Math.sin(this.yawRad));
     this.scratchMove.set(0, 0, 0);
 
-    if (this.keys.has('KeyW') || this.keys.has('ArrowUp')) {
+    if (this.hasActionKey('throttle', 'KeyW', 'ArrowUp')) {
       this.scratchMove.add(this.scratchForward);
     }
-    if (this.keys.has('KeyS') || this.keys.has('ArrowDown')) {
+    if (this.hasActionKey('brake', 'KeyS', 'ArrowDown')) {
       this.scratchMove.sub(this.scratchForward);
     }
-    if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) {
+    if (this.hasActionKey('steerRight', 'KeyD', 'ArrowRight')) {
       this.scratchMove.add(this.scratchRight);
     }
-    if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) {
+    if (this.hasActionKey('steerLeft', 'KeyA', 'ArrowLeft')) {
       this.scratchMove.sub(this.scratchRight);
     }
 
@@ -246,6 +275,7 @@ export class PlayerSessionController {
   private mode: 'on_foot' | 'driving' | 'fly' = 'on_foot';
   private activeVehicle: VehicleController | null = null;
   private activeParkedTaxiId: string | null = null;
+  private actionKeyMatcher: KeyActionMatcher | null = null;
   private readonly enableKeyboard: boolean;
 
   private readonly onFootTelemetry: {
@@ -306,7 +336,13 @@ export class PlayerSessionController {
   }
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
-    if (event.repeat || event.code !== 'KeyF') {
+    if (event.repeat) {
+      return;
+    }
+    const isEnterExit = this.actionKeyMatcher
+      ? this.actionKeyMatcher('enterExit', event.code)
+      : event.code === 'KeyF';
+    if (!isEnterExit) {
       return;
     }
     const target = event.target as HTMLElement | null;
@@ -318,6 +354,34 @@ export class PlayerSessionController {
     }
     this.toggleEnterExit();
   };
+
+  setActionKeyMatcher(matcher: KeyActionMatcher | null): void {
+    this.actionKeyMatcher = matcher;
+    this.onFoot.setActionKeyMatcher(matcher);
+    this.activeVehicle?.setActionKeyMatcher(matcher);
+  }
+
+  /**
+   * Teleport the player (and active vehicle if driving) to a target pose safely.
+   */
+  teleportTo(x: number, z: number, headingRad: number): void {
+    this.physics.setFocusPosition(x, z);
+    const groundHit = this.physics.raycastGround(x, z, 200);
+    if (this.mode === 'driving' && this.activeVehicle) {
+      const y = groundHit ? groundHit.y + 0.78 : 1.5;
+      const body = this.activeVehicle.chassis.body;
+      body.setTranslation({ x, y, z }, true);
+      const halfYaw = headingRad * 0.5;
+      body.setRotation({ x: 0, y: Math.sin(halfYaw), z: 0, w: Math.cos(halfYaw) }, true);
+      body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+      body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      this.activeVehicle.model.root.position.set(x, y, z);
+      this.activeVehicle.model.root.rotation.set(0, headingRad, 0);
+    } else {
+      const y = groundHit ? groundHit.y : 0.2;
+      this.onFoot.setPose(x, y, z, headingRad);
+    }
+  }
 
   getMode(): 'on_foot' | 'driving' | 'fly' {
     return this.mode;
@@ -359,6 +423,7 @@ export class PlayerSessionController {
 
     this.parkedTaxis.hideForDriving(id);
     this.activeParkedTaxiId = id;
+    controller.setActionKeyMatcher(this.actionKeyMatcher);
     this.activeVehicle = controller;
     this.mode = 'driving';
     this.onFoot.setActive(false);
