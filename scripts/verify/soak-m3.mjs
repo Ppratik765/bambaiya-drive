@@ -26,6 +26,7 @@ function parseArgs(argv) {
   let durationSec = null;
   let route = null;
   let assertPerf = false;
+  let weather = null;
   let jsonOutPath = null;
   let outDir = path.join(REPO_ROOT, 'docs', 'reports', 'm3-screens');
 
@@ -58,6 +59,11 @@ function parseArgs(argv) {
       i += 1;
     } else if (arg === '--assert-perf') {
       assertPerf = true;
+    } else if (arg.startsWith('--weather=')) {
+      weather = arg.slice('--weather='.length);
+    } else if (arg === '--weather' && argv[i + 1]) {
+      weather = argv[i + 1];
+      i += 1;
     } else if (arg.startsWith('--json-out=')) {
       jsonOutPath = path.resolve(arg.slice('--json-out='.length));
     } else if (arg === '--json-out' && argv[i + 1]) {
@@ -88,6 +94,7 @@ function parseArgs(argv) {
     preset,
     durationSec: resolvedDuration,
     route: resolvedRoute,
+    weather,
     assertPerf,
     jsonOutPath,
     outDir,
@@ -225,16 +232,18 @@ async function captureAndVerifyPng(page, filePath) {
 }
 
 async function runSoakOrBench(page, server, opts, collector) {
-  const { mode, world, preset, durationSec, route, assertPerf, jsonOutPath } = opts;
+  const { mode, world, preset, durationSec, route, weather, assertPerf, jsonOutPath } = opts;
   await installFrameProbe(page);
 
+  const weatherQuery = weather ? `&weather=${encodeURIComponent(weather)}` : '';
   const url =
     `${server.baseUrl}?autodrive=${encodeURIComponent(route)}` +
     `&world=${encodeURIComponent(world)}` +
-    `&preset=${encodeURIComponent(preset)}`;
+    `&preset=${encodeURIComponent(preset)}` +
+    weatherQuery;
 
   console.log(
-    `[soak-m3] mode=${mode} world=${world} preset=${preset} route=${route} duration=${durationSec}s (assertPerf=${assertPerf})`,
+    `[soak-m3] mode=${mode} world=${world} preset=${preset} route=${route}${weather ? ` weather=${weather}` : ''} duration=${durationSec}s (assertPerf=${assertPerf})`,
   );
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   await waitForDrivingReady(page, 25000);
@@ -460,10 +469,11 @@ async function cycleCameraTo(page, targetMode) {
 }
 
 async function runGallery(page, server, opts, collector) {
-  const { world, preset, outDir } = opts;
+  const { world, preset, weather, outDir } = opts;
   fs.mkdirSync(outDir, { recursive: true });
 
-  const baseQuery = `world=${encodeURIComponent(world)}&preset=${encodeURIComponent(preset)}`;
+  const weatherQuery = weather ? `&weather=${encodeURIComponent(weather)}` : '';
+  const baseQuery = `world=${encodeURIComponent(world)}&preset=${encodeURIComponent(preset)}${weatherQuery}`;
   const gatewayUrl = `${server.baseUrl}?${baseQuery}&mode=drive&bm=gateway`;
   console.log(`[soak-m3] Gallery: opening ${gatewayUrl}`);
   await page.goto(gatewayUrl, { waitUntil: 'domcontentloaded' });
