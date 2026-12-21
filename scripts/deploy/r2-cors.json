@@ -1,0 +1,14 @@
+[
+  {
+    "AllowedOrigins": [
+      "https://bambaiyadrive.example",
+      "https://*.pages.dev",
+      "http://127.0.0.1:4173",
+      "http://localhost:5173"
+    ],
+    "AllowedMethods": ["GET", "HEAD"],
+    "AllowedHeaders": ["Range", "If-None-Match", "Content-Type"],
+    "ExposeHeaders": ["ETag", "Content-Length", "Content-Range", "Cache-Control"],
+    "MaxAgeSeconds": 86400
+  }
+]

@@ -7,8 +7,10 @@ const WEB_DIR = path.dirname(fileURLToPath(import.meta.url));
 const HAS_FULL_WORLD = fs.existsSync(path.join(WEB_DIR, 'public', 'world', 'manifest.json'));
 
 export default defineConfig({
+  envPrefix: ['VITE_'],
   define: {
     __DEFAULT_WORLD_DIR__: JSON.stringify(HAS_FULL_WORLD ? 'world' : 'world-fixture'),
+    __VITE_WORLD_BASE_URL__: JSON.stringify(process.env.VITE_WORLD_BASE_URL ?? ''),
   },
   server: {
     watch: {

@@ -1,0 +1,19 @@
+# Immutable hashed assets (app shell + world tile payloads)
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/world/tiles/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Short-TTL manifests, radio kill-switch, vector map, and HTML shell
+/index.html
+  Cache-Control: public, max-age=60, must-revalidate
+
+/stations.json
+  Cache-Control: public, max-age=60, must-revalidate
+
+/world/manifest.json
+  Cache-Control: public, max-age=300, must-revalidate
+
+/map/*
+  Cache-Control: public, max-age=300, must-revalidate
