@@ -607,7 +607,7 @@ function bootstrap(): void {
           worldGroup: sceneHandle.worldRoot,
           parkedTaxis,
           domElement: sceneHandle.renderer.domElement,
-          initialMode: startInTaxi ? 'driving' : 'on_foot',
+          initialMode: 'on_foot',
           enableKeyboard: true,
         });
         session.setActionKeyMatcher(gameUi.settingsStore.getActionMatcher());
@@ -617,16 +617,26 @@ function bootstrap(): void {
         );
 
         const preferredTaxiId = findBookmarkTaxiId(explicitBookmark);
-        const preferred = preferredTaxiId
-          ? parkedTaxis.entries.find((e) => e.id === preferredTaxiId)
-          : parkedTaxis.entries[0];
+        const preferred =
+          (preferredTaxiId ? parkedTaxis.entries.find((e) => e.id === preferredTaxiId) : null) ??
+          parkedTaxis.entries[0];
         if (preferred) {
           lastNearestRoad = {
             x: preferred.x,
             z: preferred.z,
             headingRad: preferred.headingRad,
           };
-          if (!startInTaxi) {
+          if (startInTaxi) {
+            const spawnGround = physics.raycastGround(preferred.x, preferred.z, 200);
+            const spawnY = spawnGround ? spawnGround.y + 0.72 : Math.max(preferred.y, 1.5);
+            session.enterTaxiEntry(
+              preferred.id,
+              preferred.x,
+              spawnY,
+              preferred.z,
+              preferred.headingRad,
+            );
+          } else {
             const spawnX = preferred.x + 3.6;
             const spawnZ = preferred.z + 1.0;
             const hit = physics.raycastGround(spawnX, spawnZ, 200);

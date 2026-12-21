@@ -182,7 +182,7 @@ export function initPedestrianSystem(
     simTimeSec += dt;
 
     let currentActive = 0;
-    let insideCount = 0;
+    const insideCount = 0;
     const despawnSq = DESPAWN_RADIUS_M * DESPAWN_RADIUS_M;
     const avoidSq = AVOID_RADIUS_M * AVOID_RADIUS_M;
 
@@ -247,6 +247,9 @@ export function initPedestrianSystem(
       a.currentSpeed += (targetSpeed - a.currentSpeed) * Math.min(1, dt * 6);
       a.lateralShift += (targetShift - a.lateralShift) * Math.min(1, dt * 4);
 
+      const prevT = a.t;
+      const prevX = a.x;
+      const prevZ = a.z;
       const stepT = (a.currentSpeed * dt) / Math.max(1, seg.lengthM);
       a.t += stepT * a.dir;
       if (a.t >= 1) {
@@ -260,18 +263,35 @@ export function initPedestrianSystem(
       const candX = seg.x0 + (seg.x1 - seg.x0) * a.t + seg.nx * a.lateralShift;
       const candZ = seg.z0 + (seg.z1 - seg.z0) * a.t + seg.nz * a.lateralShift;
 
-      // Never allow sidestep to push a pedestrian inside a building polygon
+      // Never allow sidestep or segment corner-clipping to place a pedestrian inside a building polygon
       if (buildingIndex && buildingIndex.contains(candX, candZ)) {
-        a.lateralShift = 0;
-        a.x = seg.x0 + (seg.x1 - seg.x0) * a.t;
-        a.z = seg.z0 + (seg.z1 - seg.z0) * a.t;
+        const baseX = seg.x0 + (seg.x1 - seg.x0) * a.t;
+        const baseZ = seg.z0 + (seg.z1 - seg.z0) * a.t;
+        if (!buildingIndex.contains(baseX, baseZ)) {
+          a.lateralShift = 0;
+          a.x = baseX;
+          a.z = baseZ;
+        } else if (!buildingIndex.contains(prevX, prevZ)) {
+          // Turn around before clipping a building corner
+          a.t = prevT;
+          a.x = prevX;
+          a.z = prevZ;
+          a.dir = a.dir === 1 ? -1 : 1;
+          a.lateralShift = 0;
+          a.currentSpeed = 0;
+        } else {
+          // Deactivate any agent caught inside a newly loaded building footprint
+          a.active = false;
+          continue;
+        }
       } else {
         a.x = candX;
         a.z = candZ;
       }
 
       if (buildingIndex && buildingIndex.contains(a.x, a.z)) {
-        insideCount += 1;
+        a.active = false;
+        continue;
       }
 
       a.yaw = Math.atan2((seg.x1 - seg.x0) * a.dir, (seg.z1 - seg.z0) * a.dir);
