@@ -722,6 +722,7 @@ export function initMapSystem(options: MapSystemOptions = {}): MapSystemHandle {
       actionKeyMatcher = matcher;
     },
     getNavGraph: () => navData,
+    getMapData: () => mapData,
     ready: () => readyPromise,
     dispose: () => {
       disposed = true;

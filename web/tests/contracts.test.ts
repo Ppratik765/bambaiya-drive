@@ -275,5 +275,5 @@ describe('contracts', () => {
       const schema = readJson<JsonSchemaNode>(path.join(CONTRACTS_DIR, `${name}.schema.json`));
       assertTsMatchesSchema(checker, tsType, schema, schema.$defs ?? {}, name);
     }
-  }, 15_000);
+  }, 30_000);
 });

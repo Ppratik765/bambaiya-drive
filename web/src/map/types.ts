@@ -217,6 +217,8 @@ export interface MapSystemHandle {
   setActionKeyMatcher(matcher: KeyActionMatcher | null): void;
   /** Returns the raw nav graph so Phase C traffic/peds can reuse it without re-fetching. */
   getNavGraph(): NavGraphData | null;
+  /** Returns the loaded vector map data (buildings/areas) for zero-duplicate reuse. */
+  getMapData(): VectorMapData | null;
   ready(): Promise<void>;
   dispose(): void;
 }

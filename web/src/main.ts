@@ -16,6 +16,12 @@ import { createDebugOverlay, readJsHeapMb } from './debug/overlay.ts';
 import type { GameUiHandle, WorldClock } from './game/index.ts';
 import { shouldBypassTitleScreen } from './game/urlFlags.ts';
 import type { MapSystemHandle } from './map/index.ts';
+import {
+  DEFAULT_ISSUE_REPORT_URL,
+  resolveMapBaseUrl,
+  resolveWorldBaseUrl,
+} from './pedestrians/deployConfig.ts';
+import type { PedestrianSystemHandle } from './pedestrians/index.ts';
 import type { RadioSystemHandle } from './radio/index.ts';
 import { createDebugPanel } from './render/debugPanel.ts';
 import { createFlyCamera } from './render/flyCamera.ts';
@@ -27,6 +33,11 @@ import {
 } from './render/worldScene.ts';
 import type { GameSettings } from './settings/index.ts';
 import { runAutoQualityBenchmark } from './settings/index.ts';
+import type {
+  KinematicBodyHandle,
+  KinematicBodySpec,
+  TrafficSystemHandle,
+} from './traffic/index.ts';
 import type {
   AutodriveController,
   ParkedTaxiManager,
@@ -50,6 +61,20 @@ declare global {
       readonly nav: NavigationHudState | null;
       readonly isFullMapOpen: boolean;
       readonly isPaused: boolean;
+    };
+    __BAMBAIYA_M6_STATE__?: {
+      readonly activeTraffic: number;
+      readonly trafficBudget: number;
+      readonly wrongWayCount: number;
+      readonly signalCount: number;
+      readonly kinematicBodyCount: number;
+      readonly hornCount: number;
+      readonly activePeds: number;
+      readonly pedBudget: number;
+      readonly crossingCount: number;
+      readonly pedInBuildingCount: number;
+      readonly worldBaseUrl: string;
+      readonly mapBaseUrl: string;
     };
   }
 }
@@ -91,6 +116,8 @@ interface ActiveDrivingRuntime {
   readonly parkedTaxis: ParkedTaxiManager;
   readonly radio: RadioSystemHandle | null;
   readonly map: MapSystemHandle | null;
+  readonly traffic: TrafficSystemHandle | null;
+  readonly peds: PedestrianSystemHandle | null;
   readonly gameUi: GameUiHandle;
   readonly clock: WorldClock;
   readonly detachLifecycle: () => void;
@@ -134,10 +161,15 @@ function bootstrap(): void {
 
   const defaultWorldDir =
     typeof __DEFAULT_WORLD_DIR__ !== 'undefined' ? __DEFAULT_WORLD_DIR__ : 'world-fixture';
-  const rawWorld = params.get('world')?.trim();
-  const worldDir =
-    rawWorld && rawWorld.length > 0 ? rawWorld.replace(/^\/+|\/+$/g, '') : defaultWorldDir;
-  const worldBaseUrl = `/${worldDir}`;
+  const envWorldBaseUrl =
+    typeof __VITE_WORLD_BASE_URL__ !== 'undefined' ? __VITE_WORLD_BASE_URL__ : '';
+  const worldBaseUrl = resolveWorldBaseUrl(
+    window.location.search,
+    envWorldBaseUrl,
+    defaultWorldDir,
+  );
+  const mapBaseUrl = resolveMapBaseUrl(worldBaseUrl);
+  const mapPrefix: 'world' | 'fixture' = /world-fixture$/i.test(worldBaseUrl) ? 'fixture' : 'world';
 
   const bench = new BenchRunner(
     parseBenchOptions(window.location.search),
@@ -201,6 +233,8 @@ function bootstrap(): void {
       sceneHandle.setPreset(nextPreset);
       sceneHandle.weather.setQualityPreset(nextPreset.name);
       tileManager.setQualityPreset(nextPreset);
+      driveRuntime?.traffic?.setPreset(nextPreset);
+      driveRuntime?.peds?.setPreset(nextPreset.name);
     },
     onBookmarkSelect: (bookmarkId) => {
       sceneHandle.applyBookmark(bookmarkId);
@@ -242,6 +276,21 @@ function bootstrap(): void {
     isPaused: false,
   };
   window.__BAMBAIYA_M5_STATE__ = m5StateSnapshot;
+  const m6StateSnapshot = {
+    activeTraffic: 0,
+    trafficBudget: 0,
+    wrongWayCount: 0,
+    signalCount: 0,
+    kinematicBodyCount: 0,
+    hornCount: 0,
+    activePeds: 0,
+    pedBudget: 0,
+    crossingCount: 0,
+    pedInBuildingCount: 0,
+    worldBaseUrl,
+    mapBaseUrl,
+  };
+  window.__BAMBAIYA_M6_STATE__ = m6StateSnapshot;
 
   const applySettings = (settings: GameSettings, rt: ActiveDrivingRuntime): void => {
     if (rt.radio) {
@@ -255,6 +304,8 @@ function bootstrap(): void {
       sceneHandle.setPreset(nextPreset);
       sceneHandle.weather.setQualityPreset(nextPreset.name);
       tileManager.setQualityPreset(nextPreset);
+      rt.traffic?.setPreset(nextPreset);
+      rt.peds?.setPreset(nextPreset.name);
       debugPanel.syncValues({ preset: nextPreset.name });
     }
     sceneHandle.renderer.setPixelRatio(
@@ -301,19 +352,33 @@ function bootstrap(): void {
 
   if (useDriveMode) {
     const routeName =
-      autodriveParam ?? (worldDir === 'world' ? 'gateway-marine-worli' : 'gateway-smoke');
+      autodriveParam ?? (mapPrefix === 'world' ? 'gateway-marine-worli' : 'gateway-smoke');
 
     void (async () => {
-      const [physicsMod, vehiclesMod, gameMod, mapMod, radioMod, route] = await Promise.all([
+      const [
+        physicsMod,
+        vehiclesMod,
+        gameMod,
+        mapMod,
+        radioMod,
+        trafficMod,
+        pedsMod,
+        rapierMod,
+        route,
+      ] = await Promise.all([
         import('./physics/index.ts'),
         import('./vehicles/index.ts'),
         import('./game/index.ts'),
         import('./map/index.ts'),
         import('./radio/index.ts'),
+        import('./traffic/index.ts'),
+        import('./pedestrians/index.ts'),
+        import('@dimforge/rapier3d-compat'),
         loadAutodriveRoute(routeName),
       ]);
 
       const physics = await physicsMod.createPhysicsWorld();
+      const rawWorld = physics.getRawWorld();
       const detachLifecycle = physics.attachTileLifecycle(tileManager);
       const parkedTaxis = new vehiclesMod.ParkedTaxiManager(
         sceneHandle.worldRoot,
@@ -324,11 +389,59 @@ function bootstrap(): void {
           ? radioMod.initRadioSystem({ container, enableKeyboard: true })
           : null;
 
+      const createKinematicBody = (spec: KinematicBodySpec): KinematicBodyHandle => {
+        const halfYaw = spec.headingRad * 0.5;
+        const bodyDesc = rapierMod.RigidBodyDesc.kinematicPositionBased()
+          .setTranslation(spec.x, spec.y, spec.z)
+          .setRotation({ x: 0, y: Math.sin(halfYaw), z: 0, w: Math.cos(halfYaw) });
+        const body = rawWorld.createRigidBody(bodyDesc);
+        const colDesc = rapierMod.ColliderDesc.cuboid(
+          spec.halfExtents[0],
+          spec.halfExtents[1],
+          spec.halfExtents[2],
+        )
+          .setFriction(0.6)
+          .setRestitution(0.05);
+        rawWorld.createCollider(colDesc, body);
+        const scratchPos = { x: spec.x, y: spec.y, z: spec.z };
+        const scratchRot = { x: 0, y: Math.sin(halfYaw), z: 0, w: Math.cos(halfYaw) };
+        return {
+          setNextPose(x: number, y: number, z: number, headingRad: number): void {
+            scratchPos.x = x;
+            scratchPos.y = y;
+            scratchPos.z = z;
+            const h = headingRad * 0.5;
+            scratchRot.y = Math.sin(h);
+            scratchRot.w = Math.cos(h);
+            body.setNextKinematicTranslation(scratchPos);
+            body.setNextKinematicRotation(scratchRot);
+          },
+          dispose(): void {
+            rawWorld.removeRigidBody(body);
+          },
+        };
+      };
+
+      const traffic = trafficMod.initTrafficSystem({
+        parentGroup: sceneHandle.worldRoot,
+        preset: sceneHandle.getPreset(),
+        raycastGround: (x, z, fromY) => physics.raycastGround(x, z, fromY),
+        audio: radio?.audio ?? null,
+        createKinematicBody,
+      });
+
+      const peds = pedsMod.initPedestrianSystem({
+        scene: sceneHandle.scene,
+        preset: sceneHandle.getPreset().name,
+        raycastGround: (x, z, fromY) => physics.raycastGround(x, z, fromY),
+      });
+
       let runtimeRef: ActiveDrivingRuntime | null = null;
 
       const gameUi = gameMod.initGameUi({
         container,
         bypassTitle,
+        issueReportUrl: DEFAULT_ISSUE_REPORT_URL,
         onPlay: () => {
           playerInTitle = false;
           radio?.audio.unlock();
@@ -389,43 +502,45 @@ function bootstrap(): void {
       sceneHandle.setTimeOfDay(clock.getHour());
       debugPanel.syncValues({ timeOfDay: clock.getHour() });
 
-      const map =
-        autodriveParam === null
-          ? mapMod.initMapSystem({
-              container,
-              prefix: worldDir === 'world' ? 'world' : 'fixture',
-              baseUrl: '/map',
-              actionKeyMatcher: gameUi.settingsStore.getActionMatcher(),
-              onTeleport: (pose) => {
-                runtimeRef?.session?.teleportTo(pose.x, pose.z, pose.headingRad);
-                lastNearestRoad = { x: pose.x, z: pose.z, headingRad: pose.headingRad };
-              },
-              onNavigationChange: (nav) => {
-                latestNavState = nav;
-                gameUi.setNavigationState(nav);
-              },
-              onFullMapToggle: (isOpen) => {
-                if (isOpen && document.pointerLockElement) {
-                  document.exitPointerLock?.();
-                }
-              },
-            })
-          : null;
-
-      if (map) {
-        map.setMinimapVisible(bypassTitle);
-        void map.ready().then(() => {
-          if (!runtimeRef?.disposed) {
-            gameUi.setLandmarks(map.getLandmarks());
+      const map = mapMod.initMapSystem({
+        container,
+        prefix: mapPrefix,
+        baseUrl: mapBaseUrl,
+        actionKeyMatcher: gameUi.settingsStore.getActionMatcher(),
+        onTeleport: (pose) => {
+          runtimeRef?.session?.teleportTo(pose.x, pose.z, pose.headingRad);
+          lastNearestRoad = { x: pose.x, z: pose.z, headingRad: pose.headingRad };
+        },
+        onNavigationChange: (nav) => {
+          latestNavState = nav;
+          gameUi.setNavigationState(nav);
+        },
+        onFullMapToggle: (isOpen) => {
+          if (isOpen && document.pointerLockElement) {
+            document.exitPointerLock?.();
           }
-        });
-      }
+        },
+      });
+
+      map.setMinimapVisible(bypassTitle && autodriveParam === null);
+      void map.ready().then(() => {
+        if (!runtimeRef?.disposed) {
+          gameUi.setLandmarks(map.getLandmarks());
+          const nav = map.getNavGraph();
+          traffic.setNavGraph(nav);
+          if (nav) {
+            peds.setNavGraph(nav, map.getMapData());
+          }
+        }
+      });
 
       const runtime: ActiveDrivingRuntime = {
         physics,
         parkedTaxis,
         radio,
         map,
+        traffic,
+        peds,
         gameUi,
         clock,
         detachLifecycle,
@@ -447,6 +562,8 @@ function bootstrap(): void {
             sceneHandle.setPreset(preset);
             sceneHandle.weather.setQualityPreset(preset.name);
             tileManager.setQualityPreset(preset);
+            runtime.traffic?.setPreset(preset);
+            runtime.peds?.setPreset(preset.name);
             debugPanel.syncValues({ preset: preset.name });
           }
         });
@@ -649,6 +766,42 @@ function bootstrap(): void {
           driveRuntime.map.update(bodyPos, headingRad, tel.speedKph / 3.6);
         }
 
+        if (simActive && driveRuntime.traffic) {
+          driveRuntime.traffic.update(
+            dtSec,
+            bodyPos,
+            sceneHandle.camera,
+            tel.speedKph / 3.6,
+            sceneHandle.sky.state.nightFactor,
+          );
+          const dots = driveRuntime.traffic.getMinimapDots();
+          driveRuntime.map?.setTrafficDots(dots);
+          driveRuntime.peds?.update(
+            dtSec,
+            bodyPos,
+            tel.speedKph / 3.6,
+            sceneHandle.getTimeOfDay(),
+            dots,
+          );
+        }
+
+        if (driveRuntime.traffic) {
+          const tStats = driveRuntime.traffic.getStats();
+          m6StateSnapshot.activeTraffic = tStats.activeCount;
+          m6StateSnapshot.trafficBudget = tStats.budget;
+          m6StateSnapshot.wrongWayCount = tStats.wrongWayCount;
+          m6StateSnapshot.signalCount = tStats.signalCount;
+          m6StateSnapshot.kinematicBodyCount = tStats.kinematicBodyCount;
+          m6StateSnapshot.hornCount = tStats.hornCount;
+        }
+        if (driveRuntime.peds) {
+          const pStats = driveRuntime.peds.getStats();
+          m6StateSnapshot.activePeds = pStats.activeCount;
+          m6StateSnapshot.pedBudget = pStats.budget;
+          m6StateSnapshot.crossingCount = pStats.crossingCount;
+          m6StateSnapshot.pedInBuildingCount = pStats.inBuildingCount;
+        }
+
         const adStats = driveRuntime.autodrive?.getStats();
         const streamStatsNow = tileManager.getStats();
 
@@ -717,6 +870,8 @@ function bootstrap(): void {
       driveRuntime.disposed = true;
       driveRuntime.session?.dispose();
       driveRuntime.parkedTaxis.dispose();
+      driveRuntime.traffic?.dispose();
+      driveRuntime.peds?.dispose();
       driveRuntime.map?.dispose();
       driveRuntime.radio?.dispose();
       driveRuntime.gameUi.dispose();
