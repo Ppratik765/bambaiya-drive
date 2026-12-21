@@ -1,5 +1,15 @@
 import * as THREE from 'three';
-import type { WeatherKind } from '../core/worldInterfaces.ts';
+import type { AmbientMixParams, QualityPresetName, WeatherKind } from '../core/worldInterfaces.ts';
+
+export const MIN_LIGHTNING_INTERVAL_SEC = 4.0;
+export const MAX_LIGHTNING_FLASH_INTENSITY = 0.35;
+
+export const RAIN_COUNTS_BY_PRESET: Readonly<Record<QualityPresetName, number>> = {
+  low: 320,
+  medium: 720,
+  high: 1200,
+  ultra: 2000,
+};
 
 export interface WeatherState {
   kind: WeatherKind;
@@ -164,18 +174,22 @@ function deterministicHash01(index: number): number {
 
 export interface WeatherControllerOptions {
   readonly initialWeather?: WeatherKind;
+  /** Photosensitivity safeguard: defaults to true (reduces/suppresses flashes). */
   readonly reducedLightning?: boolean;
   readonly particleCount?: number;
+  readonly qualityPreset?: QualityPresetName;
 }
 
 /**
- * Controls Mumbai weather presets (clear, haze, overcast, rain, monsoon),
- * smooth state interpolation, capped lightning pulses, and a pooled instanced
- * GPU rain-streak overlay with zero per-frame heap allocations.
+ * Controls Mumbai weather presets (clear, haze, mist, overcast, drizzle, rain, monsoon),
+ * smooth state interpolation, rate-capped lightning pulses (>= 4.0 s interval, max 0.35),
+ * thunder event hook for the audio engine, and a pooled instanced GPU rain-streak overlay
+ * scaled by quality preset with zero per-frame heap allocations.
  */
 export class WeatherController {
   private currentKind: WeatherKind;
   private reducedLightning: boolean;
+  private readonly maxParticleCount: number;
   private readonly state: WeatherState;
   private readonly rainGeometry: THREE.InstancedBufferGeometry;
   private readonly rainMaterial: THREE.ShaderMaterial;
@@ -186,10 +200,18 @@ export class WeatherController {
   private readonly uFogColor: { value: THREE.Color };
   private nextLightningSec = 6.5;
   private lightningTimerSec = 0;
+  private sinceLastFlashSec = MIN_LIGHTNING_INTERVAL_SEC;
+  private pendingThunderIntensity: number | null = null;
+  private readonly ambientMix: { seaLevel: number; trafficLevel: number; rainIntensity: number } = {
+    seaLevel: 0.4,
+    trafficLevel: 0.5,
+    rainIntensity: 0,
+  };
 
   constructor(options: WeatherControllerOptions = {}) {
     this.currentKind = options.initialWeather ?? 'clear';
-    this.reducedLightning = options.reducedLightning ?? false;
+    // Photosensitivity safeguard: ON by default
+    this.reducedLightning = options.reducedLightning ?? true;
     const preset = WEATHER_PRESETS[this.currentKind];
 
     this.state = {
@@ -202,8 +224,13 @@ export class WeatherController {
       lightningFlash: 0,
     };
 
-    const count = Math.max(64, options.particleCount ?? 1200);
-    this.rainGeometry = this.buildRainGeometry(count);
+    const requestedPresetCount = options.qualityPreset
+      ? RAIN_COUNTS_BY_PRESET[options.qualityPreset]
+      : 1200;
+    const initialCount = Math.max(64, options.particleCount ?? requestedPresetCount);
+    this.maxParticleCount = Math.max(initialCount, RAIN_COUNTS_BY_PRESET.ultra);
+    this.rainGeometry = this.buildRainGeometry(this.maxParticleCount);
+    this.rainGeometry.instanceCount = initialCount;
 
     this.uCameraPos = { value: new THREE.Vector3() };
     this.uTime = { value: 0 };
@@ -289,6 +316,43 @@ export class WeatherController {
     }
   }
 
+  isReducedLightning(): boolean {
+    return this.reducedLightning;
+  }
+
+  /**
+   * Scale active GPU rain streak count by quality preset without reallocating buffers.
+   */
+  setQualityPreset(preset: QualityPresetName): number {
+    const target = Math.min(this.maxParticleCount, RAIN_COUNTS_BY_PRESET[preset]);
+    this.rainGeometry.instanceCount = target;
+    return target;
+  }
+
+  getActiveRainCount(): number {
+    return this.rainGeometry.instanceCount;
+  }
+
+  /**
+   * Consume a pending thunder strike intensity triggered since the last frame (if any).
+   * Allows the coordinator to call `audio.triggerThunder(intensity)`.
+   */
+  consumeThunderEvent(): number | null {
+    const val = this.pendingThunderIntensity;
+    this.pendingThunderIntensity = null;
+    return val;
+  }
+
+  /**
+   * Return current weather-driven ambient bed parameters for AudioEngine.setAmbientMix.
+   */
+  getAudioAmbientMix(): AmbientMixParams {
+    this.ambientMix.rainIntensity = this.state.rainIntensity;
+    this.ambientMix.seaLevel = 0.35 + this.state.wetness * 0.25;
+    this.ambientMix.trafficLevel = Math.max(0.25, 0.52 - this.state.rainIntensity * 0.18);
+    return this.ambientMix;
+  }
+
   /**
    * Advance weather interpolation and rain overlay uniforms (zero heap allocations).
    */
@@ -312,14 +376,24 @@ export class WeatherController {
       this.state.rainIntensity += (target.rainIntensity - this.state.rainIntensity) * blend;
     }
 
-    if (this.currentKind === 'monsoon' && !this.reducedLightning) {
+    this.sinceLastFlashSec += dt;
+    if (this.currentKind === 'monsoon') {
       this.lightningTimerSec += dt;
-      if (this.lightningTimerSec >= this.nextLightningSec) {
+      if (
+        this.lightningTimerSec >= this.nextLightningSec &&
+        this.sinceLastFlashSec >= MIN_LIGHTNING_INTERVAL_SEC
+      ) {
         this.lightningTimerSec = 0;
-        // Deterministic interval in [6, 13] seconds
-        this.nextLightningSec = 6 + deterministicHash01(Math.floor(timeSec * 10) + 17) * 7;
+        this.sinceLastFlashSec = 0;
+        // Deterministic interval in [6, 13] seconds (always >= MIN_LIGHTNING_INTERVAL_SEC)
+        this.nextLightningSec = Math.max(
+          MIN_LIGHTNING_INTERVAL_SEC,
+          6 + deterministicHash01(Math.floor(timeSec * 10) + 17) * 7,
+        );
+        // Thunder still fires subtly even when visual flashes are suppressed
+        this.pendingThunderIntensity = 0.65 + deterministicHash01(Math.floor(timeSec) + 3) * 0.3;
         // Capped at 0.35 for photosensitivity safety (PLAN.md §7.4)
-        this.state.lightningFlash = 0.35;
+        this.state.lightningFlash = this.reducedLightning ? 0 : MAX_LIGHTNING_FLASH_INTENSITY;
       } else {
         this.state.lightningFlash *= Math.exp(-dt * 8.0);
       }
@@ -341,5 +415,85 @@ export class WeatherController {
   dispose(): void {
     this.rainGeometry.dispose();
     this.rainMaterial.dispose();
+  }
+}
+
+export interface MonsoonSchedulerOptions {
+  readonly enabled?: boolean;
+  readonly seed?: number;
+  readonly minSegmentSec?: number;
+  readonly maxSegmentSec?: number;
+}
+
+const MONSOON_SEQUENCE: readonly WeatherKind[] = [
+  'overcast',
+  'drizzle',
+  'rain',
+  'monsoon',
+  'rain',
+  'mist',
+  'haze',
+  'clear',
+];
+
+/**
+ * Deterministic "Mumbai monsoon mode" weather scheduler that cycles smoothly through
+ * realistic coastal monsoon transitions when enabled.
+ */
+export class MonsoonWeatherScheduler {
+  private enabled: boolean;
+  private rngState: number;
+  private readonly minSegmentSec: number;
+  private readonly maxSegmentSec: number;
+  private elapsedSec = 0;
+  private nextTransitionSec: number;
+  private seqIndex = 0;
+
+  constructor(options: MonsoonSchedulerOptions = {}) {
+    this.enabled = options.enabled ?? false;
+    this.rngState = (options.seed ?? 0x05072026) >>> 0;
+    this.minSegmentSec = Math.max(5, options.minSegmentSec ?? 45);
+    this.maxSegmentSec = Math.max(this.minSegmentSec, options.maxSegmentSec ?? 95);
+    this.nextTransitionSec = this.rollDuration();
+  }
+
+  private nextRand(): number {
+    let t = (this.rngState += 0x6d2b79f5) >>> 0;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+
+  private rollDuration(): number {
+    return this.minSegmentSec + this.nextRand() * (this.maxSegmentSec - this.minSegmentSec);
+  }
+
+  setEnabled(enabled: boolean): void {
+    this.enabled = enabled;
+    if (enabled) {
+      this.elapsedSec = 0;
+      this.nextTransitionSec = this.rollDuration();
+    }
+  }
+
+  isEnabled(): boolean {
+    return this.enabled;
+  }
+
+  /**
+   * Advance timer and return the next WeatherKind when a transition triggers, else null.
+   */
+  step(dtSec: number): WeatherKind | null {
+    if (!this.enabled || !Number.isFinite(dtSec) || dtSec <= 0) {
+      return null;
+    }
+    this.elapsedSec += dtSec;
+    if (this.elapsedSec < this.nextTransitionSec) {
+      return null;
+    }
+    this.elapsedSec = 0;
+    this.nextTransitionSec = this.rollDuration();
+    this.seqIndex = (this.seqIndex + 1) % MONSOON_SEQUENCE.length;
+    return MONSOON_SEQUENCE[this.seqIndex] ?? 'overcast';
   }
 }
