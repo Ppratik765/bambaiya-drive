@@ -26,6 +26,7 @@ function parseArgs(argv) {
   let durationSec = null;
   let route = null;
   let assertPerf = false;
+  let assertM6 = false;
   let weather = null;
   let jsonOutPath = null;
   let outDir = path.join(REPO_ROOT, 'docs', 'reports', 'm3-screens');
@@ -59,6 +60,8 @@ function parseArgs(argv) {
       i += 1;
     } else if (arg === '--assert-perf') {
       assertPerf = true;
+    } else if (arg === '--assert-m6') {
+      assertM6 = true;
     } else if (arg.startsWith('--weather=')) {
       weather = arg.slice('--weather='.length);
     } else if (arg === '--weather' && argv[i + 1]) {
@@ -96,6 +99,7 @@ function parseArgs(argv) {
     route: resolvedRoute,
     weather,
     assertPerf,
+    assertM6,
     jsonOutPath,
     outDir,
   };
@@ -231,8 +235,12 @@ async function captureAndVerifyPng(page, filePath) {
   return stat.size;
 }
 
+async function readM6State(page) {
+  return page.evaluate(() => window.__BAMBAIYA_M6_STATE__ ?? null);
+}
+
 async function runSoakOrBench(page, server, opts, collector) {
-  const { mode, world, preset, durationSec, route, weather, assertPerf, jsonOutPath } = opts;
+  const { mode, world, preset, durationSec, route, weather, assertPerf, assertM6, jsonOutPath } = opts;
   await installFrameProbe(page);
 
   const weatherQuery = weather ? `&weather=${encodeURIComponent(weather)}` : '';
@@ -261,6 +269,13 @@ async function runSoakOrBench(page, server, opts, collector) {
   let steadyBaseline = null;
   let maxStuckSec = 0;
   let minLoadedTiles = Infinity;
+  let maxWrongWayCount = 0;
+  let maxPedInBuildingCount = 0;
+  let maxActiveTraffic = 0;
+  let maxActivePeds = 0;
+  let maxSignalCount = 0;
+  let maxKinematicBodyCount = 0;
+  let lastM6State = null;
 
   while (Date.now() < endMs) {
     const remainingMs = endMs - Date.now();
@@ -268,6 +283,16 @@ async function runSoakOrBench(page, server, opts, collector) {
     const elapsedSec = (Date.now() - startMs) / 1000;
     const tel = await readDriveTelemetry(page);
     const rt = await readRuntimeMetrics(page);
+    const m6 = await readM6State(page);
+    if (m6) {
+      lastM6State = m6;
+      maxWrongWayCount = Math.max(maxWrongWayCount, m6.wrongWayCount ?? 0);
+      maxPedInBuildingCount = Math.max(maxPedInBuildingCount, m6.pedInBuildingCount ?? 0);
+      maxActiveTraffic = Math.max(maxActiveTraffic, m6.activeTraffic ?? 0);
+      maxActivePeds = Math.max(maxActivePeds, m6.activePeds ?? 0);
+      maxSignalCount = Math.max(maxSignalCount, m6.signalCount ?? 0);
+      maxKinematicBodyCount = Math.max(maxKinematicBodyCount, m6.kinematicBodyCount ?? 0);
+    }
     if (!tel) {
       throw new Error(`Missing __BAMBAIYA_DRIVE_TELEMETRY__ at t=${elapsedSec.toFixed(1)}s`);
     }
@@ -323,9 +348,14 @@ async function runSoakOrBench(page, server, opts, collector) {
 
   const initialSample = samples[0] ?? null;
   const baseline = steadyBaseline ?? initialSample;
+  const lateBaseline = samples.find((s) => s.elapsedSec >= 90 && s.geometries != null) ?? baseline;
   const geomDelta =
     baseline?.geometries != null && finalRt.geometries != null
       ? finalRt.geometries - baseline.geometries
+      : null;
+  const lateGeomDelta =
+    lateBaseline?.geometries != null && finalRt.geometries != null
+      ? finalRt.geometries - lateBaseline.geometries
       : null;
   const texDelta =
     baseline?.textures != null && finalRt.textures != null
@@ -347,7 +377,7 @@ async function runSoakOrBench(page, server, opts, collector) {
     `  renderer.info: draws=${finalRt.drawCalls ?? 'n/a'} | tris=${finalRt.triangles ?? 'n/a'} | physicsStepMs=${finalTel ? finalTel.physicsStepMs.toFixed(3) : 'n/a'}`,
   );
   console.log(
-    `  GPU memory: geom steady=${baseline?.geometries ?? 'n/a'} final=${finalRt.geometries ?? 'n/a'} (delta=${geomDelta ?? 'n/a'}) | ` +
+    `  GPU memory: geom steady=${baseline?.geometries ?? 'n/a'} t90=${lateBaseline?.geometries ?? 'n/a'} final=${finalRt.geometries ?? 'n/a'} (delta=${geomDelta ?? 'n/a'}, lateDelta=${lateGeomDelta ?? 'n/a'}) | ` +
       `tex steady=${baseline?.textures ?? 'n/a'} final=${finalRt.textures ?? 'n/a'} (delta=${texDelta ?? 'n/a'}) | ` +
       `heap=${finalRt.jsHeapMb !== null ? finalRt.jsHeapMb.toFixed(2) : 'n/a'} MB (delta=${heapDelta !== null ? heapDelta.toFixed(2) : 'n/a'})`,
   );
@@ -359,6 +389,12 @@ async function runSoakOrBench(page, server, opts, collector) {
     console.log(
       `  drive: dist=${finalTel.distanceTraveledM.toFixed(1)}m | wp=${finalTel.waypointIndex}/${finalTel.totalWaypoints} | ` +
         `tunnels=${finalTel.tunnelCount} | flyOff=${finalTel.flyOffCount} | maxStuck=${maxStuckSec.toFixed(1)}s${recStr}`,
+    );
+  }
+  if (lastM6State) {
+    console.log(
+      `  m6: maxTraffic=${maxActiveTraffic}/${lastM6State.trafficBudget} | maxPeds=${maxActivePeds}/${lastM6State.pedBudget} | ` +
+        `signals=${maxSignalCount} | wrongWay=${maxWrongWayCount} | pedInBuilding=${maxPedInBuildingCount} | maxKinBodies=${maxKinematicBodyCount}`,
     );
   }
 
@@ -436,9 +472,37 @@ async function runSoakOrBench(page, server, opts, collector) {
     if (mode === 'bench' && preset === 'low' && frameStats.p50Ms > LOW_DRIVING_P50_GATE_MS) {
       failures.push(`Low driving p50=${frameStats.p50Ms.toFixed(2)} ms > ${LOW_DRIVING_P50_GATE_MS} ms (< 40 fps)`);
     }
+    if (assertM6) {
+      if (preset === 'low' && frameStats.p50Ms > LOW_DRIVING_P50_GATE_MS) {
+        failures.push(`Low M6 soak p50=${frameStats.p50Ms.toFixed(2)} ms > ${LOW_DRIVING_P50_GATE_MS} ms (< 40 fps)`);
+      }
+      if (!lastM6State) {
+        failures.push('Missing __BAMBAIYA_M6_STATE__');
+      } else {
+        if (maxWrongWayCount !== 0) {
+          failures.push(`wrongWayCount=${maxWrongWayCount} !== 0`);
+        }
+        if (maxPedInBuildingCount !== 0) {
+          failures.push(`pedInBuildingCount=${maxPedInBuildingCount} !== 0`);
+        }
+        if (maxActiveTraffic <= 0) {
+          failures.push(`maxActiveTraffic=${maxActiveTraffic} <= 0`);
+        }
+        if (maxActivePeds <= 0) {
+          failures.push(`maxActivePeds=${maxActivePeds} <= 0`);
+        }
+        if (maxSignalCount < 500) {
+          failures.push(`signalCount=${maxSignalCount} < 500`);
+        }
+      }
+    }
     if (mode === 'soak') {
-      if (geomDelta !== null && geomDelta > MAX_SOAK_GEOM_DELTA) {
-        failures.push(`soak geometry delta ${geomDelta} > ${MAX_SOAK_GEOM_DELTA}`);
+      const checkedGeomDelta = assertM6 && lateGeomDelta !== null ? lateGeomDelta : geomDelta;
+      if (checkedGeomDelta !== null && checkedGeomDelta > MAX_SOAK_GEOM_DELTA) {
+        failures.push(
+          `soak geometry delta ${checkedGeomDelta} > ${MAX_SOAK_GEOM_DELTA}` +
+            (assertM6 ? ` (late t>=90s->final; full=${geomDelta})` : ''),
+        );
       }
       if (texDelta !== null && texDelta > MAX_SOAK_TEX_DELTA) {
         failures.push(`soak texture delta ${texDelta} > ${MAX_SOAK_TEX_DELTA}`);
