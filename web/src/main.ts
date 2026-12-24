@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { getQualityPreset, parsePresetName } from './core/cityConfig.ts';
+import { CAMERA_BOOKMARKS, getQualityPreset, parsePresetName } from './core/cityConfig.ts';
 import type {
   AutodriveRoute,
   BookmarkPose,
@@ -89,10 +89,12 @@ async function loadAutodriveRoute(routeName: string): Promise<AutodriveRoute> {
 }
 
 function findBookmarkTaxiId(bookmarkId: BookmarkPose['id'] | null): string | null {
-  if (bookmarkId === 'marine-drive') return 'taxi-marine-drive';
-  if (bookmarkId === 'worli') return 'taxi-worli';
+  if (bookmarkId === 'marine-drive-sunset' || bookmarkId === 'marine-drive-night') {
+    return 'taxi-marine-drive';
+  }
+  if (bookmarkId === 'worli-seaface') return 'taxi-worli';
   if (bookmarkId === 'csmt') return 'taxi-csmt';
-  if (bookmarkId === 'gateway') return 'taxi-gateway';
+  if (bookmarkId === 'gateway' || bookmarkId === 'taj') return 'taxi-gateway';
   return null;
 }
 
@@ -150,11 +152,19 @@ function bootstrap(): void {
   const hasExplicitWeather = params.has('weather');
   const initialPresetName = parsePresetName(params.get('preset'));
   const initialPreset = getQualityPreset(initialPresetName);
-  const initialTod = parseTimeOfDay(params.get('tod'), 10.5);
-  const initialColorMode = parseDebugColorMode(params.get('colorMode'));
-  const initialWeather = parseWeatherKind(params.get('weather'));
   const explicitBookmark = parseBookmarkId(params.get('bm'));
   const initialBookmark = explicitBookmark ?? 'gateway';
+  const bmPose = CAMERA_BOOKMARKS[initialBookmark];
+  const initialTod = parseTimeOfDay(
+    params.get('tod'),
+    explicitBookmark ? bmPose.defaultTimeOfDay : 10.5,
+  );
+  const initialColorMode = parseDebugColorMode(params.get('colorMode'));
+  const initialWeather = hasExplicitWeather
+    ? parseWeatherKind(params.get('weather'))
+    : explicitBookmark
+      ? bmPose.defaultWeather
+      : parseWeatherKind(params.get('weather'));
   const autodriveParam = params.get('autodrive')?.trim() ?? null;
   const modeParam = params.get('mode')?.trim() ?? null;
   const bypassTitle = shouldBypassTitleScreen(window.location.search);
@@ -185,7 +195,7 @@ function bootstrap(): void {
   const sceneHandle = createWorldScene(container, initialPreset);
   sceneHandle.setTimeOfDay(initialTod);
   sceneHandle.setDebugColorMode(initialColorMode);
-  sceneHandle.weather.setWeather(initialWeather, hasExplicitWeather);
+  sceneHandle.weather.setWeather(initialWeather, hasExplicitWeather || explicitBookmark !== null);
   sceneHandle.weather.setQualityPreset(initialPreset.name);
   sceneHandle.weather.setReducedLightning(readSavedReduceFlashes());
   sceneHandle.applyBookmark(initialBookmark);

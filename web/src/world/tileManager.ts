@@ -334,6 +334,7 @@ interface OwnedLodResources {
   readonly instancedMeshes: THREE.InstancedMesh[];
   readonly macroTexture: THREE.Texture | null;
   readonly estimatedBytes: number;
+  readonly textureBytes: number;
 }
 
 interface UploadJob {
@@ -523,6 +524,9 @@ function buildGeometryFromPrimitive(prim: DecodedPrimitive): THREE.BufferGeometr
   if (prim.heightSource) {
     geometry.setAttribute('_HEIGHT_SOURCE', new THREE.BufferAttribute(prim.heightSource, 1));
   }
+  for (const [attrName, extra] of Object.entries(prim.extraAttributes)) {
+    geometry.setAttribute(attrName, new THREE.BufferAttribute(extra.data, extra.itemSize));
+  }
   if (prim.indices) {
     geometry.setIndex(new THREE.BufferAttribute(prim.indices, 1));
   }
@@ -590,6 +594,7 @@ export class TileManager implements TileLifecycleEvents {
   private evictedCount = 0;
   private loadedTileCount = 0;
   private gpuEstimatedBytes = 0;
+  private gpuTextureBytes = 0;
   private lastDecodeMs = 0;
   private lastUploadMs = 0;
 
@@ -684,6 +689,7 @@ export class TileManager implements TileLifecycleEvents {
       lastDecodeMs: this.lastDecodeMs,
       lastUploadMs: this.lastUploadMs,
       gpuEstimatedMb: this.gpuEstimatedBytes / (1024 * 1024),
+      gpuTextureMb: this.gpuTextureBytes / (1024 * 1024),
       manifestHash: this.manifest?.content_hash ?? '',
       firstTileMs: this.firstTileMs,
     };
@@ -873,6 +879,7 @@ export class TileManager implements TileLifecycleEvents {
     this.loadingCount = 0;
     this.queuedCount = 0;
     this.gpuEstimatedBytes = 0;
+    this.gpuTextureBytes = 0;
     this.decoder.dispose();
     if (this.headlessSharedMaterial) {
       this.headlessSharedMaterial.dispose();
@@ -1139,7 +1146,8 @@ export class TileManager implements TileLifecycleEvents {
     group.name = `lod_${payload.lod}_t_${this.allTiles[payload.tileIndex]!.entry.tx}_${this.allTiles[payload.tileIndex]!.entry.tz}`;
     const geometries: THREE.BufferGeometry[] = [];
     const instancedMeshes: THREE.InstancedMesh[] = [];
-    let estimatedBytes = payload.macroTexture ? estimateTextureBytes(payload.macroTexture) : 0;
+    const textureBytes = payload.macroTexture ? estimateTextureBytes(payload.macroTexture) : 0;
+    let estimatedBytes = textureBytes;
 
     const lodResources: OwnedLodResources = {
       group,
@@ -1149,6 +1157,7 @@ export class TileManager implements TileLifecycleEvents {
       get estimatedBytes() {
         return estimatedBytes;
       },
+      textureBytes,
     };
 
     const tile = this.allTiles[payload.tileIndex]!;
@@ -1248,6 +1257,10 @@ export class TileManager implements TileLifecycleEvents {
           0,
           this.gpuEstimatedBytes - tile.activeResources.estimatedBytes,
         );
+        this.gpuTextureBytes = Math.max(
+          0,
+          this.gpuTextureBytes - tile.activeResources.textureBytes,
+        );
         tile.root.remove(tile.activeResources.group);
         disposeLodResources(tile.activeResources);
       } else {
@@ -1261,6 +1274,7 @@ export class TileManager implements TileLifecycleEvents {
       tile.lastUsedFrame = this.frameCounter;
       tile.root.add(job.lodResources.group);
       this.gpuEstimatedBytes += job.lodResources.estimatedBytes;
+      this.gpuTextureBytes += job.lodResources.textureBytes;
 
       if (this.firstTileMs === null) {
         this.firstTileMs = performance.now() - this.initStartMs;
@@ -1325,6 +1339,10 @@ export class TileManager implements TileLifecycleEvents {
         this.gpuEstimatedBytes = Math.max(
           0,
           this.gpuEstimatedBytes - victim.activeResources.estimatedBytes,
+        );
+        this.gpuTextureBytes = Math.max(
+          0,
+          this.gpuTextureBytes - victim.activeResources.textureBytes,
         );
         victim.root.remove(victim.activeResources.group);
         disposeLodResources(victim.activeResources);

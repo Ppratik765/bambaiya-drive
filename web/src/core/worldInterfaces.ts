@@ -17,11 +17,29 @@ export type DebugColorMode = 'normal' | 'archetype' | 'height_source';
 
 export type WeatherKind = 'clear' | 'haze' | 'mist' | 'overcast' | 'drizzle' | 'rain' | 'monsoon';
 
+export type HeroBookmarkId =
+  | 'gateway'
+  | 'taj'
+  | 'csmt'
+  | 'rajabai-highcourt'
+  | 'flora-fountain'
+  | 'oval-maidan'
+  | 'marine-drive-sunset'
+  | 'marine-drive-night'
+  | 'queens-necklace'
+  | 'haji-ali'
+  | 'worli-seaface'
+  | 'wankhede'
+  | 'racecourse'
+  | 'kemps-flyover';
+
 export interface BookmarkPose {
-  readonly id: 'gateway' | 'marine-drive' | 'worli' | 'csmt';
+  readonly id: HeroBookmarkId;
   readonly label: string;
   readonly position: readonly [number, number, number];
   readonly lookAt: readonly [number, number, number];
+  readonly defaultTimeOfDay: number;
+  readonly defaultWeather: WeatherKind;
 }
 
 export interface InstanceBufferData {
@@ -72,6 +90,7 @@ export interface TileStreamStats {
   readonly lastDecodeMs: number;
   readonly lastUploadMs: number;
   readonly gpuEstimatedMb: number;
+  readonly gpuTextureMb: number;
   readonly manifestHash: string;
   readonly firstTileMs: number | null;
 }

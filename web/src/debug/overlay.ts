@@ -101,6 +101,7 @@ export function createDebugOverlay(container: HTMLElement): DebugOverlayHandle {
     }
 
     const gpuMb = streamStats ? streamStats.gpuEstimatedMb.toFixed(1) : '0.0';
+    const texMb = streamStats ? streamStats.gpuTextureMb.toFixed(1) : '0.0';
     const tilesLine = streamStats
       ? `Tiles: ${streamStats.loadedTiles} loaded | ${streamStats.loadingTiles} loading | ${streamStats.evictedTiles} evicted | q=${streamStats.queueLength}\n` +
         `Decode/Upload: ${streamStats.lastDecodeMs.toFixed(2)} ms / ${streamStats.lastUploadMs.toFixed(2)} ms | 1st=${streamStats.firstTileMs !== null ? `${streamStats.firstTileMs.toFixed(0)}ms` : '...'}`
@@ -111,7 +112,7 @@ export function createDebugOverlay(container: HTMLElement): DebugOverlayHandle {
       `${benchLine}\n` +
       `FPS: ${fps.toFixed(1)} | Frame: ${smoothedMs.toFixed(2)} ms\n` +
       `Draws: ${renderer.info.render.calls} / 1500 | Tris: ${renderer.info.render.triangles} / 3M\n` +
-      `GPU info: ${renderer.info.memory.geometries} geom, ${renderer.info.memory.textures} tex (${gpuMb} MB)\n` +
+      `GPU info: ${renderer.info.memory.geometries} geom, ${renderer.info.memory.textures} tex (${gpuMb} MB total, ${texMb} MB tex)\n` +
       `${tilesLine}\n` +
       `JS heap: ${heapText}\n` +
       `Pos: (${camera.position.x.toFixed(1)}, ${camera.position.y.toFixed(1)}, ${camera.position.z.toFixed(1)}) m | Tile (${tile.tx}, ${tile.tz})`;

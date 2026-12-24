@@ -153,6 +153,7 @@ function makeMockDecoder(): TileDecodeService {
               buildingHeight: new Float32Array([20, 20, 20]),
               buildingSeed: new Float32Array([0.25, 0.25, 0.25]),
               heightSource: new Float32Array([3, 3, 3]),
+              extraAttributes: {},
               indices: new Uint16Array([0, 1, 2]),
             },
           ],

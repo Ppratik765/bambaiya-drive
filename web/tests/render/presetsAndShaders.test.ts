@@ -224,7 +224,9 @@ describe('QualityPreset application and URL helpers', () => {
     expect(parseTimeOfDay('26.5')).toBeCloseTo(2.5, 5);
     expect(parseTimeOfDay('bad', 10.5)).toBe(10.5);
 
-    expect(parseBookmarkId('marine-drive')).toBe('marine-drive');
+    expect(parseBookmarkId('marine-drive')).toBe('marine-drive-sunset');
+    expect(parseBookmarkId('worli')).toBe('worli-seaface');
+    expect(parseBookmarkId('queens-necklace')).toBe('queens-necklace');
     expect(parseBookmarkId('invalid')).toBeNull();
 
     expect(formatTimeOfDay(10.5)).toBe('10:30');

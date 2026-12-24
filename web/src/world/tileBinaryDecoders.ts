@@ -49,6 +49,11 @@ export interface MeshoptDecodeAdapter {
   ) => void;
 }
 
+export interface ExtraVertexAttribute {
+  readonly itemSize: number;
+  readonly data: Float32Array;
+}
+
 export interface DecodedPrimitive {
   readonly nodeName: string;
   readonly materialName: string | null;
@@ -62,8 +67,20 @@ export interface DecodedPrimitive {
   readonly buildingHeight: Float32Array | null;
   readonly buildingSeed: Float32Array | null;
   readonly heightSource: Float32Array | null;
+  readonly extraAttributes: Readonly<Record<string, ExtraVertexAttribute>>;
   readonly indices: Uint16Array | Uint32Array | null;
 }
+
+const KNOWN_BUILDING_ATTRIBUTES = new Set([
+  'POSITION',
+  'NORMAL',
+  'TEXCOORD_0',
+  '_ARCHETYPE_ID',
+  '_ROOF_ID',
+  '_BUILDING_HEIGHT',
+  '_BUILDING_SEED',
+  '_HEIGHT_SOURCE',
+]);
 
 export interface DecodedGlbResult {
   readonly primitives: DecodedPrimitive[];
@@ -877,6 +894,34 @@ export async function parseGlbBuffer(
               )
             : null;
 
+        const extraAttributes: Record<string, ExtraVertexAttribute> = {};
+        for (const [attrName, accIdx] of Object.entries(prim.attributes)) {
+          if (KNOWN_BUILDING_ATTRIBUTES.has(attrName)) {
+            continue;
+          }
+          if (!attrName.startsWith('_') && attrName !== 'COLOR_0') {
+            continue;
+          }
+          const acc = accessors[accIdx];
+          if (!acc) {
+            continue;
+          }
+          const itemSize = TYPE_COMPONENTS[acc.type];
+          if (!itemSize || itemSize > 4) {
+            continue;
+          }
+          const data = await readFloatAccessor(
+            accIdx,
+            itemSize,
+            accessors,
+            bufferViews,
+            binChunk,
+            bvCache,
+            meshopt,
+          );
+          extraAttributes[attrName] = { itemSize, data };
+        }
+
         const indices =
           prim.indices !== undefined
             ? await readIndicesAccessor(
@@ -913,6 +958,7 @@ export async function parseGlbBuffer(
           buildingHeight,
           buildingSeed,
           heightSource,
+          extraAttributes,
           indices,
         });
       }
@@ -983,6 +1029,9 @@ export function collectGlbTransferables(result: DecodedGlbResult): ArrayBuffer[]
     addTransferableBuffer(buffers, prim.buildingHeight);
     addTransferableBuffer(buffers, prim.buildingSeed);
     addTransferableBuffer(buffers, prim.heightSource);
+    for (const extra of Object.values(prim.extraAttributes)) {
+      addTransferableBuffer(buffers, extra.data);
+    }
     addTransferableBuffer(buffers, prim.indices);
   }
   if (result.colliderData) {

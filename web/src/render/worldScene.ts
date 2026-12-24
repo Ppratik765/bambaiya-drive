@@ -108,9 +108,22 @@ export function parseTimeOfDay(raw: string | null, fallback = 10.5): number {
   return ((num % 24) + 24) % 24;
 }
 
+const BOOKMARK_ALIASES: Readonly<Record<string, BookmarkPose['id']>> = {
+  'marine-drive': 'marine-drive-sunset',
+  worli: 'worli-seaface',
+};
+
 export function parseBookmarkId(raw: string | null): BookmarkPose['id'] | null {
-  if (raw === 'gateway' || raw === 'marine-drive' || raw === 'worli' || raw === 'csmt') {
-    return raw;
+  if (!raw) {
+    return null;
+  }
+  const key = raw.trim().toLowerCase();
+  const aliased = BOOKMARK_ALIASES[key];
+  if (aliased) {
+    return aliased;
+  }
+  if (key in CAMERA_BOOKMARKS) {
+    return key as BookmarkPose['id'];
   }
   return null;
 }

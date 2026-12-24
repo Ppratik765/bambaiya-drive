@@ -55,9 +55,19 @@ describe('M2 e2e / fixture smoke invariants', () => {
     expect(MUMBAI_CONFIG.qualityPresets.low.renderScale).toBe(0.75);
     expect(Object.keys(CAMERA_BOOKMARKS).sort()).toEqual([
       'csmt',
+      'flora-fountain',
       'gateway',
-      'marine-drive',
-      'worli',
+      'haji-ali',
+      'kemps-flyover',
+      'marine-drive-night',
+      'marine-drive-sunset',
+      'oval-maidan',
+      'queens-necklace',
+      'racecourse',
+      'rajabai-highcourt',
+      'taj',
+      'wankhede',
+      'worli-seaface',
     ]);
   });
 

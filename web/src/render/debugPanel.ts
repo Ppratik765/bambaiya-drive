@@ -39,7 +39,22 @@ const COLOR_MODES: readonly { readonly id: DebugColorMode; readonly label: strin
   { id: 'archetype', label: 'Archetype' },
   { id: 'height_source', label: 'Height Source' },
 ];
-const BOOKMARK_IDS: readonly BookmarkPose['id'][] = ['gateway', 'marine-drive', 'worli', 'csmt'];
+const BOOKMARK_IDS: readonly BookmarkPose['id'][] = [
+  'gateway',
+  'taj',
+  'csmt',
+  'rajabai-highcourt',
+  'flora-fountain',
+  'oval-maidan',
+  'marine-drive-sunset',
+  'marine-drive-night',
+  'queens-necklace',
+  'haji-ali',
+  'worli-seaface',
+  'wankhede',
+  'racecourse',
+  'kemps-flyover',
+];
 
 export function formatTimeOfDay(hours: number): string {
   const totalMinutes = Math.round((((hours % 24) + 24) % 24) * 60) % (24 * 60);

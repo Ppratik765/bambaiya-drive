@@ -325,6 +325,79 @@ describe('parseGlbBuffer', () => {
     expect(Array.from(decodedPrim.indices!)).toEqual([0, 1, 2]);
   });
 
+  it('passes through additive custom float attributes (_GROUND_CLASS, _GROUND_BLEND)', async () => {
+    const positions = new Float32Array([0, 0, 0, 1, 0, 0, 0, 0, 1]);
+    const groundClass = new Float32Array([2, 2, 3]);
+    const groundBlend = new Float32Array([
+      0.8, 0.2, 0.0, 0.0, 0.7, 0.3, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0,
+    ]);
+    const shoreDist = new Float32Array([12.5, 8.0, 0.0]);
+    const indices = new Uint16Array([0, 1, 2]);
+
+    const chunks = [
+      new Uint8Array(positions.buffer),
+      new Uint8Array(groundClass.buffer),
+      new Uint8Array(groundBlend.buffer),
+      new Uint8Array(shoreDist.buffer),
+      new Uint8Array(indices.buffer),
+    ];
+    const totalBinBytes = chunks.reduce((s, c) => s + c.byteLength, 0);
+    const bin = new Uint8Array(totalBinBytes);
+    const offsets: number[] = [];
+    let cursor = 0;
+    for (const c of chunks) {
+      offsets.push(cursor);
+      bin.set(c, cursor);
+      cursor += c.byteLength;
+    }
+
+    const gltf = {
+      asset: { version: '2.0' },
+      scene: 0,
+      scenes: [{ nodes: [0] }],
+      nodes: [{ name: 'terrain_t_0_0', mesh: 0 }],
+      meshes: [
+        {
+          primitives: [
+            {
+              attributes: {
+                POSITION: 0,
+                _GROUND_CLASS: 1,
+                _GROUND_BLEND: 2,
+                _SHORE_DIST: 3,
+              },
+              indices: 4,
+            },
+          ],
+        },
+      ],
+      accessors: [
+        { bufferView: 0, componentType: 5126, count: 3, type: 'VEC3' },
+        { bufferView: 1, componentType: 5126, count: 3, type: 'SCALAR' },
+        { bufferView: 2, componentType: 5126, count: 3, type: 'VEC4' },
+        { bufferView: 3, componentType: 5126, count: 3, type: 'SCALAR' },
+        { bufferView: 4, componentType: 5123, count: 3, type: 'SCALAR' },
+      ],
+      bufferViews: chunks.map((c, idx) => ({
+        buffer: 0,
+        byteOffset: offsets[idx],
+        byteLength: c.byteLength,
+      })),
+    };
+
+    const glb = buildMinimalGlb(gltf, bin);
+    const decoded = await parseGlbBuffer(glb);
+    expect(decoded.primitives).toHaveLength(1);
+    const prim = decoded.primitives[0]!;
+    expect(prim.extraAttributes._GROUND_CLASS?.itemSize).toBe(1);
+    expect(Array.from(prim.extraAttributes._GROUND_CLASS!.data)).toEqual([2, 2, 3]);
+    expect(prim.extraAttributes._GROUND_BLEND?.itemSize).toBe(4);
+    expect(prim.extraAttributes._GROUND_BLEND!.data.length).toBe(12);
+    expect(prim.extraAttributes._GROUND_BLEND!.data[0]).toBeCloseTo(0.8, 5);
+    expect(prim.extraAttributes._SHORE_DIST?.itemSize).toBe(1);
+    expect(Array.from(prim.extraAttributes._SHORE_DIST!.data)).toEqual([12.5, 8.0, 0.0]);
+  });
+
   it('rejects malformed GLB buffers', async () => {
     await expect(parseGlbBuffer(new ArrayBuffer(4))).rejects.toThrow(/at least 12 bytes/);
 
