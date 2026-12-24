@@ -261,9 +261,91 @@ PHASE B ACCEPTANCE
 
 ---
 
-## M4: Radio and audio (single agent, independent of the world)
+## M4 + M5 + M6-lite combined: fix pass, radio, map/HUD/weather, traffic and pedestrians, deploy kit = PLAYABLE ALPHA (one swarm, three phases)
 
-This touches only radio/audio files, so it can run in a second chat at the same time as the swarm without conflicts, or afterwards. It is a normal single-agent run (no `/swarm`), which costs far less quota.
+Run only after M3 is reviewed (it is). Roadmap this prompt closes: after it, the game is a shareable, playable alpha. The remaining milestones (M7 art pass, M8 performance/delivery, M9 polish/content, M10 launch) turn it into the polished, realistic game.
+
+Quota: each phase ends with a mandatory gate. Launch only after a 5-hour quota refresh, and resume the same prompt after each refresh (tell the coordinator which tag is already set).
+
+```
+/swarm
+Milestones M4 + M5 + M6-lite in one run, three phases. Phase A = visual fix pass + radio and audio. Phase B = map, HUD, time of day, weather, settings, title/loading/pause flow. Phase C = traffic, pedestrians, deploy kit. Result: a playable alpha.
+Read AGENTS.md, docs/PLAN.md (sections 3, 4.6, 8, 9, 10, 11), docs/status/M2.md, docs/status/M3.md, docs/status/M1_5.md, docs/questions.md, docs/reports/realism.md, docs/reports/m2-screens/ and docs/reports/m3-screens/ (LOOK at the PNGs), all ADRs, contracts/ (frozen), and the "M4: Radio and audio" block further down in docs/SWARM_PROMPTS.md (that is the radio worker's detailed spec) first. If a contract blocks you write to docs/questions.md and record the deviation in an ADR.
+
+TEAM: 2 workers per phase + `verifier` + coordinator + monitor. Workers are re-briefed at each phase (they keep their context, no new agents): `fixer` -> `map` -> `traffic`; `radio` -> `ui` -> `peds-deploy`. Separate git worktree and branch per agent (swarm/m456-<name>), as before.
+SHARED FILES: only the coordinator edits web/src/main.ts, web/package.json, pnpm-lock.yaml, Makefile, pipeline/pyproject.toml and uv.lock. Each worker exposes an `init(ctx)` entry point plus a short README of its public API in its own folder; the coordinator wires them into main.ts. Workers ask for dependencies on the board.
+ENVIRONMENT: Windows, 7.7 GB RAM, Intel Iris Plus iGPU. cross-shell commands, pathlib, WASM/npm tools over native binaries. Low preset must hold p50 >= 45 fps (>= 40 while driving with traffic), p95 < 33 ms.
+CONTENT RULES: no "GTA" anywhere. No violence: pedestrians and traffic never get run over, hurt or ragdolled; on contact they brake, sidestep or stop. No political or religious jokes; fictional brands only on hoardings. Neutral typographic radio discs (use_logos=false).
+
+PHASE A: FIX PASS + RADIO (tag `m4-complete`, status docs/status/M4.md)
+
+Worker `fixer` (owns pipeline/src/sb_pipeline/tiler/**, pipeline/src/sb_pipeline/cleanup/** (new), pipeline/tests/tiler/**, pipeline/tests/cleanup/**, pipeline/make/tiler.mk, web/src/render/**, web/tests/render/**, docs/reports/**)
+The M2/M3 screenshots show the real problems. Fix them at BAKE time (do not re-run the M1 extractors, do not edit contracts):
+1. Coastline z-fighting: terrain inside water.parquet sea polygons must be depressed below the y = 0 sea plane (ramp from 0 at the shoreline to about -1.5 m over 20 m, never above 0.0 on land). Hide or drop submerged terrain faces that are fully under water. Verify at Gateway (~18.922 N, 72.835 E) and Marine Drive (~18.944 N, 72.821 E).
+2. Road ribbon / terrain wedges (visible as sand-coloured shards across the road in gateway-chase.png and marine-drive-chase.png): flatten the terrain under each road corridor (road width + about 1.5 m each side) to the road profile minus 0.10 m, blend into surrounding terrain over about 4 m, add a small constant offset (+0.04 m) and polygonOffset to road, marking and sidewalk materials, and make sure sidewalks sit above the carriageway by a consistent kerb height. Measure and report max residual between road surface and terrain under the corridor.
+3. Data clean-up at bake time via a new `cleanup` package (deterministic, logged counts per rule in docs/reports/cleanup.md): drop buildings whose footprint overlaps a road carriageway polygon by more than 40% of footprint area (never drop landmark-linked buildings; clip instead), clip the rest at the kerb; drop trees inside road corridors (+1 m); drop lamps inside building footprints; cap building heights above 120 m outside the Nariman Point, Worli and Lower Parel high-rise zones to a zone-appropriate heuristic and cap everything at 320 m, logging every capped id with coordinates (the known 500 m outlier near 18.959176 N, 72.838271 E must go). Re-bake the fixture and the full world.
+4. Taxi wheel/kerb clipping at the Gateway parked taxi: lower the spawn offset or move the spawn to the roadgraph lane centre, whichever the data supports.
+5. Build a before/after screenshot set for the same 6 views as m2-screens and m3-screens (docs/reports/m4-screens/) and review them yourself against these criteria: no sand wedges across roads, no coast flicker, no floating or buried roads, buildings no longer inside carriageways.
+
+Worker `radio` (owns web/src/radio/**, web/src/audio/**, web/src/ui/radio/**, web/tests/radio/**, web/tests/audio/**, scripts/stations/**, web/public/stations.json, docs/reports/stations.md, docs/decisions/ADR-0007-*.md, assets/ASSETS.md (append))
+Implement every requirement in the "M4: Radio and audio" block of docs/SWARM_PROMPTS.md (wheel on hold Q, N next, TAB volume, stations.json with kill-switch and cors flags, stream manager with HLS/AAC/MP3 and reconnect, validator CLI, WebAudio engine, `?radio-demo`, tests). Work on your swarm branch, not a separate `m4-radio-audio` branch. Additionally:
+- Integrate with driving through a tiny interface: add a minimal hook in web/src/vehicles/vehicleController.ts that calls audio.setEngine(rpm, load), audio.horn() (replacing the placeholder synth horn), audio.setInterior(true) when the camera is hood or chase-inside (hood), and tire-skid/handbrake noise. List the edit in the status file.
+- Ambient bed: sea near the waterfront, distant traffic everywhere, with a mix function the weather system can drive (rain loop synthesized from filtered noise, thunder one-shot synthesized).
+- If fewer than 6 Mumbai FM streams validate over HTTPS, add Creative-Commons/independent stations to reach at least 8 total playable stations, and say exactly which could not be validated.
+
+Verifier: Phase A checks = `make verify`; e2e on fixture and full world; screenshot diff of the 6 views before/after (post the PNG paths); radio demo Playwright test; bundle budget (main JS gzip under 600 KB; hls.js and Rapier stay lazy); `node scripts/verify/soak-m3.mjs --mode=bench --world=world --preset=low --duration=30 --assert-perf`.
+
+PHASE A ACCEPTANCE: all of the above with command output; docs/reports/cleanup.md with counts; stations report; docs/status/M4.md; tag `m4-complete`.
+PHASE GATE A (coordinator, mandatory): if less than 30% quota remains, STOP after tagging, push, print "PHASE A DONE, resume Phase B after quota refresh".
+
+PHASE B: MAP, HUD, TIME, WEATHER, SETTINGS, GAME FLOW (tag `m5-complete`, status docs/status/M5.md)
+
+Worker `map` (= `fixer`) (owns pipeline/src/sb_pipeline/tiler/map_export.py, web/src/map/**, web/tests/map/**, web/public/map/**)
+1. Bake-time export of a compact vector map from the existing layers: roads by class with names (name, name:hi, name:mr when present), water, parks/maidans, railways, building blocks simplified for the full map, place labels (areas.yaml neighbourhoods first, then Overture places ranked by importance, landmarks always), as tiles or one file under 3 MB gzip for the v1 slice.
+2. Canvas 2D renderer: rotating minimap (heading up, fixed north marker, current road or neighbourhood name, player arrow, waypoint marker, route polyline, nearby traffic dots later), full-screen map (key M) with pan, zoom, landmarks, neighbourhood labels, a coordinate readout.
+3. Waypoint and routing: click on the full map to set a waypoint (Del or right click clears); route on the left-hand roadgraph with turn restrictions (A* or Dijkstra over the existing roadgraph chunks, loaded lazily); route drawn on the minimap, a distance and ETA readout, a next-turn arrow in the HUD, automatic re-route when off route. "Travel" button teleports the player (vehicle included) to the waypoint if reachable, snapped to a left lane; also a "teleport to landmark" list. Reuse the AutodriveController code path where sensible (a "taxi, take me there" auto-drive toggle is welcome but optional).
+4. Tests: routing correctness on the fixture (left-hand lanes, no illegal turns), snap-to-road, minimap projection maths, map file size budget.
+
+Worker `ui` (= `radio`) (owns web/src/ui/** except web/src/ui/radio/**, web/src/settings/**, web/src/game/** (new), web/src/weather/**, web/tests/ui/**, web/tests/weather/**, web/tests/settings/**, web/tests/game/**)
+1. Game flow in plain TypeScript + DOM/CSS: loading screen with real tile progress and a tip line; title screen (Play, Settings, Credits); pause menu (Esc: resume, settings, respawn, teleport, quit to title); first-run controls card; spawn flow: player starts in the taxi at the Gateway of India; R respawns on the nearest road; handle losing pointer lock gracefully.
+2. HUD: speed, gear-less taxi, current street/neighbourhood, a world clock, waypoint distance/ETA, interaction prompts. Keep the existing debug overlay behind the backtick key; hidden by default in release builds (`?debug` shows it).
+3. Time of day: the clock advances (default 1 real minute = 10 game minutes, configurable, pausable), controlled through the existing sky uniform; settings for start time. Headlights auto-on at night already exist; street lamps and emissive windows switch with the same uniform.
+4. Weather: clear, overcast, drizzle, monsoon rain (heavy), mist, with lightning flashes (rate-capped, no strobing: at most 1 flash per 4 s, add a "reduce flashes" accessibility setting on by default). Rain particles (GPU points or instanced streaks, count scaled by preset), wetness uniform on roads and buildings, puddle sheen, reduced fog distance, wiper-free; drive the rain loop and thunder from the audio engine's ambient mix. A weather schedule option ("Mumbai monsoon mode": random transitions).
+5. Settings with persistence (localStorage in try/catch): master/music/sfx/ambient volumes, quality preset with an "Auto" that benchmarks 3 s at load and picks Low/Medium, render scale, mouse sensitivity, invert, field of view, units km/h only for now, key remapping for all actions (conflict detection, reset to defaults), reduce flashes, reduce motion. A string table `web/src/game/strings.en.ts` for all UI text (Hindi/Marathi/Hinglish come in M9).
+6. Credits and attribution page generated at build time from data/SOURCES.yaml plus a static OpenStreetMap, Overture, Copernicus, Sentinel-2, Meta/WRI attribution block (licences as recorded in SOURCES.yaml). Reachable from the title screen and pause menu. This is a legal requirement for public hosting.
+7. Tests: settings persistence and migration, key remap conflicts, clock maths, weather state machine, flash rate cap, a Playwright playthrough up to the title screen and Play.
+
+Verifier: Phase B checks = Playwright full flow (title -> Play -> drive 10 s -> open map -> set waypoint -> route visible -> pause -> change a setting -> reload -> setting persisted -> rain on -> thunder cap respected), plus the performance gates.
+PHASE B ACCEPTANCE: docs/status/M5.md, `make verify` exit 0, Low preset p50 >= 45 fps free-fly and >= 40 driving in monsoon rain, screenshots of title, loading, map, minimap with route, rain at Marine Drive at sunset (docs/reports/m5-screens/). Tag `m5-complete`.
+PHASE GATE B (mandatory): if less than 30% quota remains, STOP, push, print "PHASE B DONE, resume Phase C after quota refresh".
+
+PHASE C: LIFE (traffic, pedestrians) + DEPLOY KIT (tag `m6-complete`, status docs/status/M6.md)
+
+Worker `traffic` (= `map`, it already knows the roadgraph) (owns web/src/traffic/**, web/tests/traffic/**)
+1. Ambient traffic on the left-hand lane roadgraph, spawned in a ring around the player (about 120 to 350 m, behind and ahead, outside the camera frustum when possible) and despawned beyond it. Car-following (IDM style), lane following with lookahead, speed per edge, stop at signals and stop lines, yield at junctions without signals by simple priority rules, lane changes optional. Budgets: Low 40 vehicles, Medium 80, High 140.
+2. Vehicle types (procedural placeholder meshes behind the existing VehicleModel interface, instanced where possible): kaali-peeli taxis (majority), private cars (a few simple body variants with colour variation), BEST-style red buses (a few), scooters/motorbikes (a few). No auto-rickshaws in South Mumbai.
+3. Physics interplay: only vehicles within the physics radius get kinematic Rapier bodies so the player can bump into them; beyond that they are pure kinematic along the lane. Contact makes AI vehicles brake and honk (audio horn, rate-limited). A player-vs-traffic bump must not launch either vehicle.
+4. Signals: use the roadgraph signals (541 in M1); simple two- or three-phase cycles with visible signal heads (instanced), and make the AI respect them. The player is not forced to stop.
+5. Tests: no vehicle ever drives on the wrong side (assert lane_index and direction), spacing never below a minimum gap in a 5-minute headless simulation, despawn/spawn leak test, budget test.
+
+Worker `peds-deploy` (= `ui`) (owns web/src/pedestrians/**, web/tests/pedestrians/**, scripts/deploy/**, docs/DEPLOY.md, web/public/_headers, web/vite.config.ts only for the deploy-related bits)
+1. Pedestrians: instanced low-poly figures (3 to 4 variations, colour variation, simple walk cycle via vertex animation or a two-pose swing) walking along sidewalks, density by neighbourhood (high around CSMT, Fort and Colaba Causeway, lower on Marine Drive evenings, a few on the promenade at sunset), crossing at marked crossings when the signal allows or the road is clear, stopping or sidestepping when a vehicle approaches (no collisions with injury; they never block the player permanently). Budgets: Low 60, Medium 120, High 200.
+2. Sidewalk and crossing data: derive walkable polylines from the baked road data (sidewalk offset lines and crossing nodes); no new extractor if the roadgraph has crossings (175 in M1).
+3. Deploy kit (do NOT deploy; produce everything and test it locally): world base URL via `?world=<url>` and `VITE_WORLD_BASE_URL`; content-hashed tile paths and immutable cache headers (web/public/_headers for the shell); script scripts/deploy/upload-world.mjs for an S3-compatible bucket (Cloudflare R2 documented) with dry-run, resume and checksum verification, plus the CORS rules JSON the bucket needs; docs/DEPLOY.md with exact step-by-step commands for the user (R2 bucket, custom domain, Pages/Vercel for the shell, environment variables, how to rollback, how to flip the radio kill-switch). Test the full flow locally by serving the baked world from a second origin with CORS (`scripts/deploy/serve-world-cors.mjs`) and loading the game from `vite preview` against it. Report first-visit download size for the start view and the cached-load time.
+4. Add a "Share/Report an issue" footer link on the credits page (placeholder URL read from config).
+5. Tests: pedestrians never inside buildings, density budgets, upload script dry-run, base URL switching.
+
+Verifier: Phase C checks = a 5-minute headless playthrough on the full world with traffic and pedestrians in clear weather and in monsoon rain (no console errors, p50 >= 40 fps at Low, geometries/textures stable, no wrong-way traffic, no pedestrian inside a building, 0 tunnelling); a final end-to-end script `scripts/verify/playthrough.mjs` for the whole alpha flow; bundle budget; load-from-second-origin test; screenshot gallery (docs/reports/m6-screens/) including traffic at Marine Drive, pedestrians at Gateway, rain, night.
+PHASE C ACCEPTANCE: `make verify` exit 0; `node scripts/verify/playthrough.mjs` exit 0; docs/status/M6.md with all numbers and a candid list of visual weaknesses for the M7 art pass; tag `m6-complete`; docs/ALPHA.md with a 10-line "how to run and what to expect" for testers.
+
+All questions on product, legal or contract matters go to docs/questions.md; do not decide them.
+```
+
+---
+
+## M4 reference spec: Radio and audio (used by the radio worker above; can also run alone as a single agent)
+
+This touches only radio/audio files, so it can run in a second chat at the same time as the swarm without conflicts, or afterwards. As a standalone run it is a normal single-agent run (no `/swarm`), which costs far less quota. If you run it inside the combined swarm above, do not also run it standalone.
 
 ```
 You are working on "Bambaiya Drive". Read AGENTS.md, docs/PLAN.md sections 3.2, 9 and 10, docs/status/M0.md and docs/questions.md first. This is milestone M4: radio wheel, stream manager, stations validator and audio engine. Work on your own branch `m4-radio-audio` and ONLY touch: web/src/radio/**, web/src/audio/**, web/src/ui/radio/**, web/tests/radio/**, web/tests/audio/**, scripts/stations/**, web/public/stations.json, docs/decisions/ADR-0006-*.md, docs/reports/stations.md, assets/ASSETS.md (append only). If you need a change elsewhere (main.ts wiring, package.json), keep it minimal and list it in the status file. The world/physics/render code is being changed by another agent on another branch: do not edit it.
@@ -285,7 +367,7 @@ ACCEPTANCE
 
 ---
 
-## M5 to M11: briefs (exact prompts come after M3)
+## M5 to M11: briefs (M5 and M6 are now covered by the combined M4+M5+M6-lite prompt above; rows kept for reference. Exact prompts for M7 onward come after the alpha)
 
 I will write each prompt after seeing the repo and the latest status file.
 
