@@ -32,36 +32,100 @@ float hash31(vec3 p) {
   return fract((p.x + p.y) * p.z);
 }
 
+float hash21(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+float skyNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+    mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}
+
+float skyFbm(vec2 p) {
+  float v = 0.0;
+  float a = 0.5;
+  mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+  for (int i = 0; i < 4; i++) {
+    v += a * skyNoise(p);
+    p = rot * p * 2.06 + vec2(13.1, 7.7);
+    a *= 0.5;
+  }
+  return v;
+}
+
 void main() {
   vec3 dir = normalize(vWorldDirection);
   float h = clamp(dir.y, -1.0, 1.0);
 
-  vec3 skyCol = mix(uHorizonColor, uZenithColor, pow(max(h, 0.0), 0.52));
+  // Smooth gradient from zenith to horizon (no flat band seam at h=0)
+  float upperT = pow(max(h, 0.0), 0.46);
+  vec3 skyCol = mix(uHorizonColor, uZenithColor, upperT);
   if (h < 0.0) {
-    skyCol = mix(uHorizonColor, uGroundColor, pow(-h, 0.45));
+    skyCol = mix(uHorizonColor, uGroundColor, smoothstep(0.0, 0.35, -h));
   }
 
-  // Sun glow + Marine Drive golden/amber western horizon scatter
-  float sunDot = max(dot(dir, normalize(uSunDir)), 0.0);
-  float horizonBand = exp(-abs(h) * 6.5);
-  float mieGlow = pow(sunDot, 7.0) * (0.28 + 0.72 * uSunsetFactor) * (1.0 - 0.65 * uCloudCover);
-  float wideSunset = pow(sunDot, 2.2) * horizonBand * uSunsetFactor * 0.65;
-  vec3 sunsetTint = mix(vec3(1.0, 0.68, 0.30), vec3(1.0, 0.38, 0.12), uSunsetFactor);
-  skyCol += sunsetTint * (mieGlow + wideSunset) * (1.0 - uNightFactor * 0.85);
+  // Richer Mumbai golden/rose sunset & sunrise atmospheric belt
+  vec3 sunN = normalize(uSunDir);
+  float sunDot = max(dot(dir, sunN), 0.0);
+  float horizonBelt = exp(-abs(h) * 5.2);
+  float midRoseBelt = exp(-pow((h - 0.14) / 0.16, 2.0));
+  float mieGlow = pow(sunDot, 7.5) * (0.28 + 0.85 * uSunsetFactor) * (1.0 - 0.60 * uCloudCover);
+  float wideSunset = pow(sunDot, 1.8) * horizonBelt * uSunsetFactor * 0.78;
+  vec3 amberTint = mix(vec3(1.0, 0.74, 0.38), vec3(1.0, 0.42, 0.14), uSunsetFactor);
+  vec3 roseTint = vec3(0.92, 0.38, 0.42) * midRoseBelt * uSunsetFactor * (0.25 + 0.45 * pow(sunDot, 1.2));
+  skyCol += (amberTint * (mieGlow + wideSunset) + roseTint) * (1.0 - uNightFactor * 0.85);
 
-  // Crisp solar disc above horizon
-  float sunVisibility = smoothstep(-0.04, 0.03, uSunDir.y) * (1.0 - 0.85 * uCloudCover);
-  float sunDisc = smoothstep(0.9986, 0.99945, sunDot) * smoothstep(-0.02, 0.02, h);
-  skyCol += uSunColor * sunDisc * 3.2 * sunVisibility;
+  // Warm city sky-glow near the horizon at night (keeps city silhouette readable)
+  float nightCityGlow = exp(-max(h, 0.0) * 5.0) * uNightFactor * 0.24;
+  skyCol += vec3(0.55, 0.36, 0.22) * nightCityGlow;
 
-  // Subtle clouds / monsoon haze modulation
-  float cloudBands = sin(dir.x * 5.0 + dir.z * 3.5 + uTimeSec * 0.015) * 0.5 + 0.5;
-  float cloudMask = smoothstep(0.02, 0.45, h) * uCloudCover * (0.2 + 0.35 * cloudBands);
-  vec3 cloudColor = mix(uHorizonColor * 0.95, vec3(0.18, 0.21, 0.27), uNightFactor * 0.85);
-  skyCol = mix(skyCol, cloudColor, cloudMask * 0.65);
+  // Crisp solar disc + tight corona above horizon
+  float sunVisibility = smoothstep(-0.04, 0.03, sunN.y) * (1.0 - 0.85 * uCloudCover);
+  float sunDisc = smoothstep(0.9985, 0.99945, sunDot) * smoothstep(-0.015, 0.015, h);
+  float sunCorona = pow(sunDot, 96.0) * 0.85 * smoothstep(-0.03, 0.03, h);
+  skyCol += uSunColor * (sunDisc * 3.4 + sunCorona) * sunVisibility;
+
+  // Multi-layer drifting procedural clouds (high cirrus + lower sunlit cumulus)
+  if (h > 0.015) {
+    vec2 cloudUv = dir.xz / (h + 0.18);
+    float fadeHoriz = smoothstep(0.015, 0.22, h);
+
+    // Layer 1: high drifting wispy cirrus
+    float cirrus = skyFbm(cloudUv * 0.75 + vec2(uTimeSec * 0.008, uTimeSec * 0.003));
+    float cirrusMask = smoothstep(0.46 - 0.24 * uCloudCover, 0.82, cirrus) * fadeHoriz * (0.22 + 0.35 * uCloudCover);
+
+    // Layer 2: lower soft cumulus
+    float cum = skyFbm(cloudUv * 1.45 + vec2(-uTimeSec * 0.014, uTimeSec * 0.006) + 9.2);
+    float cumCov = clamp(0.18 + uCloudCover * 0.72, 0.0, 1.0);
+    float cumMask = smoothstep(0.66 - cumCov * 0.38, 0.88, cum) * fadeHoriz;
+
+    vec3 dayCloud = vec3(0.95, 0.96, 0.98);
+    vec3 sunsetCloud = mix(vec3(0.96, 0.62, 0.38), vec3(0.66, 0.32, 0.38), 1.0 - pow(sunDot, 0.7));
+    vec3 nightCloud = vec3(0.14, 0.19, 0.30);
+    vec3 monsoonCloud = vec3(0.42, 0.46, 0.52);
+
+    vec3 cloudTint = mix(dayCloud, sunsetCloud, uSunsetFactor * 0.88);
+    cloudTint = mix(cloudTint, monsoonCloud, uCloudCover * 0.62 * (1.0 - uNightFactor));
+    cloudTint = mix(cloudTint, nightCloud, uNightFactor * 0.88);
+
+    // Slight bright silver-gold rim toward the sun/moon
+    float sunRim = pow(sunDot, 4.0) * (1.0 - uNightFactor) * 0.28;
+    cloudTint += amberTint * sunRim;
+
+    skyCol = mix(skyCol, cloudTint * 1.04, cirrusMask * 0.42);
+    skyCol = mix(skyCol, cloudTint, cumMask * (0.38 + 0.42 * uCloudCover));
+  }
 
   // Night stars + moon
-  float starMask = smoothstep(0.04, 0.35, h) * smoothstep(0.35, 0.92, uNightFactor) * (1.0 - uCloudCover);
+  float starMask = smoothstep(0.05, 0.35, h) * smoothstep(0.32, 0.90, uNightFactor) * (1.0 - uCloudCover * 0.9);
   if (starMask > 0.01) {
     vec3 grid = floor(dir * 260.0);
     float starHash = hash31(grid);
@@ -70,15 +134,19 @@ void main() {
       float dist = length(dir - cellCenter) * 260.0;
       float twinkle = 0.65 + 0.35 * sin(uTimeSec * 2.1 + starHash * 100.0);
       float star = smoothstep(0.45, 0.05, dist) * twinkle * starMask;
-      skyCol += vec3(0.85, 0.92, 1.0) * star * 1.1;
+      skyCol += vec3(0.86, 0.93, 1.0) * star * 1.2;
     }
   }
 
   float moonDot = max(dot(dir, normalize(uMoonDir)), 0.0);
-  float moonVis = smoothstep(0.15, 0.75, uNightFactor) * smoothstep(-0.02, 0.05, h) * (1.0 - 0.8 * uCloudCover);
-  float moonDisc = smoothstep(0.99915, 0.99955, moonDot);
-  float moonHalo = pow(moonDot, 42.0) * 0.22;
-  skyCol += vec3(0.76, 0.85, 0.98) * (moonDisc * 1.4 + moonHalo) * moonVis;
+  float moonVis = smoothstep(0.12, 0.72, uNightFactor) * smoothstep(-0.02, 0.05, h) * (1.0 - 0.75 * uCloudCover);
+  float moonDisc = smoothstep(0.99905, 0.99945, moonDot);
+  float moonHalo = pow(moonDot, 36.0) * 0.30;
+  skyCol += vec3(0.80, 0.89, 1.0) * (moonDisc * 1.85 + moonHalo) * moonVis;
+
+  // Seamless aerial horizon haze tie-in with fog color (removes crisp horizontal horizon seam)
+  float aerialHaze = exp(-abs(h) * 14.0);
+  skyCol = mix(skyCol, uHorizonColor, aerialHaze * 0.55);
 
   // Capped monsoon lightning sky flash
   skyCol += vec3(0.65, 0.75, 0.95) * uLightningFlash * (0.35 + 0.65 * smoothstep(0.0, 0.6, h));
@@ -131,22 +199,22 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 // Pre-allocated scratch palette colors to keep computeSkyState zero-allocation
-const DAY_ZENITH = new THREE.Color(0x1c5ea8);
-const SUNSET_ZENITH = new THREE.Color(0x283862);
-const NIGHT_ZENITH = new THREE.Color(0x060b18);
+const DAY_ZENITH = new THREE.Color(0x1b60b0);
+const SUNSET_ZENITH = new THREE.Color(0x28366c);
+const NIGHT_ZENITH = new THREE.Color(0x0c1732);
 const OVERCAST_ZENITH = new THREE.Color(0x4f5d6b);
 
 const DAY_HORIZON = new THREE.Color(0xc9dfee);
-const SUNSET_HORIZON = new THREE.Color(0xf4984c);
-const NIGHT_HORIZON = new THREE.Color(0x101c30);
+const SUNSET_HORIZON = new THREE.Color(0xf69a50);
+const NIGHT_HORIZON = new THREE.Color(0x1f3150);
 const OVERCAST_HORIZON = new THREE.Color(0x7c8a96);
 
 const DAY_GROUND = new THREE.Color(0x2b3340);
-const NIGHT_GROUND = new THREE.Color(0x090d16);
+const NIGHT_GROUND = new THREE.Color(0x121928);
 
 const DAY_SUN = new THREE.Color(0xfff2d8);
 const SUNSET_SUN = new THREE.Color(0xff9438);
-const MOON_LIGHT = new THREE.Color(0x88b0e6);
+const MOON_LIGHT = new THREE.Color(0x9ac0f2);
 
 /**
  * Pure deterministic sky, lighting, and exponential haze calculation (zero allocations).
@@ -209,18 +277,18 @@ export function computeSkyState(
   const daySunVisibility = smoothstep(-0.04, 0.14, sunY);
   const sunStrength =
     (1.1 + 1.35 * daySunVisibility) * daySunVisibility * weather.sunIntensityMultiplier;
-  const moonStrength = 0.42 * nightFactor * (1 - weather.cloudCover * 0.5);
+  const moonStrength = 0.64 * nightFactor * (1 - weather.cloudCover * 0.45);
   out.directionalIntensity = Math.max(sunStrength, moonStrength) + weather.lightningFlash * 1.8;
 
   if (sunStrength < moonStrength) {
     out.sunColor.lerp(MOON_LIGHT, 0.85);
   }
 
-  // Hemisphere lighting
+  // Hemisphere lighting (lifted slightly at night so city skyline & sea stay readable)
   out.hemiSkyColor.copy(out.horizonColor).lerp(out.zenithColor, 0.35);
-  out.hemiGroundColor.copy(out.groundColor).lerp(out.horizonColor, 0.2);
+  out.hemiGroundColor.copy(out.groundColor).lerp(out.horizonColor, 0.25);
   out.hemiIntensity =
-    (0.95 * (1 - nightFactor) + 0.32 * nightFactor) * (1 - weather.cloudCover * 0.25);
+    (0.95 * (1 - nightFactor) + 0.50 * nightFactor) * (1 - weather.cloudCover * 0.22);
 
   // Exponential distance fog calibrated to QualityPreset.drawDistanceM
   const baseFogDensity = 1.55 / Math.max(drawDistanceM, 200);

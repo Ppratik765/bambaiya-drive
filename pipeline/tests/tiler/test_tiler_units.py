@@ -367,8 +367,8 @@ def test_bdin_binary_layout_and_props_warnings(tmp_path: Path) -> None:
     )
     assert any("broken-anchor" in w for w in warnings)
     all_props = [p for recs_list in props_by_tile.values() for p in recs_list]
-    assert len(all_props) >= 4
-    assert all(p.type_id == 2 for p in all_props)
+    assert sum(1 for p in all_props if p.type_id == 2) >= 4
+    assert all(p.type_id in (2, 6) for p in all_props)
 
 
 def test_water_colliders_and_roads_nodes(tmp_path: Path) -> None:

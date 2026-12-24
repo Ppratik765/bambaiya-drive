@@ -47,6 +47,7 @@ PROP_TYPE_IDS: dict[str, int] = {
     "hoarding_small": 3,
     "parked_scooter": 4,
     "traffic_signal_post": 5,
+    "promenade_bollard": 6,
 }
 
 TWO_PI = 2.0 * math.pi
@@ -131,6 +132,75 @@ def _sample_linestring_points(
     return out
 
 
+def _extract_marine_drive_lines(rec: dict[str, Any]) -> list[LineString]:
+    seawall_wkt = rec.get("promenade_seawall_epsg32643_wkt")
+    geom = None
+    if isinstance(seawall_wkt, str) and seawall_wkt.strip():
+        geom = shapely.wkt.loads(seawall_wkt)
+    elif isinstance(rec.get("geometry_epsg32643_wkt"), str):
+        geom = shapely.wkt.loads(rec["geometry_epsg32643_wkt"])
+    if isinstance(geom, LineString):
+        return [geom]
+    if isinstance(geom, MultiLineString):
+        return list(geom.geoms)
+    return []
+
+
+def extract_marine_drive_lamps(
+    landmarks_path: Path | None,
+    *,
+    origin_easting: float,
+    origin_northing: float,
+    tile_size_m: float,
+    sample_ground_y: Any,
+    spacing_m: float = 20.0,
+    inland_offset_m: float = 2.8,
+) -> dict[tuple[int, int], list[InstanceRecord]]:
+    """Generate Queen's Necklace warm-glow lamp row along ``marine-drive-promenade``."""
+    by_tile: dict[tuple[int, int], list[InstanceRecord]] = {}
+    if landmarks_path is None or not landmarks_path.is_file():
+        return by_tile
+
+    raw = json.loads(landmarks_path.read_text(encoding="utf-8"))
+    entries = raw.get("landmarks", []) if isinstance(raw, dict) else []
+    lamp_idx = 0
+    for rec in entries:
+        if not isinstance(rec, dict) or rec.get("resolved") is False:
+            continue
+        if str(rec.get("id") or "") != "marine-drive-promenade":
+            continue
+        for line in _extract_marine_drive_lines(rec):
+            for east, north, yaw in _sample_linestring_points(line, spacing_m=spacing_m):
+                # Offset slightly eastward (inland from Arabian Sea along Back Bay curve)
+                lx_off = math.cos(yaw) * inland_offset_m
+                lz_off = math.sin(yaw) * inland_offset_m
+                # Keep offset toward +x (landward side of Marine Drive)
+                if lx_off < 0.0:
+                    lx_off = -lx_off
+                    lz_off = -lz_off
+                wx, _, wz = utm_to_local(east, north, origin_easting, origin_northing)
+                wx += lx_off
+                wz += lz_off
+                tx, tz = world_to_tile(wx, wz, tile_size_m=tile_size_m)
+                cx = (tx + 0.5) * tile_size_m
+                cz = (tz + 0.5) * tile_size_m
+                seed = stable_seed32(f"queens-necklace:lamp:{lamp_idx}")
+                lamp_idx += 1
+                gy = float(sample_ground_y(origin_easting + wx, origin_northing - wz))
+                by_tile.setdefault((tx, tz), []).append(
+                    InstanceRecord(
+                        x=wx - cx,
+                        y=max(1.5, gy),
+                        z=wz - cz,
+                        yaw=yaw % TWO_PI,
+                        scale=1.18,
+                        type_id=LAMP_TYPE_IDS["marine_drive"],
+                        seed16=seed & 0xFFFF,
+                    )
+                )
+    return by_tile
+
+
 def extract_landmark_and_signal_props(
     landmarks_path: Path | None,
     roadgraph_data: dict[str, Any] | None,
@@ -158,22 +228,11 @@ def extract_landmark_and_signal_props(
                 continue
 
             if lm_id == "marine-drive-promenade":
-                seawall_wkt = rec.get("promenade_seawall_epsg32643_wkt")
-                geom = None
-                if isinstance(seawall_wkt, str) and seawall_wkt.strip():
-                    geom = shapely.wkt.loads(seawall_wkt)
-                elif isinstance(rec.get("geometry_epsg32643_wkt"), str):
-                    geom = shapely.wkt.loads(rec["geometry_epsg32643_wkt"])
-
-                lines: list[LineString] = []
-                if isinstance(geom, LineString):
-                    lines = [geom]
-                elif isinstance(geom, MultiLineString):
-                    lines = list(geom.geoms)
-
+                lines = _extract_marine_drive_lines(rec)
                 tetrapod_idx = 0
+                bollard_idx = 0
                 for line in lines:
-                    for east, north, yaw in _sample_linestring_points(line, spacing_m=4.5):
+                    for east, north, yaw in _sample_linestring_points(line, spacing_m=3.8):
                         wx, _, wz = utm_to_local(east, north, origin_easting, origin_northing)
                         tx, tz = world_to_tile(wx, wz, tile_size_m=tile_size_m)
                         cx = (tx + 0.5) * tile_size_m
@@ -181,7 +240,7 @@ def extract_landmark_and_signal_props(
                         seed = stable_seed32(f"{lm_id}:tetrapod:{tetrapod_idx}")
                         tetrapod_idx += 1
                         jitter_yaw = ((seed % 628) / 100.0) * 0.25
-                        scale = 0.85 + ((seed >> 8) % 30) / 100.0
+                        scale = 0.85 + ((seed >> 8) % 35) / 100.0
                         # Place slightly below seawall edge at shoreline
                         gy = float(sample_ground_y(east, north))
                         prop_y = max(0.25, min(gy, 1.8) - 0.35)
@@ -193,6 +252,33 @@ def extract_landmark_and_signal_props(
                                 yaw=(yaw + jitter_yaw) % TWO_PI,
                                 scale=scale,
                                 type_id=PROP_TYPE_IDS["tetrapod"],
+                                seed16=seed & 0xFFFF,
+                            )
+                        )
+                    # Promenade bollards & kerb posts landward of seawall
+                    for east, north, yaw in _sample_linestring_points(line, spacing_m=6.0):
+                        lx_off = math.cos(yaw) * 1.6
+                        lz_off = math.sin(yaw) * 1.6
+                        if lx_off < 0.0:
+                            lx_off = -lx_off
+                            lz_off = -lz_off
+                        wx, _, wz = utm_to_local(east, north, origin_easting, origin_northing)
+                        wx += lx_off
+                        wz += lz_off
+                        tx, tz = world_to_tile(wx, wz, tile_size_m=tile_size_m)
+                        cx = (tx + 0.5) * tile_size_m
+                        cz = (tz + 0.5) * tile_size_m
+                        seed = stable_seed32(f"{lm_id}:bollard:{bollard_idx}")
+                        bollard_idx += 1
+                        gy = float(sample_ground_y(origin_easting + wx, origin_northing - wz))
+                        by_tile.setdefault((tx, tz), []).append(
+                            InstanceRecord(
+                                x=wx - cx,
+                                y=max(1.5, gy),
+                                z=wz - cz,
+                                yaw=yaw % TWO_PI,
+                                scale=1.0,
+                                type_id=PROP_TYPE_IDS["promenade_bollard"],
                                 seed16=seed & 0xFFFF,
                             )
                         )

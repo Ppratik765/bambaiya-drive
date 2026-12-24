@@ -202,12 +202,14 @@ describe('MumbaiMaterialFactory', () => {
       mesh.dispose();
     }
 
-    // Lamps: 0=marine_drive (2), 3=heritage (1)
+    // Lamps: 0=marine_drive (2), 3=heritage (1), plus companion Queen's Necklace glow mesh
     const lampMeshes = factory.createLampInstances(makeSampleInstances([0, 3, 0]), center);
-    expect(lampMeshes.length).toBe(2);
+    expect(lampMeshes.length).toBe(3);
     const marineLamp = lampMeshes.find((m) => m.name === 'lamps_type_0');
     expect(marineLamp?.count).toBe(2);
     expect(marineLamp?.geometry.getAttribute('aLampEmissive')).toBeDefined();
+    const marineGlow = lampMeshes.find((m) => m.name === 'lamps_queens_necklace_glow');
+    expect(marineGlow?.count).toBe(2);
     for (const mesh of lampMeshes) {
       mesh.dispose();
     }

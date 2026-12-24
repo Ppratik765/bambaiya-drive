@@ -8,6 +8,7 @@ import type {
 } from '../core/worldInterfaces.ts';
 import { WeatherController } from '../weather/index.ts';
 import { MumbaiMaterialFactory } from './materials.ts';
+import { createPostFxPipeline } from './postfx.ts';
 import { SkyController } from './sky.ts';
 
 export interface ShadowConfig {
@@ -200,12 +201,15 @@ export function createWorldScene(
   const weather = new WeatherController({ initialWeather: 'clear' });
   scene.add(weather.getRainMesh());
 
+  const postFx = createPostFxPipeline(renderer, initialPreset, width, height);
+
   let currentPreset = initialPreset;
   let timeOfDay = 10.5;
   let debugColorMode: DebugColorMode = 'normal';
   let elapsedSec = 0;
 
   applyPresetToRenderer(renderer, camera, sky.sunLight, currentPreset);
+  postFx.resize(width, height, renderer.getPixelRatio());
   renderer.setSize(width, height, false);
   container.appendChild(canvas);
 
@@ -219,11 +223,15 @@ export function createWorldScene(
     0,
   );
   materials.update(0, timeOfDay, initialWeather, debugColorMode, initialSky);
+  postFx.setNightFactor(initialSky.nightFactor);
+  renderer.toneMappingExposure = 1.05 + initialSky.nightFactor * 0.28;
 
   const setPreset = (presetOrName: QualityPreset | QualityPresetName): void => {
     currentPreset =
       typeof presetOrName === 'string' ? getQualityPreset(presetOrName) : presetOrName;
     applyPresetToRenderer(renderer, camera, sky.sunLight, currentPreset);
+    postFx.setPreset(currentPreset);
+    postFx.resize(canvas.clientWidth || width, canvas.clientHeight || height, renderer.getPixelRatio());
   };
 
   const applyBookmark = (bookmarkId: BookmarkPose['id']): void => {
@@ -246,6 +254,8 @@ export function createWorldScene(
       elapsedSec,
     );
     materials.update(elapsedSec, timeOfDay, weatherState, debugColorMode, skyState);
+    postFx.setNightFactor(skyState.nightFactor);
+    renderer.toneMappingExposure = 1.05 + skyState.nightFactor * 0.28;
     seaMesh.position.set(camera.position.x, -0.05, camera.position.z);
   };
 
@@ -255,14 +265,16 @@ export function createWorldScene(
     camera.aspect = safeW / safeH;
     camera.updateProjectionMatrix();
     applyPresetToRenderer(renderer, camera, sky.sunLight, currentPreset);
+    postFx.resize(safeW, safeH, renderer.getPixelRatio());
     renderer.setSize(safeW, safeH, false);
   };
 
   const render = (): void => {
-    renderer.render(scene, camera);
+    postFx.render(scene, camera);
   };
 
   const dispose = (): void => {
+    postFx.dispose();
     sky.dispose();
     seaMesh.geometry.dispose();
     weather.dispose();

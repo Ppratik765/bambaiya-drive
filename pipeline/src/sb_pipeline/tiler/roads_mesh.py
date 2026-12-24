@@ -34,6 +34,53 @@ PIER_SPACING_M = 28.0
 PIER_MIN_CLEARANCE_M = 2.0
 
 
+def _compute_profile_frame(
+    xs: NDArray[np.float64],
+    zs: NDArray[np.float64],
+) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64]]:
+    """Compute smooth unit right normals ``(rx, rz)`` and cumulative arc-length ``v_arc``.
+
+    Using full-profile mitered tangents before tile clipping prevents angle stepping
+    and UV discontinuities across tile seams (e.g. Marine Drive curve & Gateway bend).
+    """
+    n = xs.shape[0]
+    if n < 2:
+        return (
+            np.zeros(n, dtype=np.float64),
+            np.ones(n, dtype=np.float64),
+            np.zeros(n, dtype=np.float64),
+        )
+
+    seg_dx = np.diff(xs)
+    seg_dz = np.diff(zs)
+    seg_len = np.hypot(seg_dx, seg_dz)
+    v_arc = np.concatenate([[0.0], np.cumsum(seg_len)])
+
+    safe_len = np.maximum(seg_len, 1e-6)
+    ux = seg_dx / safe_len
+    uz = seg_dz / safe_len
+
+    tx_v = np.empty(n, dtype=np.float64)
+    tz_v = np.empty(n, dtype=np.float64)
+    tx_v[0] = ux[0]
+    tz_v[0] = uz[0]
+    tx_v[-1] = ux[-1]
+    tz_v[-1] = uz[-1]
+    if n > 2:
+        # Bisector of adjacent unit segment directions (smoother than raw chord diff)
+        bx = ux[:-1] + ux[1:]
+        bz = uz[:-1] + uz[1:]
+        blen = np.hypot(bx, bz)
+        good = blen > 1e-5
+        tx_mid = np.where(good, bx / np.maximum(blen, 1e-5), ux[1:])
+        tz_mid = np.where(good, bz / np.maximum(blen, 1e-5), uz[1:])
+        tx_v[1:-1] = tx_mid
+        tz_v[1:-1] = tz_mid
+
+    # Right vector when walking along (tx, tz) looking from +Y: (-tz, tx)
+    return -tz_v, tx_v, v_arc
+
+
 def _append_ribbon(
     buf: MeshBuffer,
     xs_local: NDArray[np.float64],
@@ -42,50 +89,45 @@ def _append_ribbon(
     half_width_m: float,
     *,
     lateral_offset_m: float = 0.0,
+    precomputed_rx: NDArray[np.float64] | None = None,
+    precomputed_rz: NDArray[np.float64] | None = None,
+    precomputed_v_arc: NDArray[np.float64] | None = None,
+    kerb_drop_m: float = 0.0,
+    kerb_side: int = 0,
 ) -> None:
-    """Append a flat +Y-up road/sidewalk ribbon along 3D local stations."""
+    """Append a flat +Y-up road/sidewalk ribbon along 3D local stations.
+
+    When ``kerb_drop_m > 0`` and ``kerb_side`` is ``-1`` (left edge) or ``+1`` (right edge),
+    a vertical kerb riser face is emitted dropping downward to seal the sidewalk/road seam
+    and carry horizontal normals so ``roadMaterial.ts`` can paint yellow/black kerb bands.
+    """
     n = xs_local.shape[0]
     if n < 2:
         return
 
-    # Compute horizontal tangent and right normal per station in (x, z)
-    dx = np.zeros(n, dtype=np.float64)
-    dz = np.zeros(n, dtype=np.float64)
-    dx[1:-1] = xs_local[2:] - xs_local[:-2]
-    dz[1:-1] = zs_local[2:] - zs_local[:-2]
-    dx[0] = xs_local[1] - xs_local[0]
-    dz[0] = zs_local[1] - zs_local[0]
-    dx[-1] = xs_local[-1] - xs_local[-2]
-    dz[-1] = zs_local[-1] - zs_local[-2]
-
-    t_len = np.hypot(dx, dz)
-    valid = t_len > 1e-6
-    if not np.all(valid):
-        # Drop duplicate consecutive points cleanly
-        keep = np.ones(n, dtype=bool)
+    if precomputed_rx is not None and precomputed_rz is not None and precomputed_v_arc is not None:
+        rx = precomputed_rx
+        rz = precomputed_rz
+        v_arc = precomputed_v_arc
+    else:
         seg_d = np.hypot(np.diff(xs_local), np.diff(zs_local))
+        keep = np.ones(n, dtype=bool)
         keep[1:] = seg_d > 1e-4
-        if np.sum(keep) < 2:
+        if not np.all(keep):
+            if np.sum(keep) < 2:
+                return
+            _append_ribbon(
+                buf,
+                xs_local[keep],
+                ys_local[keep],
+                zs_local[keep],
+                half_width_m,
+                lateral_offset_m=lateral_offset_m,
+                kerb_drop_m=kerb_drop_m,
+                kerb_side=kerb_side,
+            )
             return
-        _append_ribbon(
-            buf,
-            xs_local[keep],
-            ys_local[keep],
-            zs_local[keep],
-            half_width_m,
-            lateral_offset_m=lateral_offset_m,
-        )
-        return
-
-    tx_v = dx / t_len
-    tz_v = dz / t_len
-    # Right vector when walking along (tx, tz) looking from +Y:
-    # tangent x up = (tx, 0, tz) x (0, 1, 0) = (-tz, 0, tx)
-    rx = -tz_v
-    rz = tx_v
-
-    seg_lens = np.hypot(np.diff(xs_local), np.diff(zs_local))
-    v_arc = np.concatenate([[0.0], np.cumsum(seg_lens)])
+        rx, rz, v_arc = _compute_profile_frame(xs_local, zs_local)
 
     c_x = xs_local + rx * lateral_offset_m
     c_z = zs_local + rz * lateral_offset_m
@@ -120,6 +162,43 @@ def _append_ribbon(
     t2 = np.stack([r0, r1, l1], axis=-1)
     idx = np.concatenate([t1, t2], axis=0).ravel()
     buf.add_chunk(pos, norm, uv, idx)
+
+    if kerb_drop_m > 0.0 and kerb_side in (-1, 1):
+        # Inner edge facing carriageway
+        if kerb_side == -1:
+            ex, ez = lx, lz
+            knx, knz = -rx, -rz
+        else:
+            ex, ez = rx_pt, rz_pt
+            knx, knz = rx, rz
+        k_pos = np.empty((n * 2, 3), dtype=np.float32)
+        k_pos[0::2, 0] = ex.astype(np.float32)
+        k_pos[0::2, 1] = ys_local.astype(np.float32)
+        k_pos[0::2, 2] = ez.astype(np.float32)
+        k_pos[1::2, 0] = ex.astype(np.float32)
+        k_pos[1::2, 1] = (ys_local - kerb_drop_m).astype(np.float32)
+        k_pos[1::2, 2] = ez.astype(np.float32)
+
+        k_norm = np.empty((n * 2, 3), dtype=np.float32)
+        k_norm[0::2, 0] = knx.astype(np.float32)
+        k_norm[0::2, 1] = 0.0
+        k_norm[0::2, 2] = knz.astype(np.float32)
+        k_norm[1::2] = k_norm[0::2]
+
+        k_uv = np.empty((n * 2, 2), dtype=np.float32)
+        k_uv[0::2, 0] = 0.0
+        k_uv[1::2, 0] = 1.0
+        k_uv[0::2, 1] = v_arc.astype(np.float32)
+        k_uv[1::2, 1] = v_arc.astype(np.float32)
+
+        if kerb_side == -1:
+            kt1 = np.stack([l0, l1, r0], axis=-1)
+            kt2 = np.stack([r0, l1, r1], axis=-1)
+        else:
+            kt1 = np.stack([l0, r0, l1], axis=-1)
+            kt2 = np.stack([r0, r1, l1], axis=-1)
+        k_idx = np.concatenate([kt1, kt2], axis=0).ravel()
+        buf.add_chunk(k_pos, k_norm, k_uv, k_idx)
 
 
 def _append_box_column(
@@ -279,22 +358,35 @@ def build_roads_and_rail_nodes(
             continue
         surface = _surface_for_profile(prof)
         hw = max(prof.width_m * 0.5, 1.0)
+        full_wx, _, full_wz = utm_to_local(
+            prof.stations_x, prof.stations_y, origin_easting, origin_northing
+        )
+        full_rx, full_rz, full_v_arc = _compute_profile_frame(full_wx, full_wz)
 
         for s_idx, e_idx in slices:
             step = 2 if (lod == "l1" and (e_idx - s_idx) >= 4) else 1
-            sx = prof.stations_x[s_idx:e_idx:step]
-            sy = prof.stations_y[s_idx:e_idx:step]
             sz = prof.stations_z[s_idx:e_idx:step]
             gz = prof.ground_z[s_idx:e_idx:step]
-            if sx.shape[0] < 2:
+            if sz.shape[0] < 2:
                 continue
 
-            wx, _, wz = utm_to_local(sx, sy, origin_easting, origin_northing)
-            lx = wx - cx
-            lz = wz - cz
-            _append_ribbon(buffers[surface], lx, sz + ROAD_SURFACE_Z_OFFSET_M, lz, hw)
+            lx = full_wx[s_idx:e_idx:step] - cx
+            lz = full_wz[s_idx:e_idx:step] - cz
+            s_rx = full_rx[s_idx:e_idx:step]
+            s_rz = full_rz[s_idx:e_idx:step]
+            s_arc = full_v_arc[s_idx:e_idx:step]
+            _append_ribbon(
+                buffers[surface],
+                lx,
+                sz + ROAD_SURFACE_Z_OFFSET_M,
+                lz,
+                hw,
+                precomputed_rx=s_rx,
+                precomputed_rz=s_rz,
+                precomputed_v_arc=s_arc,
+            )
 
-            # Sidewalks on eligible ground streets at LOD0
+            # Sidewalks on eligible ground streets at LOD0, with vertical yellow/black kerb riser
             if (
                 lod == "l0"
                 and not prof.bridge
@@ -304,6 +396,7 @@ def build_roads_and_rail_nodes(
             ):
                 sw_offset = hw + SIDEWALK_WIDTH_M * 0.5
                 sw_y = sz + SIDEWALK_CURB_HEIGHT_M
+                kerb_drop = SIDEWALK_KERB_HEIGHT_M + 0.08
                 _append_ribbon(
                     buffers["sidewalk"],
                     lx,
@@ -311,6 +404,11 @@ def build_roads_and_rail_nodes(
                     lz,
                     SIDEWALK_WIDTH_M * 0.5,
                     lateral_offset_m=sw_offset,
+                    precomputed_rx=s_rx,
+                    precomputed_rz=s_rz,
+                    precomputed_v_arc=s_arc,
+                    kerb_drop_m=kerb_drop,
+                    kerb_side=-1,
                 )
                 _append_ribbon(
                     buffers["sidewalk"],
@@ -319,6 +417,11 @@ def build_roads_and_rail_nodes(
                     lz,
                     SIDEWALK_WIDTH_M * 0.5,
                     lateral_offset_m=-sw_offset,
+                    precomputed_rx=s_rx,
+                    precomputed_rz=s_rz,
+                    precomputed_v_arc=s_arc,
+                    kerb_drop_m=kerb_drop,
+                    kerb_side=1,
                 )
 
             # Bridge piers at LOD0

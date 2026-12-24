@@ -9,6 +9,7 @@ from shapely.geometry import box
 from shapely.geometry.polygon import orient
 
 from sb_pipeline.geo import local_to_utm, utm_to_local
+from sb_pipeline.ground.classifier import GroundClassifier
 from sb_pipeline.tiler.buildings_mesh import (
     BuildingFeature,
     _extract_polygons,
@@ -28,6 +29,7 @@ def build_water_node(
     origin_northing: float,
     tile_size_m: float,
     content_hash: str,
+    ground_classifier: GroundClassifier | None = None,
 ) -> GlbNodeSpec | None:
     """Build ``water_t_{tx}_{tz}`` at ``y = 0.0`` for tiles intersecting water polygons."""
     if not water_geoms:
@@ -63,7 +65,14 @@ def build_water_node(
             )
             norm = np.tile(np.array([[0.0, 1.0, 0.0]], dtype=np.float32), (n, 1))
             uv = ((verts_xz + tile_size_m * 0.5) / tile_size_m).astype(np.float32)
-            buf.add_chunk(pos, norm, uv, tri_idx)
+            scalars: dict[str, Any] | None = None
+            if ground_classifier is not None:
+                wx = cx + verts_xz[:, 0].astype(np.float64)
+                wz = cz + verts_xz[:, 1].astype(np.float64)
+                v_east, v_north = local_to_utm(wx, wz, origin_easting, origin_northing)
+                shore_dist = ground_classifier.evaluate_water_shore_dist(v_east, v_north)
+                scalars = {"_SHORE_DIST": shore_dist}
+            buf.add_chunk(pos, norm, uv, tri_idx, scalars=scalars)
 
     mesh = buf.finalize()
     if mesh is None:
