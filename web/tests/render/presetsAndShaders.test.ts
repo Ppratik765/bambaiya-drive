@@ -271,10 +271,7 @@ describe('Headless WebGL2 shader compilation', () => {
             .transformIndexHtml(req.url, SHADER_TEST_HTML)
             .then((html) => {
               // Strip @vite/client HMR socket script so parallel Vite workers don't collide on :24678
-              const cleanHtml = html.replace(
-                /<script[^>]*\/@vite\/client[^>]*><\/script>\s*/i,
-                '',
-              );
+              const cleanHtml = html.replace(/<script[^>]*\/@vite\/client[^>]*><\/script>\s*/i, '');
               res.writeHead(200, { 'Content-Type': 'text/html' });
               res.end(cleanHtml);
             })
@@ -284,8 +281,9 @@ describe('Headless WebGL2 shader compilation', () => {
             });
           return;
         }
-        if (req.url === '/textures/ground-atlas.png') {
-          const atlasPath = path.join(WEB_DIR, 'public', 'textures', 'ground-atlas.png');
+        if (req.url && /^\/textures\/[a-z0-9_.-]+\.png$/i.test(req.url)) {
+          const texName = path.basename(req.url);
+          const atlasPath = path.join(WEB_DIR, 'public', 'textures', texName);
           if (fs.existsSync(atlasPath)) {
             res.writeHead(200, { 'Content-Type': 'image/png' });
             res.end(fs.readFileSync(atlasPath));

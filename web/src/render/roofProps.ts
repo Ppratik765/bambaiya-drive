@@ -88,15 +88,15 @@ export function createRoofPropGeometries(): Map<number, THREE.BufferGeometry> {
     body.translate(0, 0.875, 0);
     appendColoredGeometry(pos, norm, col, emit, body, 0x1c2530); // dark generic tank
 
-    const rib1 = new THREE.CylinderGeometry(0.615, 0.615, 0.10, 10);
+    const rib1 = new THREE.CylinderGeometry(0.615, 0.615, 0.1, 10);
     rib1.translate(0, 0.58, 0);
     appendColoredGeometry(pos, norm, col, emit, rib1, 0x263240);
 
-    const rib2 = new THREE.CylinderGeometry(0.615, 0.615, 0.10, 10);
+    const rib2 = new THREE.CylinderGeometry(0.615, 0.615, 0.1, 10);
     rib2.translate(0, 1.16, 0);
     appendColoredGeometry(pos, norm, col, emit, rib2, 0x263240);
 
-    const lid = new THREE.CylinderGeometry(0.28, 0.30, 0.12, 8);
+    const lid = new THREE.CylinderGeometry(0.28, 0.3, 0.12, 8);
     lid.translate(0, 1.54, 0);
     appendColoredGeometry(pos, norm, col, emit, lid, 0x2f3b49);
 
@@ -118,7 +118,7 @@ export function createRoofPropGeometries(): Map<number, THREE.BufferGeometry> {
     tank.translate(0, 0.78, 0);
     appendColoredGeometry(pos, norm, col, emit, tank, 0x24466b); // generic slate-blue
 
-    const cap = new THREE.BoxGeometry(1.48, 0.10, 1.04);
+    const cap = new THREE.BoxGeometry(1.48, 0.1, 1.04);
     cap.translate(0, 1.38, 0);
     appendColoredGeometry(pos, norm, col, emit, cap, 0x2c527a);
 
@@ -141,11 +141,11 @@ export function createRoofPropGeometries(): Map<number, THREE.BufferGeometry> {
     fan.translate(-0.2, 0.45, 0.29);
     appendColoredGeometry(pos, norm, col, emit, fan, 0x25282c);
 
-    const feet1 = new THREE.BoxGeometry(0.14, 0.10, 0.62);
+    const feet1 = new THREE.BoxGeometry(0.14, 0.1, 0.62);
     feet1.translate(-0.42, 0.05, 0);
     appendColoredGeometry(pos, norm, col, emit, feet1, 0x4b4d50);
 
-    const feet2 = new THREE.BoxGeometry(0.14, 0.10, 0.62);
+    const feet2 = new THREE.BoxGeometry(0.14, 0.1, 0.62);
     feet2.translate(0.42, 0.05, 0);
     appendColoredGeometry(pos, norm, col, emit, feet2, 0x4b4d50);
 
@@ -199,7 +199,7 @@ export function createRoofPropGeometries(): Map<number, THREE.BufferGeometry> {
 
     for (let i = 0; i < 3; i += 1) {
       const ang = (i * Math.PI * 2) / 3;
-      const panel = new THREE.BoxGeometry(0.18, 1.25, 0.10);
+      const panel = new THREE.BoxGeometry(0.18, 1.25, 0.1);
       panel.rotateY(ang);
       panel.translate(Math.sin(ang) * 0.34, 7.35, Math.cos(ang) * 0.34);
       appendColoredGeometry(pos, norm, col, emit, panel, 0xd8dadb);

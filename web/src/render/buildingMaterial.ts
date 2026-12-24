@@ -94,7 +94,7 @@ function makeBuildingGroupMaterial(
 ): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
-    roughness: group === 'roof' ? 0.86 : 0.80,
+    roughness: group === 'roof' ? 0.86 : 0.8,
     metalness: 0.06,
   });
   mat.name = `bambaiya-building-${group}`;
@@ -121,10 +121,7 @@ function makeBuildingGroupMaterial(
     shader.fragmentShader =
       preamble +
       shader.fragmentShader
-        .replace(
-          '#include <color_fragment>',
-          `#include <color_fragment>\n${FACADE_FRAGMENT_COLOR}`,
-        )
+        .replace('#include <color_fragment>', `#include <color_fragment>\n${FACADE_FRAGMENT_COLOR}`)
         .replace(
           '#include <roughnessmap_fragment>',
           `#include <roughnessmap_fragment>\n${FACADE_FRAGMENT_ROUGHNESS}`,

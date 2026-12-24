@@ -288,7 +288,7 @@ export function computeSkyState(
   out.hemiSkyColor.copy(out.horizonColor).lerp(out.zenithColor, 0.35);
   out.hemiGroundColor.copy(out.groundColor).lerp(out.horizonColor, 0.25);
   out.hemiIntensity =
-    (0.95 * (1 - nightFactor) + 0.50 * nightFactor) * (1 - weather.cloudCover * 0.22);
+    (0.95 * (1 - nightFactor) + 0.5 * nightFactor) * (1 - weather.cloudCover * 0.22);
 
   // Exponential distance fog calibrated to QualityPreset.drawDistanceM
   const baseFogDensity = 1.55 / Math.max(drawDistanceM, 200);

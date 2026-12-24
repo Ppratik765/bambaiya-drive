@@ -38,7 +38,11 @@ from sb_pipeline.contracts import (
 )
 from sb_pipeline.geo import latlon_to_utm, local_to_utm, utm_to_local, world_to_tile
 from sb_pipeline.ground import build_ground_classifier
-from sb_pipeline.tiler.buildings_mesh import bucket_buildings_by_tile, build_buildings_nodes
+from sb_pipeline.tiler.buildings_mesh import (
+    bucket_buildings_by_tile,
+    build_buildings_nodes,
+    extract_roof_props_for_tile,
+)
 from sb_pipeline.tiler.glb import write_glb
 from sb_pipeline.tiler.instances import (
     LAMP_TYPE_IDS,
@@ -457,7 +461,19 @@ def bake_world(
                 tile_buildings = buildings_by_tile.get((tx, tz), [])
                 tile_trees = trees_by_tile.get((tx, tz), [])
                 tile_lamps = lamps_by_tile.get((tx, tz), [])
-                tile_props = props_by_tile.get((tx, tz), [])
+                tile_props = list(props_by_tile.get((tx, tz), []))
+                if tile_buildings:
+                    tile_props.extend(
+                        extract_roof_props_for_tile(
+                            tx,
+                            tz,
+                            tile_buildings,
+                            snapper,
+                            origin_easting=origin_e,
+                            origin_northing=origin_n,
+                            tile_size_m=tile_size_m,
+                        )
+                    )
                 tile_rg = rg_chunks.get((tx, tz))
 
                 has_water = any(g.intersects(tile_box_utm) for g in water_geoms)

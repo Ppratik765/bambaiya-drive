@@ -14,8 +14,17 @@ from shapely.geometry.base import BaseGeometry
 from shapely.geometry.polygon import orient
 
 from sb_pipeline.geo import utm_to_local
+from sb_pipeline.tiler.facade_attrs import (
+    compute_facade_attributes,
+    compute_roof_attributes,
+    generate_roof_prop_instances,
+    split_ground_floor_band_y,
+)
 from sb_pipeline.tiler.glb import GlbNodeSpec, MeshBuffer
+from sb_pipeline.tiler.instances import InstanceRecord
 from sb_pipeline.tiler.terrain_snap import TerrainSnapper
+
+ROOF_PROP_TYPE_OFFSET: int = 10
 
 ARCHETYPE_IDS: dict[str, int] = {
     "art_deco": 0,
@@ -150,16 +159,20 @@ def _append_walls_from_ring(
     origin_northing: float,
     cx: float,
     cz: float,
+    split_ground_floor: bool = False,
 ) -> None:
     if len(ring_utm) < 4 or top_y <= base_y + 0.05:
         return
     n_seg = len(ring_utm) - 1
-    pos_list = np.empty((n_seg * 4, 3), dtype=np.float32)
-    norm_list = np.empty((n_seg * 4, 3), dtype=np.float32)
-    uv_list = np.empty((n_seg * 4, 2), dtype=np.float32)
-    idx_list = np.empty((n_seg * 6,), dtype=np.uint32)
+    bands = (
+        split_ground_floor_band_y(base_y, top_y)
+        if split_ground_floor
+        else [(float(base_y), float(top_y), None)]
+    )
+    if not bands:
+        return
 
-    h = float(top_y - base_y)
+    seg_cache: list[tuple[float, float, float, float, float, float, float, float, float]] = []
     u_acc = 0.0
     for i in range(n_seg):
         e0, n0 = ring_utm[i][0], ring_utm[i][1]
@@ -172,37 +185,58 @@ def _append_walls_from_ring(
         dz = z1 - z0
         seg_len = math.hypot(dx, dz)
         if seg_len < 1e-4:
-            # Degenerate segment: fill zero-area quad safely
             nx, nz = 0.0, 1.0
         else:
-            # (dx, 0, dz) x (0, 1, 0) = (-dz, 0, dx) -> Wait:
-            # Check: (1, 0, 0) x (0, 1, 0) = (0, 0, +1). Formula: (-dz, 0, dx)!
             nx = -dz / seg_len
             nz = dx / seg_len
-
-        v_off = i * 4
-        pos_list[v_off + 0] = (x0, base_y, z0)
-        pos_list[v_off + 1] = (x1, base_y, z1)
-        pos_list[v_off + 2] = (x1, top_y, z1)
-        pos_list[v_off + 3] = (x0, top_y, z0)
-
-        norm_list[v_off : v_off + 4] = (nx, 0.0, nz)
         u_next = u_acc + seg_len
-        uv_list[v_off + 0] = (u_acc, 0.0)
-        uv_list[v_off + 1] = (u_next, 0.0)
-        uv_list[v_off + 2] = (u_next, h)
-        uv_list[v_off + 3] = (u_acc, h)
+        seg_cache.append((x0, z0, x1, z1, nx, nz, u_acc, u_next, seg_len))
         u_acc = u_next
 
-        i_off = i * 6
-        idx_list[i_off + 0] = v_off + 0
-        idx_list[i_off + 1] = v_off + 1
-        idx_list[i_off + 2] = v_off + 2
-        idx_list[i_off + 3] = v_off + 0
-        idx_list[i_off + 4] = v_off + 2
-        idx_list[i_off + 5] = v_off + 3
+    for y0, y1, gf_override in bands:
+        pos_list = np.empty((n_seg * 4, 3), dtype=np.float32)
+        norm_list = np.empty((n_seg * 4, 3), dtype=np.float32)
+        uv_list = np.empty((n_seg * 4, 2), dtype=np.float32)
+        seg_len_list = np.empty((n_seg * 4,), dtype=np.float32)
+        idx_list = np.empty((n_seg * 6,), dtype=np.uint32)
 
-    facade_buf.add_chunk(pos_list, norm_list, uv_list, idx_list, _make_attr_arrays(n_seg * 4, feat))
+        v0 = float(y0 - base_y)
+        v1 = float(y1 - base_y)
+        for i, (x0, z0, x1, z1, nx, nz, u0, u1, seg_len) in enumerate(seg_cache):
+            v_off = i * 4
+            pos_list[v_off + 0] = (x0, y0, z0)
+            pos_list[v_off + 1] = (x1, y0, z1)
+            pos_list[v_off + 2] = (x1, y1, z1)
+            pos_list[v_off + 3] = (x0, y1, z0)
+
+            norm_list[v_off : v_off + 4] = (nx, 0.0, nz)
+            uv_list[v_off + 0] = (u0, v0)
+            uv_list[v_off + 1] = (u1, v0)
+            uv_list[v_off + 2] = (u1, v1)
+            uv_list[v_off + 3] = (u0, v1)
+            seg_len_list[v_off : v_off + 4] = seg_len
+
+            i_off = i * 6
+            idx_list[i_off + 0] = v_off + 0
+            idx_list[i_off + 1] = v_off + 1
+            idx_list[i_off + 2] = v_off + 2
+            idx_list[i_off + 3] = v_off + 0
+            idx_list[i_off + 4] = v_off + 2
+            idx_list[i_off + 5] = v_off + 3
+
+        attrs = _make_attr_arrays(n_seg * 4, feat)
+        attrs.update(
+            compute_facade_attributes(
+                pos_list[:, 1],
+                base_y=base_y,
+                top_y=top_y,
+                height_m=feat.height_m,
+                archetype_id=feat.archetype_id,
+                segment_lengths=seg_len_list,
+                ground_floor_override=gf_override,
+            )
+        )
+        facade_buf.add_chunk(pos_list, norm_list, uv_list, idx_list, attrs)
 
 
 def _append_flat_cap(
@@ -225,7 +259,11 @@ def _append_flat_cap(
     uv = (verts_xz * 0.1).astype(np.float32)
     if np.ndim(y_vals) == 0:
         norm = np.tile(np.array([[0.0, 1.0, 0.0]], dtype=np.float32), (n, 1))
-        roof_buf.add_chunk(pos, norm, uv, tri_idx, _make_attr_arrays(n, feat))
+        roof_attrs = _make_attr_arrays(n, feat)
+        roof_attrs.update(
+            compute_roof_attributes(n, height_m=feat.height_m, archetype_id=feat.archetype_id)
+        )
+        roof_buf.add_chunk(pos, norm, uv, tri_idx, roof_attrs)
     else:
         # Compute per-triangle flat normals by duplicating triangle vertices
         tris = tri_idx.reshape(-1, 3)
@@ -239,9 +277,13 @@ def _append_flat_cap(
         flat_uv = uv[tris].reshape(-1, 2)
         flat_norm = np.repeat(fn, 3, axis=0)
         flat_idx = np.arange(flat_pos.shape[0], dtype=np.uint32)
-        roof_buf.add_chunk(
-            flat_pos, flat_norm, flat_uv, flat_idx, _make_attr_arrays(flat_pos.shape[0], feat)
+        roof_attrs = _make_attr_arrays(flat_pos.shape[0], feat)
+        roof_attrs.update(
+            compute_roof_attributes(
+                flat_pos.shape[0], height_m=feat.height_m, archetype_id=feat.archetype_id
+            )
         )
+        roof_buf.add_chunk(flat_pos, flat_norm, flat_uv, flat_idx, roof_attrs)
 
 
 def _append_dome_cap(
@@ -306,7 +348,11 @@ def _append_dome_cap(
     norm_arr = np.array(norms, dtype=np.float32)
     uv_arr = np.array(uvs, dtype=np.float32)
     idx_arr = np.array(indices, dtype=np.uint32)
-    roof_buf.add_chunk(pos_arr, norm_arr, uv_arr, idx_arr, _make_attr_arrays(len(verts), feat))
+    dome_attrs = _make_attr_arrays(len(verts), feat)
+    dome_attrs.update(
+        compute_roof_attributes(len(verts), height_m=feat.height_m, archetype_id=feat.archetype_id)
+    )
+    roof_buf.add_chunk(pos_arr, norm_arr, uv_arr, idx_arr, dome_attrs)
 
 
 def _append_pitched_or_hipped_roof(
@@ -472,6 +518,7 @@ def build_buildings_nodes(
                 origin_northing=origin_northing,
                 cx=cx,
                 cz=cz,
+                split_ground_floor=(lod == "l0"),
             )
             if lod == "l0":
                 for hole in oriented.interiors:
@@ -486,6 +533,7 @@ def build_buildings_nodes(
                         origin_northing=origin_northing,
                         cx=cx,
                         cz=cz,
+                        split_ground_floor=True,
                     )
 
             tri_res = _triangulate_polygon_xz(oriented, origin_easting, origin_northing, cx, cz)
@@ -591,3 +639,61 @@ def bucket_buildings_by_tile(
                     )
                 )
     return by_tile
+
+
+def extract_roof_props_for_tile(
+    tx: int,
+    tz: int,
+    features: list[BuildingFeature],
+    snapper: TerrainSnapper,
+    *,
+    origin_easting: float,
+    origin_northing: float,
+    tile_size_m: float = 256.0,
+    max_props_per_tile: int = 120,
+) -> list[InstanceRecord]:
+    """Generate deterministic BDIN roof-prop records (``type_id = 10..14``) for one tile."""
+    if not features or max_props_per_tile <= 0:
+        return []
+    cx = (tx + 0.5) * tile_size_m
+    cz = (tz + 0.5) * tile_size_m
+    records: list[InstanceRecord] = []
+
+    for feat in features:
+        if feat.is_part:
+            continue
+        if len(records) >= max_props_per_tile:
+            break
+        poly = feat.geom_utm
+        ground_cent = float(snapper.sample_point(float(poly.centroid.x), float(poly.centroid.y)))
+        top_y = ground_cent + max(feat.height_m, 1.5)
+        placements = generate_roof_prop_instances(
+            poly,
+            top_y=top_y,
+            archetype_id=feat.archetype_id,
+            roof_id=feat.roof_id,
+            height_m=feat.height_m,
+            seed_norm=feat.seed_norm,
+            origin_easting=origin_easting,
+            origin_northing=origin_northing,
+            cx=cx,
+            cz=cz,
+            max_props_per_roof=4,
+        )
+        for p in placements:
+            records.append(
+                InstanceRecord(
+                    x=p.x,
+                    y=p.y,
+                    z=p.z,
+                    yaw=p.yaw,
+                    scale=p.scale,
+                    type_id=ROOF_PROP_TYPE_OFFSET + p.prop_type_id,
+                    seed16=p.seed16,
+                )
+            )
+            if len(records) >= max_props_per_tile:
+                break
+
+    records.sort(key=lambda r: (round(r.x, 3), round(r.z, 3), r.type_id, r.seed16))
+    return records

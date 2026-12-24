@@ -10,7 +10,7 @@
   },
   "tile_size_m": 256,
   "traffic_side": "left",
-  "content_hash": "75fc3985338fb41f",
+  "content_hash": "b1ab5f5982eb7769",
   "lod_thresholds": {
     "lod0_max_m": 400,
     "lod1_max_m": 1200,
@@ -590,9 +590,9 @@
             {
               "kind": "buildings_glb",
               "path": "tiles/t_-1_15/l0_buildings.glb",
-              "bytes": 8344,
-              "sha256": "d29c50ab334e68e3fc6cd86778842eeb20c2a1e2dd6219ab9a6a7537c223db88",
-              "triangles": 20
+              "bytes": 11064,
+              "sha256": "1def82fdb1c4aff72defa6998070cec622a38662da9c0daa9fc10b766958bb37",
+              "triangles": 36
             },
             {
               "kind": "collider_glb",
@@ -600,9 +600,15 @@
               "bytes": 4984,
               "sha256": "977645f6bcd843a8b3e785814fe867af1684adce37a5677cc9bb969fce9471b6",
               "triangles": 532
+            },
+            {
+              "kind": "props_bin",
+              "path": "tiles/t_-1_15/props.bin",
+              "bytes": 184,
+              "sha256": "d10c64cfdde7f9445ee0056b9d48c8245f0bdf7bacf0ba49f7cbed26211df5b1"
             }
           ],
-          "total_bytes": 26616
+          "total_bytes": 29520
         },
         "l1": {
           "files": [
@@ -616,24 +622,24 @@
             {
               "kind": "buildings_glb",
               "path": "tiles/t_-1_15/l1_buildings.glb",
-              "bytes": 8344,
-              "sha256": "7d8ec3d58bba96709c4069f87a2fc47af7cb3b2b1e6cbd1a046ee1806621eadf",
+              "bytes": 10740,
+              "sha256": "2ef6085606950ef386b6af847531c3e34e873d2d895885e83ede9ae89ce96cff",
               "triangles": 20
             }
           ],
-          "total_bytes": 13440
+          "total_bytes": 15836
         },
         "l2": {
           "files": [
             {
               "kind": "buildings_glb",
               "path": "tiles/t_-1_15/l2_buildings.glb",
-              "bytes": 8344,
-              "sha256": "c32e5cfc8223f35b0f0a969f83d0d5028871410332abd6caad5e249694723355",
+              "bytes": 10740,
+              "sha256": "4244694b9d4ada19dafe9109568bd3b142b11765b0ca525c678cdb23e53610f4",
               "triangles": 20
             }
           ],
-          "total_bytes": 8344
+          "total_bytes": 10740
         }
       }
     },
@@ -1283,9 +1289,9 @@
             {
               "kind": "buildings_glb",
               "path": "tiles/t_1_14/l0_buildings.glb",
-              "bytes": 10268,
-              "sha256": "d845a6279b5568118ce15caac5ca5bd88bb71d2e73e4602d69ebcf6a95de2525",
-              "triangles": 210
+              "bytes": 13740,
+              "sha256": "ca6dcba7e3f626f02673d12b236167754c7e42c09053d84c002774eb17a80072",
+              "triangles": 234
             },
             {
               "kind": "roads_glb",
@@ -1321,7 +1327,7 @@
               "sha256": "6944cce75ab280fa635d5c0694b9e980ac9e40a339ca52d5259fe5324895d736"
             }
           ],
-          "total_bytes": 39094
+          "total_bytes": 42566
         },
         "l1": {
           "files": [
@@ -1335,8 +1341,8 @@
             {
               "kind": "buildings_glb",
               "path": "tiles/t_1_14/l1_buildings.glb",
-              "bytes": 8544,
-              "sha256": "9617909e849a1d9a8e860a83282997529be0020043360336194c1a49220547a7",
+              "bytes": 11384,
+              "sha256": "cf9a6b21c30cc7342e13bfa2c72818cbe27e1ac790679e7074f9df98d26a5db0",
               "triangles": 30
             },
             {
@@ -1347,19 +1353,19 @@
               "triangles": 36
             }
           ],
-          "total_bytes": 16312
+          "total_bytes": 19152
         },
         "l2": {
           "files": [
             {
               "kind": "buildings_glb",
               "path": "tiles/t_1_14/l2_buildings.glb",
-              "bytes": 8544,
-              "sha256": "060c240051a3492d8979cc457b681d16f40a54f8279183436031ec6fb594f7c4",
+              "bytes": 11384,
+              "sha256": "eabeaf63132808c7e7e9e465182715d7819149476623d5980da0add6eae7ebb8",
               "triangles": 30
             }
           ],
-          "total_bytes": 8544
+          "total_bytes": 11384
         }
       }
     },

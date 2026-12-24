@@ -689,7 +689,9 @@ export class TileManager implements TileLifecycleEvents {
       lastDecodeMs: this.lastDecodeMs,
       lastUploadMs: this.lastUploadMs,
       gpuEstimatedMb: this.gpuEstimatedBytes / (1024 * 1024),
-      gpuTextureMb: this.gpuTextureBytes / (1024 * 1024),
+      gpuTextureMb:
+        (this.gpuTextureBytes + (this.materialFactory?.getSharedTextureBytes?.() ?? 0)) /
+        (1024 * 1024),
       manifestHash: this.manifest?.content_hash ?? '',
       firstTileMs: this.firstTileMs,
     };

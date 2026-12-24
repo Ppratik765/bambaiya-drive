@@ -214,14 +214,14 @@ export function createSeaMaterial(uniforms: SeaUniforms): THREE.ShaderMaterial {
  * Create the far Arabian Sea plane with offshore `_SHORE_DIST = 250 m` so it shares the
  * exact same `ShaderMaterial` as `l0_water.glb` tiles without triggering shoreline foam.
  */
-export function createSeaPlaneMesh(
-  material: THREE.ShaderMaterial,
-  sizeM = 28000,
-): THREE.Mesh {
+export function createSeaPlaneMesh(material: THREE.ShaderMaterial, sizeM = 28000): THREE.Mesh {
   const geometry = new THREE.PlaneGeometry(sizeM, sizeM, 1, 1);
   geometry.rotateX(-Math.PI / 2);
   const vertCount = geometry.getAttribute('position').count;
-  geometry.setAttribute('_SHORE_DIST', new THREE.BufferAttribute(new Float32Array(vertCount).fill(250), 1));
+  geometry.setAttribute(
+    '_SHORE_DIST',
+    new THREE.BufferAttribute(new Float32Array(vertCount).fill(250), 1),
+  );
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'bambaiya-arabian-sea';
   mesh.position.set(0, -0.05, 0);

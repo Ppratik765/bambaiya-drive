@@ -228,14 +228,7 @@ describe('roofProps', () => {
     const instances = mgr.createInstances({
       count: 6,
       flags: 0,
-      positions: new Float32Array([
-        0, 12, 0,
-        3, 12, 0,
-        6, 12, 0,
-        0, 12, 4,
-        3, 12, 4,
-        6, 12, 4,
-      ]),
+      positions: new Float32Array([0, 12, 0, 3, 12, 0, 6, 12, 0, 0, 12, 4, 3, 12, 4, 6, 12, 4]),
       yaws: new Float32Array([0, 0.5, 1.0, 1.5, 2.0, 2.5]),
       scales: new Float32Array([1, 1.1, 0.9, 1, 1.2, 1]),
       types: new Uint16Array([0, 0, 1, 2, 3, 4]),
@@ -453,11 +446,7 @@ describe('Facade & roof prop headless WebGL2 compilation', () => {
           if (text.includes('GPU stall due to ReadPixels')) {
             return;
           }
-          if (
-            msg.type() === 'error' ||
-            text.includes('SHADER') ||
-            text.includes('GL_')
-          ) {
+          if (msg.type() === 'error' || text.includes('SHADER') || text.includes('GL_')) {
             errors.push(`console(${msg.type()}): ${text}`);
           }
         });

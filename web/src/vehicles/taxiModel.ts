@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { VehicleModel, VehicleProfile } from '../core/worldInterfaces.ts';
+import { createHeadlightPoolMesh } from '../render/lighting.ts';
 import { VEHICLE_PROFILES } from './vehicleProfiles.ts';
 
 export interface TaxiSharedResources {
@@ -12,7 +13,6 @@ export interface TaxiSharedResources {
   readonly sideWindowGeom: THREE.BoxGeometry;
   readonly taxiSignGeom: THREE.BoxGeometry;
   readonly headlightLensGeom: THREE.BoxGeometry;
-  readonly beamConeGeom: THREE.ConeGeometry;
   readonly tailLensGeom: THREE.BoxGeometry;
   readonly tireGeom: THREE.CylinderGeometry;
   readonly hubcapGeom: THREE.CylinderGeometry;
@@ -23,7 +23,6 @@ export interface TaxiSharedResources {
   readonly tintedGlassMat: THREE.MeshStandardMaterial;
   readonly tireMat: THREE.MeshStandardMaterial;
   readonly taxiSignMat: THREE.MeshStandardMaterial;
-  readonly beamMat: THREE.MeshBasicMaterial;
 
   dispose(): void;
 }
@@ -47,9 +46,6 @@ export function createTaxiSharedResources(
   const sideWindowGeom = new THREE.BoxGeometry(0.05, 0.34, halfL * 0.92);
   const taxiSignGeom = new THREE.BoxGeometry(0.46, 0.14, 0.18);
   const headlightLensGeom = new THREE.BoxGeometry(0.24, 0.16, 0.06);
-  const beamConeGeom = new THREE.ConeGeometry(1.15, 7.5, 10, 1, true);
-  beamConeGeom.translate(0, -3.75, 0);
-  beamConeGeom.rotateX(-Math.PI / 2);
 
   const tailLensGeom = new THREE.BoxGeometry(0.22, 0.14, 0.06);
   const tireGeom = new THREE.CylinderGeometry(r, r, 0.22, 14);
@@ -88,14 +84,6 @@ export function createTaxiSharedResources(
     emissiveIntensity: 0.65,
     roughness: 0.3,
   });
-  const beamMat = new THREE.MeshBasicMaterial({
-    color: 0xfff3c4,
-    transparent: true,
-    opacity: 0.12,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
-  });
 
   return {
     lowerBodyGeom,
@@ -107,7 +95,6 @@ export function createTaxiSharedResources(
     sideWindowGeom,
     taxiSignGeom,
     headlightLensGeom,
-    beamConeGeom,
     tailLensGeom,
     tireGeom,
     hubcapGeom,
@@ -117,7 +104,6 @@ export function createTaxiSharedResources(
     tintedGlassMat,
     tireMat,
     taxiSignMat,
-    beamMat,
     dispose: () => {
       lowerBodyGeom.dispose();
       cabinGeom.dispose();
@@ -128,7 +114,6 @@ export function createTaxiSharedResources(
       sideWindowGeom.dispose();
       taxiSignGeom.dispose();
       headlightLensGeom.dispose();
-      beamConeGeom.dispose();
       tailLensGeom.dispose();
       tireGeom.dispose();
       hubcapGeom.dispose();
@@ -138,7 +123,6 @@ export function createTaxiSharedResources(
       tintedGlassMat.dispose();
       tireMat.dispose();
       taxiSignMat.dispose();
-      beamMat.dispose();
     },
   };
 }
@@ -234,13 +218,12 @@ export function createTaxiModel(
   headR.position.set(-headX, 0.12, headZ);
   bodyGroup.add(headL, headR);
 
-  const beamL = new THREE.Mesh(res.beamConeGeom, res.beamMat);
-  beamL.position.set(headX, 0.1, headZ);
-  beamL.visible = false;
-  const beamR = new THREE.Mesh(res.beamConeGeom, res.beamMat);
-  beamR.position.set(-headX, 0.1, headZ);
-  beamR.visible = false;
-  bodyGroup.add(beamL, beamR);
+  // Smooth ground-projected additive headlight pool (replaces faceted cones)
+  const headlightPool = createHeadlightPoolMesh({
+    startOffsetZ: headZ,
+  });
+  headlightPool.visible = false;
+  bodyGroup.add(headlightPool);
 
   const tailL = new THREE.Mesh(res.tailLensGeom, brakeMat);
   tailL.position.set(headX, 0.14, -headZ);
@@ -279,8 +262,7 @@ export function createTaxiModel(
   const setHeadlights = (enabled: boolean): void => {
     lightsOn = enabled;
     headlightMat.emissiveIntensity = enabled ? 2.4 : 0.25;
-    beamL.visible = enabled;
-    beamR.visible = enabled;
+    headlightPool.visible = enabled;
     if (brakeMat.emissiveIntensity < 1.0) {
       brakeMat.emissiveIntensity = enabled ? 0.35 : 0.08;
     }
@@ -293,6 +275,12 @@ export function createTaxiModel(
   const dispose = (): void => {
     headlightMat.dispose();
     brakeMat.dispose();
+    headlightPool.geometry.dispose();
+    if (Array.isArray(headlightPool.material)) {
+      for (const m of headlightPool.material) m.dispose();
+    } else {
+      headlightPool.material.dispose();
+    }
     if (ownsShared) {
       res.dispose();
     }

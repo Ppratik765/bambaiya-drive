@@ -77,10 +77,10 @@ class GroundAttributes:
     base_ao: NDArray[np.float32]  # (N,)
 
 
-def classify_land_class_name(land_class: str | None, name: str | None = None) -> float:
+def classify_land_class_name(land_class: object, name: object = None) -> float:
     """Map a ``land.parquet`` row's ``land_class`` and ``name`` to ``_GROUND_CLASS`` (0..7)."""
-    lc = (land_class or "").strip().lower()
-    nm = (name or "").strip().lower()
+    lc = land_class.strip().lower() if isinstance(land_class, str) else ""
+    nm = name.strip().lower() if isinstance(name, str) else ""
 
     if nm:
         if "maidan" in nm or "racecourse" in nm or "race course" in nm or "gymkhana" in nm:

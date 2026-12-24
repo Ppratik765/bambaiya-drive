@@ -105,6 +105,7 @@ export interface TileMaterialFactory {
   getBuildingMaterial(group: BuildingMaterialGroup, lod: 'l0' | 'l1' | 'l2'): THREE.Material;
   getRoadMaterial(surface: RoadSurfaceKind): THREE.Material;
   getWaterMaterial(): THREE.Material;
+  getSharedTextureBytes?(): number;
   createTreeInstances(
     data: InstanceBufferData,
     tileCenter: { readonly x: number; readonly z: number },

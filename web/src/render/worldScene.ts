@@ -231,7 +231,11 @@ export function createWorldScene(
       typeof presetOrName === 'string' ? getQualityPreset(presetOrName) : presetOrName;
     applyPresetToRenderer(renderer, camera, sky.sunLight, currentPreset);
     postFx.setPreset(currentPreset);
-    postFx.resize(canvas.clientWidth || width, canvas.clientHeight || height, renderer.getPixelRatio());
+    postFx.resize(
+      canvas.clientWidth || width,
+      canvas.clientHeight || height,
+      renderer.getPixelRatio(),
+    );
   };
 
   const applyBookmark = (bookmarkId: BookmarkPose['id']): void => {

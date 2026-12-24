@@ -7,6 +7,7 @@ import type {
   TileMaterialFactory,
 } from '../core/worldInterfaces.ts';
 import type { WeatherState } from '../weather/index.ts';
+import { createBuildingMaterialSet, type BuildingMaterialSet } from './buildingMaterial.ts';
 import {
   createFallbackGroundAtlasTexture,
   createTerrainStandardMaterial,
@@ -32,6 +33,7 @@ import {
   ROAD_VERTEX_BODY,
   ROAD_VERTEX_PREAMBLE,
 } from './roadMaterial.ts';
+import { RoofPropManager } from './roofProps.ts';
 import {
   createSeaMaterial,
   createSeaPlaneMesh,
@@ -547,7 +549,7 @@ function createLampGeometries(): Map<number, THREE.BufferGeometry> {
 
   // 0: Marine Drive double-arm Art Deco arc ("Queen's Necklace")
   {
-    const pole = new THREE.CylinderGeometry(0.10, 0.16, 6.8, 6);
+    const pole = new THREE.CylinderGeometry(0.1, 0.16, 6.8, 6);
     pole.translate(0, 3.4, 0);
     const cross = new THREE.BoxGeometry(2.8, 0.14, 0.16);
     cross.translate(0, 6.72, 0);
@@ -815,7 +817,8 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
   private loadedGroundAtlas: THREE.Texture | null = null;
   private readonly uGroundAtlas: { value: THREE.Texture };
 
-  private readonly buildingMaterials = new Map<BuildingMaterialGroup, THREE.MeshStandardMaterial>();
+  private readonly buildingSet: BuildingMaterialSet;
+  private readonly roofPropManager: RoofPropManager;
   private readonly roadMaterials = new Map<RoadSurfaceKind, THREE.MeshStandardMaterial>();
   private readonly perTileTerrainCleanup = new Map<THREE.MeshStandardMaterial, () => void>();
   private readonly terrainPlainMaterial: THREE.MeshStandardMaterial;
@@ -924,6 +927,24 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
         );
     };
 
+    this.buildingSet = createBuildingMaterialSet({
+      sharedUniforms: {
+        uTimeSec: this.uTimeSec,
+        uNightFactor: this.uNightFactor,
+        uWetness: this.uWetness,
+        uDebugColorMode: this.uDebugColorMode,
+        uSunDir: this.uSunDir,
+        uSunColor: this.uSunColor,
+        uSkyHorizonColor: this.uSkyHorizonColor,
+        uSkyZenithColor: this.uSkyZenithColor,
+      },
+    });
+    this.roofPropManager = new RoofPropManager({
+      uTimeSec: this.uTimeSec,
+      uNightFactor: this.uNightFactor,
+      uWetness: this.uWetness,
+    });
+
     this.treeGeometries = createTreeGeometries();
     this.lampGeometries = createLampGeometries();
     this.propGeometries = createPropGeometries();
@@ -952,50 +973,12 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
   }
 
   getBuildingMaterial(group: BuildingMaterialGroup, _lod: 'l0' | 'l1' | 'l2'): THREE.Material {
-    const existing = this.buildingMaterials.get(group);
-    if (existing) {
-      return existing;
-    }
-    const mat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      roughness: 0.8,
-      metalness: 0.05,
-    });
-    mat.customProgramCacheKey = () => `bambaiya-building-${group}`;
-    const preamble = buildBuildingFragmentPreamble(group);
-    mat.onBeforeCompile = (shader) => {
-      shader.uniforms.uTimeSec = this.uTimeSec;
-      shader.uniforms.uNightFactor = this.uNightFactor;
-      shader.uniforms.uWetness = this.uWetness;
-      shader.uniforms.uDebugColorMode = this.uDebugColorMode;
-      shader.vertexShader =
-        BUILDING_VERTEX_PREAMBLE +
-        shader.vertexShader.replace(
-          '#include <begin_vertex>',
-          `#include <begin_vertex>\n${BUILDING_VERTEX_BODY}`,
-        );
-      shader.fragmentShader =
-        preamble +
-        shader.fragmentShader
-          .replace(
-            '#include <color_fragment>',
-            `#include <color_fragment>\n${BUILDING_FRAGMENT_COLOR}`,
-          )
-          .replace(
-            '#include <roughnessmap_fragment>',
-            `#include <roughnessmap_fragment>\n${BUILDING_FRAGMENT_ROUGHNESS}`,
-          )
-          .replace(
-            '#include <metalnessmap_fragment>',
-            `#include <metalnessmap_fragment>\n${BUILDING_FRAGMENT_METALNESS}`,
-          )
-          .replace(
-            '#include <emissivemap_fragment>',
-            `#include <emissivemap_fragment>\n${BUILDING_FRAGMENT_EMISSIVE}`,
-          );
-    };
-    this.buildingMaterials.set(group, mat);
-    return mat;
+    return this.buildingSet.getMaterial(group);
+  }
+
+  getSharedTextureBytes(): number {
+    const groundAtlasBytes = this.loadedGroundAtlas ? Math.round(1024 * 512 * 4 * 1.33) : 0;
+    return groundAtlasBytes + this.buildingSet.getEstimatedTextureBytes();
   }
 
   getRoadMaterial(surface: RoadSurfaceKind): THREE.Material {
@@ -1142,14 +1125,100 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
     data: InstanceBufferData,
     _tileCenter: { readonly x: number; readonly z: number },
   ): THREE.InstancedMesh[] {
-    return this.buildGroupedInstances(
-      data,
-      this.propGeometries,
-      2,
-      this.propMaterial,
-      'props',
-      true,
+    if (data.count <= 0) {
+      return [];
+    }
+    let roofCount = 0;
+    for (let i = 0; i < data.count; i += 1) {
+      if ((data.types[i] ?? 0) >= 10) {
+        roofCount += 1;
+      }
+    }
+    if (roofCount === 0) {
+      return this.buildGroupedInstances(
+        data,
+        this.propGeometries,
+        2,
+        this.propMaterial,
+        'props',
+        true,
+      );
+    }
+    const streetCount = data.count - roofCount;
+    const result: THREE.InstancedMesh[] = [];
+
+    if (streetCount > 0) {
+      const sPos = new Float32Array(streetCount * 3);
+      const sYaw = new Float32Array(streetCount);
+      const sScale = new Float32Array(streetCount);
+      const sType = new Uint16Array(streetCount);
+      const sSeed = new Uint16Array(streetCount);
+      let w = 0;
+      for (let i = 0; i < data.count; i += 1) {
+        const t = data.types[i] ?? 0;
+        if (t >= 10) continue;
+        sPos[w * 3] = data.positions[i * 3] ?? 0;
+        sPos[w * 3 + 1] = data.positions[i * 3 + 1] ?? 0;
+        sPos[w * 3 + 2] = data.positions[i * 3 + 2] ?? 0;
+        sYaw[w] = data.yaws[i] ?? 0;
+        sScale[w] = data.scales[i] ?? 1;
+        sType[w] = t;
+        sSeed[w] = data.seeds[i] ?? 0;
+        w += 1;
+      }
+      result.push(
+        ...this.buildGroupedInstances(
+          {
+            count: streetCount,
+            flags: data.flags,
+            positions: sPos,
+            yaws: sYaw,
+            scales: sScale,
+            types: sType,
+            seeds: sSeed,
+          },
+          this.propGeometries,
+          2,
+          this.propMaterial,
+          'props',
+          true,
+        ),
+      );
+    }
+
+    const rPos = new Float32Array(roofCount * 3);
+    const rYaw = new Float32Array(roofCount);
+    const rScale = new Float32Array(roofCount);
+    const rType = new Uint16Array(roofCount);
+    const rSeed = new Uint16Array(roofCount);
+    let rw = 0;
+    for (let i = 0; i < data.count; i += 1) {
+      const t = data.types[i] ?? 0;
+      if (t < 10) continue;
+      rPos[rw * 3] = data.positions[i * 3] ?? 0;
+      rPos[rw * 3 + 1] = data.positions[i * 3 + 1] ?? 0;
+      rPos[rw * 3 + 2] = data.positions[i * 3 + 2] ?? 0;
+      rYaw[rw] = data.yaws[i] ?? 0;
+      rScale[rw] = data.scales[i] ?? 1;
+      rType[rw] = t - 10;
+      rSeed[rw] = data.seeds[i] ?? 0;
+      rw += 1;
+    }
+    result.push(
+      ...this.roofPropManager.createInstances(
+        {
+          count: roofCount,
+          flags: data.flags,
+          positions: rPos,
+          yaws: rYaw,
+          scales: rScale,
+          types: rType,
+          seeds: rSeed,
+        },
+        'roof_props',
+      ),
     );
+    return result;
   }
 
   /**
@@ -1203,10 +1272,8 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
    * Dispose all shared factory geometries and materials on teardown.
    */
   disposeShared(): void {
-    for (const mat of this.buildingMaterials.values()) {
-      mat.dispose();
-    }
-    this.buildingMaterials.clear();
+    this.buildingSet.dispose();
+    this.roofPropManager.dispose();
 
     for (const mat of this.roadMaterials.values()) {
       mat.dispose();

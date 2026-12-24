@@ -75,11 +75,7 @@ export function getDefaultFacadeAtlasUrls(baseUrl?: string): FacadeAtlasUrls {
 /**
  * Estimate RGBA8 GPU texture bytes including mip chain (4/3 overhead factor).
  */
-export function estimateTextureGpuBytes(
-  width: number,
-  height: number,
-  withMipmaps = true,
-): number {
+export function estimateTextureGpuBytes(width: number, height: number, withMipmaps = true): number {
   const base = Math.max(0, width) * Math.max(0, height) * 4;
   return withMipmaps ? Math.ceil((base * 4) / 3) : base;
 }
