@@ -126,16 +126,17 @@ vec4 bldgCellRect(vec2 cellColRow) {
 
 // Return (col, row) for building archetype upper facade bay
 vec2 bldgArchetypeCell(int archId) {
-  if (archId == 0) return vec2(0.0, 0.0); // art_deco
-  if (archId == 1) return vec2(1.0, 0.0); // victorian_gothic
-  if (archId == 2) return vec2(0.0, 1.0); // chawl
-  if (archId == 3) return vec2(1.0, 1.0); // midrise_concrete
-  if (archId == 4) return vec2(3.0, 0.0); // highrise_glass
-  if (archId == 5) return vec2(2.0, 1.0); // informal
-  if (archId == 6) return vec2(3.0, 1.0); // industrial
-  if (archId == 7) return vec2(2.0, 0.0); // heritage_landmark
-  if (archId == 8) return vec2(0.0, 2.0); // religious
-  return vec2(1.0, 2.0);                  // generic
+  vec2 res = vec2(1.0, 2.0); // generic
+  if (archId == 0) res = vec2(0.0, 0.0); // art_deco
+  else if (archId == 1) res = vec2(1.0, 0.0); // victorian_gothic
+  else if (archId == 2) res = vec2(0.0, 1.0); // chawl
+  else if (archId == 3) res = vec2(1.0, 1.0); // midrise_concrete
+  else if (archId == 4) res = vec2(3.0, 0.0); // highrise_glass
+  else if (archId == 5) res = vec2(2.0, 1.0); // informal
+  else if (archId == 6) res = vec2(3.0, 1.0); // industrial
+  else if (archId == 7) res = vec2(2.0, 0.0); // heritage_landmark
+  else if (archId == 8) res = vec2(0.0, 2.0); // religious
+  return res;
 }
 
 // Sample sub-cell cleanly with clamped derivatives to prevent mipmap bleed between cells
@@ -161,123 +162,121 @@ vec4 bldgSampleAtlasCell(
 
 // Seeded sRGB tint palette multiplied over neutral-light atlas bays -> converted to linear
 vec3 bldgArchetypeTint(int archId, float seed) {
+  vec3 res = mix(vec3(0.82, 0.84, 0.86), vec3(0.95, 0.89, 0.80), seed); // generic urban bay
   if (archId == 0) {
     // Art Deco South Mumbai pastels: cream, seafoam mint, peach, sky-blue, faded pink
-    if (seed < 0.22) return bldgSrgbToLinear(vec3(0.96, 0.90, 0.77));
-    if (seed < 0.42) return bldgSrgbToLinear(vec3(0.81, 0.90, 0.84));
-    if (seed < 0.62) return bldgSrgbToLinear(vec3(0.95, 0.80, 0.71));
-    if (seed < 0.82) return bldgSrgbToLinear(vec3(0.79, 0.87, 0.92));
-    return bldgSrgbToLinear(vec3(0.91, 0.80, 0.82));
-  }
-  if (archId == 1) {
+    if (seed < 0.22) res = vec3(0.96, 0.90, 0.77);
+    else if (seed < 0.42) res = vec3(0.81, 0.90, 0.84);
+    else if (seed < 0.62) res = vec3(0.95, 0.80, 0.71);
+    else if (seed < 0.82) res = vec3(0.79, 0.87, 0.92);
+    else res = vec3(0.91, 0.80, 0.82);
+  } else if (archId == 1) {
     // Victorian Gothic basalt grey & buff sandstone (subtle variation preserving stone texture)
-    return bldgSrgbToLinear(mix(vec3(0.82, 0.79, 0.76), vec3(1.00, 0.94, 0.84), seed));
-  }
-  if (archId == 2) {
+    res = mix(vec3(0.82, 0.79, 0.76), vec3(1.00, 0.94, 0.84), seed);
+  } else if (archId == 2) {
     // Chawl colour-wash: ochre, turquoise, faded green, faded rose, terracotta
-    if (seed < 0.22) return bldgSrgbToLinear(vec3(0.91, 0.72, 0.39));
-    if (seed < 0.42) return bldgSrgbToLinear(vec3(0.54, 0.79, 0.78));
-    if (seed < 0.62) return bldgSrgbToLinear(vec3(0.67, 0.80, 0.66));
-    if (seed < 0.82) return bldgSrgbToLinear(vec3(0.86, 0.66, 0.68));
-    return bldgSrgbToLinear(vec3(0.85, 0.60, 0.46));
-  }
-  if (archId == 3) {
+    if (seed < 0.22) res = vec3(0.91, 0.72, 0.39);
+    else if (seed < 0.42) res = vec3(0.54, 0.79, 0.78);
+    else if (seed < 0.62) res = vec3(0.67, 0.80, 0.66);
+    else if (seed < 0.82) res = vec3(0.86, 0.66, 0.68);
+    else res = vec3(0.85, 0.60, 0.46);
+  } else if (archId == 3) {
     // Mid-rise concrete: warm off-white, pale cream, cool light grey, muted peach-beige
-    if (seed < 0.28) return bldgSrgbToLinear(vec3(0.90, 0.88, 0.83));
-    if (seed < 0.56) return bldgSrgbToLinear(vec3(0.82, 0.85, 0.88));
-    if (seed < 0.80) return bldgSrgbToLinear(vec3(0.93, 0.84, 0.74));
-    return bldgSrgbToLinear(vec3(0.80, 0.86, 0.82));
-  }
-  if (archId == 4) {
+    if (seed < 0.28) res = vec3(0.90, 0.88, 0.83);
+    else if (seed < 0.56) res = vec3(0.82, 0.85, 0.88);
+    else if (seed < 0.80) res = vec3(0.93, 0.84, 0.74);
+    else res = vec3(0.80, 0.86, 0.82);
+  } else if (archId == 4) {
     // High-rise glass curtain wall tint variation: teal, sapphire-slate, bronze-grey, silver-green
-    if (seed < 0.28) return bldgSrgbToLinear(vec3(0.68, 0.92, 0.98));
-    if (seed < 0.56) return bldgSrgbToLinear(vec3(0.72, 0.84, 1.00));
-    if (seed < 0.80) return bldgSrgbToLinear(vec3(0.88, 0.84, 0.78));
-    return bldgSrgbToLinear(vec3(0.78, 0.94, 0.88));
-  }
-  if (archId == 5) {
+    if (seed < 0.28) res = vec3(0.68, 0.92, 0.98);
+    else if (seed < 0.56) res = vec3(0.72, 0.84, 1.00);
+    else if (seed < 0.80) res = vec3(0.88, 0.84, 0.78);
+    else res = vec3(0.78, 0.94, 0.88);
+  } else if (archId == 5) {
     // Informal limewash / weathered brick tint
-    if (seed < 0.34) return bldgSrgbToLinear(vec3(0.88, 0.76, 0.64));
-    if (seed < 0.67) return bldgSrgbToLinear(vec3(0.66, 0.80, 0.84));
-    return bldgSrgbToLinear(vec3(0.86, 0.70, 0.66));
-  }
-  if (archId == 6) {
+    if (seed < 0.34) res = vec3(0.88, 0.76, 0.64);
+    else if (seed < 0.67) res = vec3(0.66, 0.80, 0.84);
+    else res = vec3(0.86, 0.70, 0.66);
+  } else if (archId == 6) {
     // Industrial mill concrete / brick / steel
-    return bldgSrgbToLinear(mix(vec3(0.86, 0.86, 0.88), vec3(0.96, 0.82, 0.74), seed));
-  }
-  if (archId == 7) {
+    res = mix(vec3(0.86, 0.86, 0.88), vec3(0.96, 0.82, 0.74), seed);
+  } else if (archId == 7) {
     // Heritage landmark Porbandar sandstone
-    return bldgSrgbToLinear(mix(vec3(0.94, 0.89, 0.80), vec3(1.00, 0.96, 0.88), seed));
-  }
-  if (archId == 8) {
+    res = mix(vec3(0.94, 0.89, 0.80), vec3(1.00, 0.96, 0.88), seed);
+  } else if (archId == 8) {
     // Religious marble / clean sandstone (respectful, luminous)
-    return bldgSrgbToLinear(mix(vec3(0.96, 0.94, 0.90), vec3(0.99, 0.97, 0.93), seed));
+    res = mix(vec3(0.96, 0.94, 0.90), vec3(0.99, 0.97, 0.93), seed);
   }
-  // Generic urban bay
-  return bldgSrgbToLinear(mix(vec3(0.82, 0.84, 0.86), vec3(0.95, 0.89, 0.80), seed));
+  return bldgSrgbToLinear(res);
 }
 
 // Seeded shopfront canvas awning tint (generic colours, zero real brand logos)
 vec3 bldgAwningColor(float seed) {
   float s = fract(seed * 7.31);
-  if (s < 0.20) return bldgSrgbToLinear(vec3(0.76, 0.26, 0.22)); // maroon red
-  if (s < 0.40) return bldgSrgbToLinear(vec3(0.14, 0.46, 0.48)); // coastal teal
-  if (s < 0.60) return bldgSrgbToLinear(vec3(0.18, 0.36, 0.64)); // royal blue
-  if (s < 0.80) return bldgSrgbToLinear(vec3(0.82, 0.48, 0.14)); // warm saffron-ochre
-  return bldgSrgbToLinear(vec3(0.18, 0.44, 0.28));               // forest green
+  vec3 res = vec3(0.18, 0.44, 0.28); // forest green
+  if (s < 0.20) res = vec3(0.76, 0.26, 0.22); // maroon red
+  else if (s < 0.40) res = vec3(0.14, 0.46, 0.48); // coastal teal
+  else if (s < 0.60) res = vec3(0.18, 0.36, 0.64); // royal blue
+  else if (s < 0.80) res = vec3(0.82, 0.48, 0.14); // warm saffron-ochre
+  return bldgSrgbToLinear(res);
 }
 
 vec3 bldgDebugArchetypeColor(int archId) {
-  if (archId == 0) return vec3(0.96, 0.62, 0.04);
-  if (archId == 1) return vec3(0.55, 0.36, 0.96);
-  if (archId == 2) return vec3(0.93, 0.28, 0.60);
-  if (archId == 3) return vec3(0.02, 0.71, 0.83);
-  if (archId == 4) return vec3(0.23, 0.51, 0.96);
-  if (archId == 5) return vec3(0.94, 0.27, 0.27);
-  if (archId == 6) return vec3(0.47, 0.44, 0.42);
-  if (archId == 7) return vec3(0.92, 0.70, 0.03);
-  if (archId == 8) return vec3(0.06, 0.73, 0.51);
-  return vec3(0.58, 0.64, 0.72);
+  vec3 res = vec3(0.58, 0.64, 0.72);
+  if (archId == 0) res = vec3(0.96, 0.62, 0.04);
+  else if (archId == 1) res = vec3(0.55, 0.36, 0.96);
+  else if (archId == 2) res = vec3(0.93, 0.28, 0.60);
+  else if (archId == 3) res = vec3(0.02, 0.71, 0.83);
+  else if (archId == 4) res = vec3(0.23, 0.51, 0.96);
+  else if (archId == 5) res = vec3(0.94, 0.27, 0.27);
+  else if (archId == 6) res = vec3(0.47, 0.44, 0.42);
+  else if (archId == 7) res = vec3(0.92, 0.70, 0.03);
+  else if (archId == 8) res = vec3(0.06, 0.73, 0.51);
+  return res;
 }
 
 vec3 bldgDebugHeightSourceColor(int srcId) {
-  if (srcId == 0) return vec3(0.13, 0.77, 0.37); // overture -> green
-  if (srcId == 1) return vec3(0.23, 0.51, 0.96); // osm -> blue
-  if (srcId == 2) return vec3(0.92, 0.70, 0.03); // google25d -> yellow
-  return vec3(0.98, 0.45, 0.09);               // heuristic -> orange-red
+  vec3 res = vec3(0.98, 0.45, 0.09); // heuristic -> orange-red
+  if (srcId == 0) res = vec3(0.13, 0.77, 0.37); // overture -> green
+  else if (srcId == 1) res = vec3(0.23, 0.51, 0.96); // osm -> blue
+  else if (srcId == 2) res = vec3(0.92, 0.70, 0.03); // google25d -> yellow
+  return res;
 }
 
 vec3 bldgRoofFallbackColor(int roofId, float seed) {
-  if (roofId == 1) return bldgSrgbToLinear(mix(vec3(0.66, 0.30, 0.20), vec3(0.76, 0.38, 0.25), seed));
-  if (roofId == 2) return bldgSrgbToLinear(mix(vec3(0.58, 0.32, 0.24), vec3(0.48, 0.43, 0.39), seed));
-  if (roofId == 3) return bldgSrgbToLinear(mix(vec3(0.11, 0.33, 0.82), vec3(0.17, 0.42, 0.91), seed)); // blue tarp
-  if (roofId == 4) return bldgSrgbToLinear(mix(vec3(0.50, 0.54, 0.58), vec3(0.58, 0.42, 0.34), seed));
-  if (roofId == 5) return bldgSrgbToLinear(mix(vec3(0.68, 0.77, 0.70), vec3(0.86, 0.82, 0.74), seed));
-  return bldgSrgbToLinear(mix(vec3(0.50, 0.52, 0.54), vec3(0.60, 0.61, 0.63), seed));
+  vec3 res = mix(vec3(0.50, 0.52, 0.54), vec3(0.60, 0.61, 0.63), seed);
+  if (roofId == 1) res = mix(vec3(0.66, 0.30, 0.20), vec3(0.76, 0.38, 0.25), seed);
+  else if (roofId == 2) res = mix(vec3(0.58, 0.32, 0.24), vec3(0.48, 0.43, 0.39), seed);
+  else if (roofId == 3) res = mix(vec3(0.11, 0.33, 0.82), vec3(0.17, 0.42, 0.91), seed); // blue tarp
+  else if (roofId == 4) res = mix(vec3(0.50, 0.54, 0.58), vec3(0.58, 0.42, 0.34), seed);
+  else if (roofId == 5) res = mix(vec3(0.68, 0.77, 0.70), vec3(0.86, 0.82, 0.74), seed);
+  return bldgSrgbToLinear(res);
 }
 
 float bldgArchetypeFloorHeight(int archId) {
-  if (archId == 0) return 3.4;
-  if (archId == 1) return 4.2;
-  if (archId == 2) return 3.0;
-  if (archId == 3) return 3.2;
-  if (archId == 4) return 3.5;
-  if (archId == 5) return 2.7;
-  if (archId == 6) return 4.2;
-  if (archId == 7) return 4.4;
-  if (archId == 8) return 4.5;
-  return 3.2;
+  float res = 3.2;
+  if (archId == 0) res = 3.4;
+  else if (archId == 1) res = 4.2;
+  else if (archId == 2) res = 3.0;
+  else if (archId == 3) res = 3.2;
+  else if (archId == 4) res = 3.5;
+  else if (archId == 5) res = 2.7;
+  else if (archId == 6) res = 4.2;
+  else if (archId == 7) res = 4.4;
+  else if (archId == 8) res = 4.5;
+  return res;
 }
 
 float bldgArchetypeCellWidthM(int archId) {
   // Each atlas cell depicts 2 window bays (4 panes for high-rise glass)
-  if (archId == 4) return 6.4;
-  if (archId == 5) return 4.8;
-  if (archId == 2) return 5.8;
-  if (archId == 1 || archId == 7) return 8.4;
-  if (archId == 6) return 8.0;
-  if (archId == 8) return 7.6;
-  return 6.6;
+  float res = 6.6;
+  if (archId == 4) res = 6.4;
+  else if (archId == 5) res = 4.8;
+  else if (archId == 2) res = 5.8;
+  else if (archId == 1 || archId == 7) res = 8.4;
+  else if (archId == 6) res = 8.0;
+  else if (archId == 8) res = 7.6;
+  return res;
 }
 `;
 }

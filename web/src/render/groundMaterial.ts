@@ -107,16 +107,20 @@ float terrainValueNoise(vec2 p) {
   );
 }
 
-// Sample a single 256x256 slot inside the 4x2 (1024x512) ground-atlas.png with half-texel clamp.
+// Sample a single 256x256 slot inside the 4x2 (1024x512) ground-atlas.png with half-texel clamp
+// and explicit clamped gradients to eliminate mipmap-wrap grid seams across fract() boundaries.
 vec3 sampleGroundSlot(int slotIdx, vec2 worldUv) {
   float col = mod(float(slotIdx), 4.0);
   float row = floor(float(slotIdx) / 4.0);
   vec2 cellSize = vec2(0.25, 0.5);
   vec2 halfTexel = vec2(0.5 / 1024.0, 0.5 / 512.0);
+  vec2 innerSpan = cellSize - 2.0 * halfTexel;
   vec2 fuv = fract(worldUv);
   vec2 localUv = clamp(fuv, vec2(0.008), vec2(0.992));
-  vec2 atlasUv = vec2(col, row) * cellSize + halfTexel + localUv * (cellSize - 2.0 * halfTexel);
-  return texture2D(uGroundAtlas, atlasUv).rgb;
+  vec2 atlasUv = vec2(col, row) * cellSize + halfTexel + localUv * innerSpan;
+  vec2 dx = clamp(dFdx(worldUv) * innerSpan, vec2(-0.04), vec2(0.04));
+  vec2 dy = clamp(dFdy(worldUv) * innerSpan, vec2(-0.04), vec2(0.04));
+  return textureGrad(uGroundAtlas, atlasUv, dx, dy).rgb;
 }
 
 // Dual-scale sampling suppresses visible tiling at both street level and aerial views.
