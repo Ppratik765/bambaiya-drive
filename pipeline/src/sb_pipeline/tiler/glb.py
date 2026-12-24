@@ -100,13 +100,14 @@ MATERIAL_PRESETS: dict[str, dict[str, Any]] = {
 
 @dataclass(slots=True)
 class MeshBuffer:
-    """Mutable triangle mesh buffer with optional custom scalar vertex attributes."""
+    """Mutable triangle mesh buffer with optional custom vertex attributes."""
 
     positions: list[NDArray[np.float32]] = field(default_factory=list)
     normals: list[NDArray[np.float32]] = field(default_factory=list)
     texcoords: list[NDArray[np.float32]] = field(default_factory=list)
     indices: list[NDArray[np.uint32]] = field(default_factory=list)
     custom_scalars: dict[str, list[NDArray[np.float32]]] = field(default_factory=dict)
+    custom_vec4: dict[str, list[NDArray[np.float32]]] = field(default_factory=dict)
     vertex_count: int = 0
 
     def add_chunk(
@@ -116,6 +117,7 @@ class MeshBuffer:
         uv: NDArray[np.float32] | None,
         idx: NDArray[np.uint32],
         scalars: dict[str, NDArray[np.float32]] | None = None,
+        vec4s: dict[str, NDArray[np.float32]] | None = None,
     ) -> None:
         """Append a pre-built geometry chunk, offsetting triangle indices cleanly."""
         n = int(pos.shape[0])
@@ -130,6 +132,9 @@ class MeshBuffer:
         if scalars:
             for name, arr in scalars.items():
                 self.custom_scalars.setdefault(name, []).append(np.asarray(arr, dtype=np.float32))
+        if vec4s:
+            for name, arr in vec4s.items():
+                self.custom_vec4.setdefault(name, []).append(np.asarray(arr, dtype=np.float32))
         self.vertex_count += n
 
     def is_empty(self) -> bool:
@@ -149,12 +154,14 @@ class MeshBuffer:
         norm = np.concatenate(self.normals, axis=0) if self.normals else None
         uv = np.concatenate(self.texcoords, axis=0) if self.texcoords else None
         scalars = {k: np.concatenate(v, axis=0) for k, v in self.custom_scalars.items()}
+        vec4s = {k: np.concatenate(v, axis=0) for k, v in self.custom_vec4.items()}
         return FinalizedMesh(
             positions=pos,
             normals=norm,
             texcoords=uv,
             indices=idx,
             custom_scalars=scalars,
+            custom_vec4=vec4s,
         )
 
 
@@ -167,6 +174,7 @@ class FinalizedMesh:
     texcoords: NDArray[np.float32] | None
     indices: NDArray[np.uint32]
     custom_scalars: dict[str, NDArray[np.float32]] = field(default_factory=dict)
+    custom_vec4: dict[str, NDArray[np.float32]] = field(default_factory=dict)
 
     @property
     def triangle_count(self) -> int:
@@ -291,6 +299,14 @@ def write_glb(path: Path, nodes: list[GlbNodeSpec]) -> tuple[int, int]:
             attrs[attr_name] = _append_accessor(
                 np.ascontiguousarray(arr, dtype="<f4"),
                 "SCALAR",
+                COMPONENT_FLOAT,
+                ARRAY_BUFFER,
+            )
+        for attr_name in sorted(m.custom_vec4):
+            arr = m.custom_vec4[attr_name]
+            attrs[attr_name] = _append_accessor(
+                np.ascontiguousarray(arr, dtype="<f4"),
+                "VEC4",
                 COMPONENT_FLOAT,
                 ARRAY_BUFFER,
             )

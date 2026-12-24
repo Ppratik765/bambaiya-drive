@@ -10,7 +10,7 @@
   },
   "tile_size_m": 256,
   "traffic_side": "left",
-  "content_hash": "0ffd891b31bab01e",
+  "content_hash": "75fc3985338fb41f",
   "lod_thresholds": {
     "lod0_max_m": 400,
     "lod1_max_m": 1200,
@@ -41,8 +41,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-2_11/l0_terrain.glb",
-              "bytes": 9864,
-              "sha256": "975c37340bf77117a6fd47420f929e48c5dcaa9a9e0b1cb4932d68f82f8a6d61",
+              "bytes": 11964,
+              "sha256": "99c7993c429d5709c3358f25ed7d2be551f96995fdf0ae22f9dbfdf2f12375ab",
               "triangles": 2304
             },
             {
@@ -59,19 +59,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 13210
+          "total_bytes": 15310
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-2_11/l1_terrain.glb",
-              "bytes": 3352,
-              "sha256": "83c7cfd0cc0f798d83eae2cf590994c4340cb450c0239010643245d835605111",
+              "bytes": 4896,
+              "sha256": "31d4c00b94e57f637ae63b41b4541cff005640b223f0a3af36a17db0b2ebd3ef",
               "triangles": 192
             }
           ],
-          "total_bytes": 3352
+          "total_bytes": 4896
         }
       }
     },
@@ -92,8 +92,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-2_12/l0_terrain.glb",
-              "bytes": 10584,
-              "sha256": "5449ccab80b7e969102a254909ff79cc76d93a795d92a7ca81d6ee0929740a72",
+              "bytes": 12684,
+              "sha256": "74b00881046794d115bf06d059858e10aa89a9db33269e012c479bdfcc49cd6b",
               "triangles": 2304
             },
             {
@@ -110,19 +110,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 14130
+          "total_bytes": 16230
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-2_12/l1_terrain.glb",
-              "bytes": 3396,
-              "sha256": "bde41fe7989d3348cc1c05302dfbded198e70e4be27a23bade5dc61bcd442b8a",
+              "bytes": 4936,
+              "sha256": "dd2e6e5ed61e828832d14fec21251873c487c284d9bf24bbffd6034d89607868",
               "triangles": 192
             }
           ],
-          "total_bytes": 3396
+          "total_bytes": 4936
         }
       }
     },
@@ -143,8 +143,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-2_13/l0_terrain.glb",
-              "bytes": 10584,
-              "sha256": "f9528daf72c110bc343574de6ff026d68dd295682813d91d2101a6f4b7556a94",
+              "bytes": 12680,
+              "sha256": "71f4118357227c313762d8565e6535a4c112d92497626cb9719a43ca9e8efbcc",
               "triangles": 2304
             },
             {
@@ -161,19 +161,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 14130
+          "total_bytes": 16226
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-2_13/l1_terrain.glb",
-              "bytes": 3392,
-              "sha256": "09d0dee5408693e7d6714de2c62f25cd77a1cf74ad8e7cd89ad419ec7751cbea",
+              "bytes": 4936,
+              "sha256": "8c03eabd86d6b7515b08bb108eb8d79b38f4f7bd8a52471443fd7cf00e729362",
               "triangles": 192
             }
           ],
-          "total_bytes": 3392
+          "total_bytes": 4936
         }
       }
     },
@@ -194,8 +194,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-2_14/l0_terrain.glb",
-              "bytes": 10584,
-              "sha256": "3b02c0e0328038e18fd5cde3b6f1b3568337e12089e011eb76c422fd73d879d3",
+              "bytes": 12680,
+              "sha256": "3b5742ff8f4ed1ed86786de43a43042a8d9a5bcb807fb70f62d70f3e7fdc4ce1",
               "triangles": 2304
             },
             {
@@ -212,19 +212,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 14130
+          "total_bytes": 16226
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-2_14/l1_terrain.glb",
-              "bytes": 3392,
-              "sha256": "e1946da360c455706ce0abbeb90f185c8b994ea3fc3f9175a11519b3b017ff33",
+              "bytes": 4936,
+              "sha256": "a36f9e796ff356c7397438d916e822a3735a4a554b89bad9a697d73fa359f327",
               "triangles": 192
             }
           ],
-          "total_bytes": 3392
+          "total_bytes": 4936
         }
       }
     },
@@ -245,8 +245,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-2_15/l0_terrain.glb",
-              "bytes": 10584,
-              "sha256": "e06e7f378a0ef0bb2208ff62ed7f526811134922f56bb3633a1c6100a5be5dc5",
+              "bytes": 12680,
+              "sha256": "82baee4bc0e900225ea46b320fdaad490e132d1e723d063cff93641ec4b8ba15",
               "triangles": 2304
             },
             {
@@ -263,19 +263,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 14130
+          "total_bytes": 16226
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-2_15/l1_terrain.glb",
-              "bytes": 3392,
-              "sha256": "021ecfc5b203d8b835ed0772cc7f9bddb04a6abb4a035efb9de4984dfb5a7700",
+              "bytes": 4936,
+              "sha256": "1bf123d8a20f443e61dbd3ccbc3d907cfd933451f1a2c07f2c40e3790184aa72",
               "triangles": 192
             }
           ],
-          "total_bytes": 3392
+          "total_bytes": 4936
         }
       }
     },
@@ -296,8 +296,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-2_16/l0_terrain.glb",
-              "bytes": 10572,
-              "sha256": "c9984f688e94916e0587b0d2880ca480b69ac042d949a5f7e4677743eaf3002f",
+              "bytes": 12668,
+              "sha256": "70b0d4b52f64f4989b2b196f1341d7b0cf5a1735e64a1cb38c9f06be073ded02",
               "triangles": 2304
             },
             {
@@ -314,19 +314,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 14112
+          "total_bytes": 16208
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-2_16/l1_terrain.glb",
-              "bytes": 3412,
-              "sha256": "3a205e1db481d63f4537f6df5f20404eac1daa3857564854ff86e708e07ef8cd",
+              "bytes": 4956,
+              "sha256": "083bc028f1b48ecb7a31ff2b134b637b22fb8ad9cd65c4f6451de5ca65e3c8ef",
               "triangles": 192
             }
           ],
-          "total_bytes": 3412
+          "total_bytes": 4956
         }
       }
     },
@@ -347,8 +347,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-1_11/l0_terrain.glb",
-              "bytes": 9864,
-              "sha256": "16a58fdebfc40ceb8f9de5694f96a70ad3acef5eafe2c3d3003069fa7609cd95",
+              "bytes": 12100,
+              "sha256": "d4ccccbed29606ffc8d1fbb7feba3944ec9e845e14cbc4947731d0f37a44f230",
               "triangles": 2304
             },
             {
@@ -365,19 +365,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 13214
+          "total_bytes": 15450
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-1_11/l1_terrain.glb",
-              "bytes": 3348,
-              "sha256": "683d3fdf8651a8b3b0081d4dd9564e30d45b260437b87a8619fd8b67ba98a2e6",
+              "bytes": 4956,
+              "sha256": "0ad96d076d8c3e7fe50dc7cbb093f1537781382c84f43415ac67ff043f41b7d0",
               "triangles": 192
             }
           ],
-          "total_bytes": 3348
+          "total_bytes": 4956
         }
       }
     },
@@ -398,8 +398,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-1_12/l0_terrain.glb",
-              "bytes": 10576,
-              "sha256": "9dde8f26150dc9e2105a688f06986035d62bdcb2590080b3f402709b1398d54e",
+              "bytes": 12816,
+              "sha256": "29111ecba1e23d6d04e2f532bd2e1454a7c949db14e74358019602ce17144771",
               "triangles": 2304
             },
             {
@@ -416,19 +416,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 14112
+          "total_bytes": 16352
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-1_12/l1_terrain.glb",
-              "bytes": 3392,
-              "sha256": "9efb8544cc919d34ae9e17f636ef9c9d7165cebc29c9cc35e3e774482a773681",
+              "bytes": 5016,
+              "sha256": "444884bb1960f9559f079ca8fe96bc41a6825c810f08ce81c99810bfcae49170",
               "triangles": 192
             }
           ],
-          "total_bytes": 3392
+          "total_bytes": 5016
         }
       }
     },
@@ -449,8 +449,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-1_13/l0_terrain.glb",
-              "bytes": 10576,
-              "sha256": "884878f7d05e708b7fc4ca9a78d7b61ecabae4d2f7bceec835afee2c5dd08553",
+              "bytes": 12764,
+              "sha256": "ea0cad6fd44e2144e86e4ef205b26cc219a8cb8fb0d3ef7f5656f3faecc0cf1b",
               "triangles": 2304
             },
             {
@@ -467,19 +467,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 14112
+          "total_bytes": 16300
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-1_13/l1_terrain.glb",
-              "bytes": 3392,
-              "sha256": "2c17180d39ef295ad18561a485463d15669f7af56242a25269bd0fbef0a110e4",
+              "bytes": 5008,
+              "sha256": "173419ad0f1d70265ff5e06b5eb780494f035fd00b2a21682809c136d45ed129",
               "triangles": 192
             }
           ],
-          "total_bytes": 3392
+          "total_bytes": 5008
         }
       }
     },
@@ -500,8 +500,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-1_14/l0_terrain.glb",
-              "bytes": 10656,
-              "sha256": "66cda348cd3d35acb8d29bd32bbdf92b47a1a3630b99dac82fa3bd5f50602a7d",
+              "bytes": 12844,
+              "sha256": "83d19108edf5d94ae74a1afa0580d1ba4ebce9526dd74f7c95c07fe10b5e1335",
               "triangles": 2304
             },
             {
@@ -513,9 +513,9 @@
             {
               "kind": "roads_glb",
               "path": "tiles/t_-1_14/l0_roads.glb",
-              "bytes": 5008,
-              "sha256": "089abedf78174e70f4abd77b29bd46b073a3a60f851e903e8a98c95fff5697f0",
-              "triangles": 114
+              "bytes": 5612,
+              "sha256": "46f3bfdbdfb98cfa939d732e1277313dfadd801efef333abf52faff7f7fa26c0",
+              "triangles": 190
             },
             {
               "kind": "collider_glb",
@@ -537,15 +537,15 @@
               "sha256": "3d6797514b45e280905cf58af55e63b6236610f2ff82c4a6df17680697085391"
             }
           ],
-          "total_bytes": 20192
+          "total_bytes": 22984
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-1_14/l1_terrain.glb",
-              "bytes": 3400,
-              "sha256": "e34c395dd4bb3e3782c26c8ba5a69620af9f63b2dfa86b545797dc203ced9ef1",
+              "bytes": 5016,
+              "sha256": "83bb4ca17efa78eae989463deaede72308e7519b49a7229a2191758eb9e3f216",
               "triangles": 192
             },
             {
@@ -556,7 +556,7 @@
               "triangles": 18
             }
           ],
-          "total_bytes": 5932
+          "total_bytes": 7548
         }
       }
     },
@@ -577,8 +577,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-1_15/l0_terrain.glb",
-              "bytes": 10576,
-              "sha256": "415024d8e76cd20febe81d507b4e2b81205f4d8eb9f446b7afc8308219165bad",
+              "bytes": 13224,
+              "sha256": "1871c054a1a4bd88fc00c1f573939fee31b1a73fe6142b88bfd4204ff0f5628e",
               "triangles": 2304
             },
             {
@@ -602,15 +602,15 @@
               "triangles": 532
             }
           ],
-          "total_bytes": 23968
+          "total_bytes": 26616
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-1_15/l1_terrain.glb",
-              "bytes": 3392,
-              "sha256": "1a1cc9c4ebbee1c5f7c92c496f12c1280318d1de482c82b81bc36ef72d6fc6dd",
+              "bytes": 5096,
+              "sha256": "0a6488bede37d154f4be6373bffceec3790a0d9b69546795f27a618133dc88f2",
               "triangles": 192
             },
             {
@@ -621,7 +621,7 @@
               "triangles": 20
             }
           ],
-          "total_bytes": 11736
+          "total_bytes": 13440
         },
         "l2": {
           "files": [
@@ -654,8 +654,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-1_16/l0_terrain.glb",
-              "bytes": 10556,
-              "sha256": "b1e011a484a646e700b9d942f5d034bc309c21821f0be7fc680c3b8f49ad7f83",
+              "bytes": 13836,
+              "sha256": "ede9ff2f4fce5b4f8e92b9f1a158cfcc7aec256c3532f6d023dc959ad36bf9d4",
               "triangles": 2304
             },
             {
@@ -679,19 +679,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 16516
+          "total_bytes": 19796
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_-1_16/l1_terrain.glb",
-              "bytes": 3412,
-              "sha256": "0bda2b4950c04a0da714c8828b80af1ea0d0521a1a2cfac93d9587231d7f2cae",
+              "bytes": 5036,
+              "sha256": "da77faf0bda925130b3069e174ed1148f52514d0f9665caf4a4ff499d1308508",
               "triangles": 192
             }
           ],
-          "total_bytes": 3412
+          "total_bytes": 5036
         }
       }
     },
@@ -712,8 +712,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_0_11/l0_terrain.glb",
-              "bytes": 9860,
-              "sha256": "d2abfbc4e590f81b87281a9f915bf22ed22182735ffecc255a4eac0f8f073f22",
+              "bytes": 14916,
+              "sha256": "cfca446acf27ba404c759a92c374cfaa6517d0a953240a97f5b0c4cbc328fa4e",
               "triangles": 2304
             },
             {
@@ -730,19 +730,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 13206
+          "total_bytes": 18262
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_0_11/l1_terrain.glb",
-              "bytes": 3348,
-              "sha256": "6a63846911eb5263deb1b7ffd563571a61686dd7dae1672826235e8e3c93585d",
+              "bytes": 5260,
+              "sha256": "7e18d8c321cc66c120df327b5940028d5301855767d2691861aaed5ea3a68798",
               "triangles": 192
             }
           ],
-          "total_bytes": 3348
+          "total_bytes": 5260
         }
       }
     },
@@ -763,8 +763,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_0_12/l0_terrain.glb",
-              "bytes": 10572,
-              "sha256": "9580e19c066858f85bb529aae52266b832230f86dffefd5ecf1cd60621112d87",
+              "bytes": 13728,
+              "sha256": "d65967670094a026ed3f1ab8d6c38b4fb406a2226ad68fadde91edfa855b0560",
               "triangles": 2304
             },
             {
@@ -781,19 +781,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 14108
+          "total_bytes": 17264
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_0_12/l1_terrain.glb",
-              "bytes": 3392,
-              "sha256": "2e3534ff7ee47d333a5bf61b0aa5dd73ba1bd99b890f20a0f38815ba16c7477e",
+              "bytes": 5180,
+              "sha256": "9167712f24dc90c0afdeb9beecfcd8d1f6d72b594e452ff53d85200505d2fa53",
               "triangles": 192
             }
           ],
-          "total_bytes": 3392
+          "total_bytes": 5180
         }
       }
     },
@@ -814,8 +814,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_0_13/l0_terrain.glb",
-              "bytes": 10636,
-              "sha256": "43d8363f7d27b0ebdc27a1a5c6c0864de095a2ffe38e125ac2b9d3e7e78bbfaa",
+              "bytes": 13096,
+              "sha256": "133e58503bbc04fa735a00e6d29bf5298721ef890d4c705fe668af0285b08f55",
               "triangles": 2304
             },
             {
@@ -827,9 +827,9 @@
             {
               "kind": "roads_glb",
               "path": "tiles/t_0_13/l0_roads.glb",
-              "bytes": 5952,
-              "sha256": "e598dd99b002881040860a2e65c64649de20ef46aa3c39b7a80f49e55053ddd5",
-              "triangles": 228
+              "bytes": 7188,
+              "sha256": "3238b0bf6c04e33236bc2ed9bb31de474ef4dd1f7f206fb19f07a46be416d928",
+              "triangles": 380
             },
             {
               "kind": "collider_glb",
@@ -845,26 +845,26 @@
               "sha256": "14dd6411d0df78218822664028a1b682a2389a6936295ea86199df1c0b9097ca"
             }
           ],
-          "total_bytes": 20836
+          "total_bytes": 24532
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_0_13/l1_terrain.glb",
-              "bytes": 3388,
-              "sha256": "2bf605c59f8b002d76b60889a4a48ceeb2ef936e8667542513e044cdde41d725",
+              "bytes": 5064,
+              "sha256": "0c13dbae5b38be4262bb8f21125f48f162ced715b0f3732c06d7f4ab4dff0dc1",
               "triangles": 192
             },
             {
               "kind": "roads_glb",
               "path": "tiles/t_0_13/l1_roads.glb",
-              "bytes": 2752,
-              "sha256": "c2235c8e77c7f73477727386e27fa6bc8600e4f04ec583c6f2e276a1502f6c1b",
+              "bytes": 2736,
+              "sha256": "eb152daad6b56fcca2e8c001fb2fe6851215f52d76d0b624637986f754d0f7e6",
               "triangles": 38
             }
           ],
-          "total_bytes": 6140
+          "total_bytes": 7800
         }
       }
     },
@@ -885,8 +885,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_0_14/l0_terrain.glb",
-              "bytes": 10788,
-              "sha256": "af6aecf6ba8d77604384dc2fa23f4522dde8bced8fb0858ee362dc7b3c3e9d89",
+              "bytes": 14592,
+              "sha256": "fc3f24a1145f6281ca1992c44c831f1d17a21677c3834600649d8d53381b02ab",
               "triangles": 2304
             },
             {
@@ -898,9 +898,9 @@
             {
               "kind": "roads_glb",
               "path": "tiles/t_0_14/l0_roads.glb",
-              "bytes": 11048,
-              "sha256": "aec80d2a24c219130104f6ed15e41e4f058377c127b12476fc6fa1ed7c11b1d8",
-              "triangles": 686
+              "bytes": 14208,
+              "sha256": "1afb19e946b8ebd394e684af35623b71dddafa3e426e3ab1ccc4901db702885e",
+              "triangles": 1142
             },
             {
               "kind": "collider_glb",
@@ -928,26 +928,26 @@
               "sha256": "79ff9b2012a4ce24a6839973e2f84fc0a4db7c155be2bf2510bb8af7e012d014"
             }
           ],
-          "total_bytes": 27613
+          "total_bytes": 34577
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_0_14/l1_terrain.glb",
-              "bytes": 3388,
-              "sha256": "88299be7146b8c4ec74f9930ca205a79dd4535c76f705dd973c65734f2c73b88",
+              "bytes": 5492,
+              "sha256": "a03bbd30870711bfbd2564ec3f201973190e17d2ddfc2b7531615d85a2c1fa4a",
               "triangles": 192
             },
             {
               "kind": "roads_glb",
               "path": "tiles/t_0_14/l1_roads.glb",
-              "bytes": 3352,
-              "sha256": "8cea69a581c626a8701821314b13cafea99bc37ea9662747ac70e61960621c95",
+              "bytes": 3344,
+              "sha256": "e85918bec07594a0c45604a610a822c1fc85dc7f6d8b1c3bf219b3535762f8ce",
               "triangles": 114
             }
           ],
-          "total_bytes": 6740
+          "total_bytes": 8836
         }
       }
     },
@@ -968,8 +968,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_0_15/l0_terrain.glb",
-              "bytes": 10620,
-              "sha256": "9065e3c05d23e9374cd8e6ca6ea41a0619d99c58f5922fbdb053d400b37350ea",
+              "bytes": 14384,
+              "sha256": "6522368f83338ada085873f6220944fbf9c4dcf239bedf7ff12ac29c783a50ac",
               "triangles": 2304
             },
             {
@@ -981,9 +981,9 @@
             {
               "kind": "roads_glb",
               "path": "tiles/t_0_15/l0_roads.glb",
-              "bytes": 5000,
-              "sha256": "e2103642635ccf2ab7b924d2777535cf9d12482840d653babe6da129cb9e65cd",
-              "triangles": 96
+              "bytes": 5516,
+              "sha256": "4324bac2e15658f59fc98038fa223928d8816efb7bf2eb48eb783d9bd2ed808c",
+              "triangles": 160
             },
             {
               "kind": "collider_glb",
@@ -1005,15 +1005,15 @@
               "sha256": "55e87a55dd70379f081ef81e13df7ccdcf1c38d4c8d45bcc7dccf442154b3988"
             }
           ],
-          "total_bytes": 20240
+          "total_bytes": 24520
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_0_15/l1_terrain.glb",
-              "bytes": 3388,
-              "sha256": "15fd79fd71913443586f522654adb57b988d14744440b77e4f1186c505d2559b",
+              "bytes": 5452,
+              "sha256": "ef13a6c03c1255a190918832941d66877447a6d32adc1b1844c9042714f5a604",
               "triangles": 192
             },
             {
@@ -1024,7 +1024,7 @@
               "triangles": 16
             }
           ],
-          "total_bytes": 5956
+          "total_bytes": 8020
         }
       }
     },
@@ -1045,8 +1045,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_0_16/l0_terrain.glb",
-              "bytes": 10552,
-              "sha256": "2fdd86e13ef5836310b97bb82734d40daab06be7bec6abc5b323fb28d3c11592",
+              "bytes": 15128,
+              "sha256": "125ad1478ac6f4876c675cc7367b1e5a40ba9f2f4f04da60008cdb1f5b270c89",
               "triangles": 2304
             },
             {
@@ -1070,19 +1070,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 16512
+          "total_bytes": 21088
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_0_16/l1_terrain.glb",
-              "bytes": 3408,
-              "sha256": "29ea509fced1d488c0edb759034129eb452c58772d5093ce5e9389f7f8abcb99",
+              "bytes": 5280,
+              "sha256": "dc29b1912f818ada308fffeb0a92ecfb8ebb539c44d2a0858db37be214cb1bb3",
               "triangles": 192
             }
           ],
-          "total_bytes": 3408
+          "total_bytes": 5280
         }
       }
     },
@@ -1103,8 +1103,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_1_11/l0_terrain.glb",
-              "bytes": 9860,
-              "sha256": "b9ae84a43100486907bc5e2c04709156ec7715abb679c165579e94c1a0381bec",
+              "bytes": 15320,
+              "sha256": "ea63597367f6a763acb7a6c8c61f7b4e80d84953887e6e7b9d14f5a045b97b73",
               "triangles": 2304
             },
             {
@@ -1121,19 +1121,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 13206
+          "total_bytes": 18666
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_1_11/l1_terrain.glb",
-              "bytes": 3348,
-              "sha256": "d7e32af20aa14121f58ac8cbc42226c237f4ec73ee005c51c59ee845eaca7ab5",
+              "bytes": 5304,
+              "sha256": "d473b8af6e4116b5850349fd19a1e658bfce7b2d1b9dfe1a6c0c4513e570388d",
               "triangles": 192
             }
           ],
-          "total_bytes": 3348
+          "total_bytes": 5304
         }
       }
     },
@@ -1154,8 +1154,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_1_12/l0_terrain.glb",
-              "bytes": 9892,
-              "sha256": "8ab6fef6ccef6506cc1a967126c888db4d7707f6ec8bcc7c798dfa4cde82fada",
+              "bytes": 13832,
+              "sha256": "07b1a97f69997cbd51ab2fae92566ad073ac855da018bca6b8e64b74e6688ad0",
               "triangles": 2082
             },
             {
@@ -1167,8 +1167,8 @@
             {
               "kind": "water_glb",
               "path": "tiles/t_1_12/l0_water.glb",
-              "bytes": 2388,
-              "sha256": "da414f0a79b4711c3e4103206a57830e1204c62a9de070a3c7f41908552bc60b",
+              "bytes": 2772,
+              "sha256": "b01e5cf2e2e070c4d5bd4d444420885b2b0871320649180e7a917013ac238d7a",
               "triangles": 2
             },
             {
@@ -1179,19 +1179,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 15820
+          "total_bytes": 20144
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_1_12/l1_terrain.glb",
-              "bytes": 3356,
-              "sha256": "dc2c85a8e29e8ea8add344292974cc1c84a5ce7104bfa3bb9620c46e2a4208b8",
+              "bytes": 5396,
+              "sha256": "b7f0555594230a85950f691418dc5bd5662a0e950c43871d877a6aec51b809ad",
               "triangles": 180
             }
           ],
-          "total_bytes": 3356
+          "total_bytes": 5396
         }
       }
     },
@@ -1212,8 +1212,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_1_13/l0_terrain.glb",
-              "bytes": 9736,
-              "sha256": "7f61e093449638753fd184ee1aa16f39a1aab9a6bfc10b2453cacef4cb30f846",
+              "bytes": 12664,
+              "sha256": "ec8c327204ec27e9fd10fe21a73985f7832160cc3ec775f1d5a5b2fe3f19b571",
               "triangles": 2036
             },
             {
@@ -1225,8 +1225,8 @@
             {
               "kind": "water_glb",
               "path": "tiles/t_1_13/l0_water.glb",
-              "bytes": 2324,
-              "sha256": "e29883862405b28f9ad1ace74093733c1e985f1e7764839c69613456b892d0c4",
+              "bytes": 2708,
+              "sha256": "3feac9561c4fd188f5ff905761fcf5403ae0d55a6aae5c461c75a5d297de73cc",
               "triangles": 2
             },
             {
@@ -1237,19 +1237,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 15564
+          "total_bytes": 18876
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_1_13/l1_terrain.glb",
-              "bytes": 3328,
-              "sha256": "ab6ae6d3ad6c98052a927c07063744eddc404de5090a792b4962e941029f6ae3",
+              "bytes": 5052,
+              "sha256": "a5151b70359c3da3a7e2926c0bd9a6b3c7c46874a16c839d5451202f8521ff13",
               "triangles": 176
             }
           ],
-          "total_bytes": 3328
+          "total_bytes": 5052
         }
       }
     },
@@ -1270,8 +1270,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_1_14/l0_terrain.glb",
-              "bytes": 9860,
-              "sha256": "75487d3ded8d4a49e492bc20f6060556fc99983cc1ce400376a25d5e8de50964",
+              "bytes": 13212,
+              "sha256": "336371d130611e665b4cba2c10ddc64216e4013c7f923426e375367d5048c91f",
               "triangles": 2036
             },
             {
@@ -1290,15 +1290,15 @@
             {
               "kind": "roads_glb",
               "path": "tiles/t_1_14/l0_roads.glb",
-              "bytes": 5744,
-              "sha256": "853d4580ad90d42f5eda6f75c905d8c03f63f59dafabd34051403a92eafd43c1",
-              "triangles": 216
+              "bytes": 6916,
+              "sha256": "f1832789557469b685adcf5129afd2955120b28eac53732ff48caf35dff36ad1",
+              "triangles": 360
             },
             {
               "kind": "water_glb",
               "path": "tiles/t_1_14/l0_water.glb",
-              "bytes": 2324,
-              "sha256": "9b5b704200530a45d949d77f07f678d5c34ccd6985fb259f3cf8cd521043f5e0",
+              "bytes": 2708,
+              "sha256": "8cafbeac71c9e4d662484ab7256965a1e32e78462989bdf07c82e4bd0f58f44b",
               "triangles": 2
             },
             {
@@ -1321,15 +1321,15 @@
               "sha256": "6944cce75ab280fa635d5c0694b9e980ac9e40a339ca52d5259fe5324895d736"
             }
           ],
-          "total_bytes": 34186
+          "total_bytes": 39094
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_1_14/l1_terrain.glb",
-              "bytes": 3332,
-              "sha256": "e285349de6c0a430346d9448b61976bae75a0b60f05cd4f17b6e24b886449f51",
+              "bytes": 5116,
+              "sha256": "25fbd39e35ceeb8ceda104456bd2559edea3789167ddcb846d65ffe37a443c93",
               "triangles": 176
             },
             {
@@ -1342,12 +1342,12 @@
             {
               "kind": "roads_glb",
               "path": "tiles/t_1_14/l1_roads.glb",
-              "bytes": 2668,
-              "sha256": "99aaebc6f4ca9727d29f2b9602b3f2f57a5796f7c46b13bd94e9558fdc6f6449",
+              "bytes": 2652,
+              "sha256": "f9d746f1cb3857ef2ee4a3a602d898d040238ad026bacc1f59a4f134f39edffe",
               "triangles": 36
             }
           ],
-          "total_bytes": 14544
+          "total_bytes": 16312
         },
         "l2": {
           "files": [
@@ -1380,8 +1380,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_1_15/l0_terrain.glb",
-              "bytes": 9660,
-              "sha256": "7a90c78ee3c4751d1256a984cf41323ec47eb5760f0318c52c157460fd1ca619",
+              "bytes": 12584,
+              "sha256": "2dba4d1ee7ae85bd12599ab2b512f878db1f796aa91778b00a1d0728f1aa890f",
               "triangles": 2036
             },
             {
@@ -1393,8 +1393,8 @@
             {
               "kind": "water_glb",
               "path": "tiles/t_1_15/l0_water.glb",
-              "bytes": 2324,
-              "sha256": "8facdb6476de3a8c8a850218ba6cea2799ad7cdb4cae8f5ef30f906bcaeee909",
+              "bytes": 2708,
+              "sha256": "85b3c74e7b1e276ddd77cabbd7b5baab1bbfb58289fbb1162ff6bf177e2ebe28",
               "triangles": 2
             },
             {
@@ -1405,19 +1405,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 15504
+          "total_bytes": 18812
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_1_15/l1_terrain.glb",
-              "bytes": 3332,
-              "sha256": "a5812df2e191b1cc86c771af30bc333fe10509fd8b0b2310225df3a006b62908",
+              "bytes": 5056,
+              "sha256": "6a285d02aa71599ab6b10b0c196e7a09f2b17c2ef625cfc69141b54cfc503e9d",
               "triangles": 176
             }
           ],
-          "total_bytes": 3332
+          "total_bytes": 5056
         }
       }
     },
@@ -1438,8 +1438,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_1_16/l0_terrain.glb",
-              "bytes": 10252,
-              "sha256": "8803d6666befef23f70296bade84eed9c0acb23e033f1f55e105d796322e2229",
+              "bytes": 15228,
+              "sha256": "b680f0c1b14c593b40f66b0b9dbc510b25576ca537628440d9e77c8ec5f737c0",
               "triangles": 2194
             },
             {
@@ -1451,8 +1451,8 @@
             {
               "kind": "water_glb",
               "path": "tiles/t_1_16/l0_water.glb",
-              "bytes": 2388,
-              "sha256": "937e3119d8a34570c01a3117155b7fb0e7ac9e9d47b1a4f8c8a22d35a732f823",
+              "bytes": 2776,
+              "sha256": "25ec32ae2dcb62905dd8835a4ffe1da26456b30718eb8abeb189d6c5f283b7ca",
               "triangles": 2
             },
             {
@@ -1463,19 +1463,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 16152
+          "total_bytes": 21516
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_1_16/l1_terrain.glb",
-              "bytes": 3396,
-              "sha256": "e59e27ca4de4ee8843d948b964e13af045c18cf633929fe3b256c842ff33857e",
+              "bytes": 5480,
+              "sha256": "c6220177097041ff86c921144912348bb62cc6b4fe5d6a68a67a8fdfeac17d16",
               "triangles": 186
             }
           ],
-          "total_bytes": 3396
+          "total_bytes": 5480
         }
       }
     },
@@ -1496,8 +1496,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_2_11/l0_terrain.glb",
-              "bytes": 9860,
-              "sha256": "f959bacc7b921845bf44afffead81f020d588a14a7815cf212a175cdba23c67e",
+              "bytes": 14052,
+              "sha256": "27fd29be83befd2b5f72d3d3d8d91122a72628f72e8dbb0c1240a856a633b488",
               "triangles": 2304
             },
             {
@@ -1514,19 +1514,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 13206
+          "total_bytes": 17398
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_2_11/l1_terrain.glb",
-              "bytes": 3348,
-              "sha256": "16f728936acd7472f033ed1996c014eb82c818fb77f99764771bfd2117f0d232",
+              "bytes": 5192,
+              "sha256": "0a0825e0b4d65e192bff6002888226003536b7016dd76e85aaaa300fdbad376e",
               "triangles": 192
             }
           ],
-          "total_bytes": 3348
+          "total_bytes": 5192
         }
       }
     },
@@ -1547,8 +1547,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_2_12/l0_terrain.glb",
-              "bytes": 4272,
-              "sha256": "8ea2ffb33dbf0a021fff8834f9a2b643dfdbd0a2a0fa718d50ee82f31c188990",
+              "bytes": 7672,
+              "sha256": "424da300052428719fb25eb09e2301d68310e9ffb0b859ebe200899b0e0dfaa5",
               "triangles": 404
             },
             {
@@ -1560,8 +1560,8 @@
             {
               "kind": "water_glb",
               "path": "tiles/t_2_12/l0_water.glb",
-              "bytes": 2324,
-              "sha256": "24a98bdcb461dba3c171eb2812e2620016fe27cdd2693e3e617538d650fccaa6",
+              "bytes": 2708,
+              "sha256": "2398947bcabc8f23988809dbc7b065c1496c19bb13cb8d9d02edd9ea35a9d83f",
               "triangles": 2
             },
             {
@@ -1572,19 +1572,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 9960
+          "total_bytes": 13744
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_2_12/l1_terrain.glb",
-              "bytes": 2700,
-              "sha256": "bee797c1b36306dbb4e733bd8048caf54958218456123bfbbcf82a49d43c8865",
+              "bytes": 4756,
+              "sha256": "e90bccb29146292b82cf378a980c804a13d54acb876fdf931cf09141cbe97a0b",
               "triangles": 56
             }
           ],
-          "total_bytes": 2700
+          "total_bytes": 4756
         }
       }
     },
@@ -1605,12 +1605,12 @@
             {
               "kind": "water_glb",
               "path": "tiles/t_2_13/l0_water.glb",
-              "bytes": 2284,
-              "sha256": "c8ab8442e182bd66311688606f5070241f3b6568a33b3ac6cfbac2e6dd4b33e2",
+              "bytes": 2668,
+              "sha256": "cf0797833008842b8af3bda330524baa9b0f13ebf65ef0fb7166b5671a64cab6",
               "triangles": 2
             }
           ],
-          "total_bytes": 2284
+          "total_bytes": 2668
         }
       }
     },
@@ -1631,12 +1631,12 @@
             {
               "kind": "water_glb",
               "path": "tiles/t_2_14/l0_water.glb",
-              "bytes": 2284,
-              "sha256": "3579f10296cefd553488b0a6171edd7d26ac152940453241d6a1f65ebed11f51",
+              "bytes": 2668,
+              "sha256": "bfbd90dc7137b46ab154550870d3fe43a5a16ae60fe5d84107271c6f7ca81065",
               "triangles": 2
             }
           ],
-          "total_bytes": 2284
+          "total_bytes": 2668
         }
       }
     },
@@ -1657,12 +1657,12 @@
             {
               "kind": "water_glb",
               "path": "tiles/t_2_15/l0_water.glb",
-              "bytes": 2284,
-              "sha256": "360d3b8f81c4ac9a97073943fd4f6bdcd114d286e0508f4a1c01dd9f71a0829f",
+              "bytes": 2668,
+              "sha256": "465842843ce077dc2ba7b5e82c3ace0859674d94de94785a570f860ce3d70e83",
               "triangles": 2
             }
           ],
-          "total_bytes": 2284
+          "total_bytes": 2668
         }
       }
     },
@@ -1683,8 +1683,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_2_16/l0_terrain.glb",
-              "bytes": 7700,
-              "sha256": "f2cc9a44f3114f9e25fc955a2e43a8327d3090bfa80fcbdf829d56ee7df65de2",
+              "bytes": 13004,
+              "sha256": "077039f0ae0c5990b0cd100c3b1a2915c78a242bf070ab1ae2f1ed504175789e",
               "triangles": 1356
             },
             {
@@ -1696,8 +1696,8 @@
             {
               "kind": "water_glb",
               "path": "tiles/t_2_16/l0_water.glb",
-              "bytes": 2324,
-              "sha256": "c25a9f065e2e8fdb696ea33bdcf91e735b7e03d9a69d08ab7bfc153c5e592d0f",
+              "bytes": 2708,
+              "sha256": "012eb03e49c47c1f07a6b8bd4b5a6bb46d017b87748a0e3671cccbe3c8c8eeba",
               "triangles": 2
             },
             {
@@ -1708,19 +1708,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 13516
+          "total_bytes": 19204
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_2_16/l1_terrain.glb",
-              "bytes": 3044,
-              "sha256": "63f23c79465e1d87cac8b9ed6d8d2aba10bf942a8ef788b23b1ab33c2c5e764d",
+              "bytes": 5300,
+              "sha256": "1a45350ae38bfaa4b6b899c731b1bfdf5ad1e7c6cd3acb732c1601ecc5fc0c87",
               "triangles": 116
             }
           ],
-          "total_bytes": 3044
+          "total_bytes": 5300
         }
       }
     },
@@ -1741,8 +1741,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_3_11/l0_terrain.glb",
-              "bytes": 9852,
-              "sha256": "dc8abf3a0b3ba01290f71572553a47a1476076b1d9f166158f658934228d9ddf",
+              "bytes": 15212,
+              "sha256": "18d6bcb93665f279149d26862a72412fd93375f398e4e7f287d4ee936510829e",
               "triangles": 2304
             },
             {
@@ -1759,19 +1759,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 13204
+          "total_bytes": 18564
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_3_11/l1_terrain.glb",
-              "bytes": 3348,
-              "sha256": "92889ca1ae6dad254fff7a7b76a8ba0f35d4d03bcc846d5aa48c7ad5f81bd0dd",
+              "bytes": 5280,
+              "sha256": "f587d02f71657a77f3449ab9b4d6f4239f0d52d2e39eca8c60d3d69acc9b2ab1",
               "triangles": 192
             }
           ],
-          "total_bytes": 3348
+          "total_bytes": 5280
         }
       }
     },
@@ -1792,8 +1792,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_3_12/l0_terrain.glb",
-              "bytes": 9788,
-              "sha256": "b2b96573973da9ebae05673b50ca53b31ed2f592d8853ed09f187df419e5adce",
+              "bytes": 13680,
+              "sha256": "2f1ba8a0e07b2f8ce33748416c43b41639768c6ab691669ebda4b62c41f452d2",
               "triangles": 2026
             },
             {
@@ -1805,8 +1805,8 @@
             {
               "kind": "water_glb",
               "path": "tiles/t_3_12/l0_water.glb",
-              "bytes": 2392,
-              "sha256": "265335f4a7d9bdf72d4daba02c56bd8e8db52d3ddf2a48cbedb31e1112067183",
+              "bytes": 2780,
+              "sha256": "223703a984ff949d134df43b45980ce80469eddbb93b0806c94114b4b90aa972",
               "triangles": 2
             },
             {
@@ -1817,19 +1817,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 15718
+          "total_bytes": 19998
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_3_12/l1_terrain.glb",
-              "bytes": 3320,
-              "sha256": "4541b37001b4836f2ff45a4cbdcbd8aec63a6761aa20190e9091a9c38f57cd40",
+              "bytes": 5624,
+              "sha256": "863b3bf19a1d6135eed3514c9e9e4f58b63fb7605986f653f6745793238db8a0",
               "triangles": 166
             }
           ],
-          "total_bytes": 3320
+          "total_bytes": 5624
         }
       }
     },
@@ -1850,8 +1850,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_3_13/l0_terrain.glb",
-              "bytes": 9588,
-              "sha256": "1aa41b1c8d423e744c3d5d719db6b3637264b92971fcf226f8813817ca164e23",
+              "bytes": 12488,
+              "sha256": "d9a8f751e8a7494cdd1565d8d710a36709d7232f5d16027f4bc26ea23c881560",
               "triangles": 1968
             },
             {
@@ -1863,8 +1863,8 @@
             {
               "kind": "water_glb",
               "path": "tiles/t_3_13/l0_water.glb",
-              "bytes": 2324,
-              "sha256": "6719548c1277794b361492b8d9eb1231efe0ed9ba2bf663eb928ceec8fe73783",
+              "bytes": 2708,
+              "sha256": "7b8e1c4b750a1304a10fca008767e215331fdb4273d6c30ebc582e243b5bacd8",
               "triangles": 2
             },
             {
@@ -1875,19 +1875,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 15422
+          "total_bytes": 18706
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_3_13/l1_terrain.glb",
-              "bytes": 3228,
-              "sha256": "e569b8086f35472bdb36270324da975660f2fbff27b26e0065826881610867fc",
+              "bytes": 5392,
+              "sha256": "70f3902142ed39320dd8fdff305d37f883e2150f28bb74df4e7bb5b7f445b198",
               "triangles": 156
             }
           ],
-          "total_bytes": 3228
+          "total_bytes": 5392
         }
       }
     },
@@ -1908,8 +1908,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_3_14/l0_terrain.glb",
-              "bytes": 9608,
-              "sha256": "89a7aede17f799580db6f0a845b209addb135d8688fca12aab468112540283d0",
+              "bytes": 13104,
+              "sha256": "3651b6f13bb2854ed0ebc0824ff731bc7a66512f20a1746ecf4d317b68d15def",
               "triangles": 1968
             },
             {
@@ -1921,8 +1921,8 @@
             {
               "kind": "water_glb",
               "path": "tiles/t_3_14/l0_water.glb",
-              "bytes": 2324,
-              "sha256": "7f2657001c396566424761f01f27aa33fe41751cea4e7906ef25064166fd3539",
+              "bytes": 2708,
+              "sha256": "06ca3047fedeb173fd918b8f29a3a9da902fb3af0fc906cba9ba8749da919384",
               "triangles": 2
             },
             {
@@ -1933,19 +1933,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 15442
+          "total_bytes": 19322
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_3_14/l1_terrain.glb",
-              "bytes": 3220,
-              "sha256": "11c6ab44f6dff77b7bc1ab75b471bea3c94b3b011f05049cf3ade92ab6aee845",
+              "bytes": 5384,
+              "sha256": "fa8341b76e059dbe9a596f81366ee285228c85a52cdefbb53c652f81f3d726cd",
               "triangles": 156
             }
           ],
-          "total_bytes": 3220
+          "total_bytes": 5384
         }
       }
     },
@@ -1966,8 +1966,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_3_15/l0_terrain.glb",
-              "bytes": 9616,
-              "sha256": "81f6d63d5edf44f40510d0ecd2f2e9de8914fa6fcc78f0cd38933063f4a62e95",
+              "bytes": 13328,
+              "sha256": "b8a2e4c27ba80a904f705e5a735932476522106c82ae65ee0db70005e6314312",
               "triangles": 1968
             },
             {
@@ -1979,8 +1979,8 @@
             {
               "kind": "water_glb",
               "path": "tiles/t_3_15/l0_water.glb",
-              "bytes": 2324,
-              "sha256": "9d00e02e24ebaf0939c10701f68a990b105a4ef9e61ed58f9f7b6c79a383687d",
+              "bytes": 2708,
+              "sha256": "95b2fd382cc4a3a3ce5cb35bb136627695b2df608054243d579adbde50d371f7",
               "triangles": 2
             },
             {
@@ -1991,19 +1991,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 15458
+          "total_bytes": 19554
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_3_15/l1_terrain.glb",
-              "bytes": 3228,
-              "sha256": "c82b9cf93884d700d6a9f84ef30c05ef7f2ddef4047b8101382e1ab13ec2da9d",
+              "bytes": 5392,
+              "sha256": "a6303275c8f7382bdd50e6c8f67f9cd538abba1fce4953c5409b46514ab1306d",
               "triangles": 156
             }
           ],
-          "total_bytes": 3228
+          "total_bytes": 5392
         }
       }
     },
@@ -2024,8 +2024,8 @@
             {
               "kind": "terrain_glb",
               "path": "tiles/t_3_16/l0_terrain.glb",
-              "bytes": 10264,
-              "sha256": "0da00f15f2040be8f1abf5aeb5fcd592b92ec62a081d7b2d180653bab6ab5694",
+              "bytes": 15604,
+              "sha256": "a054e6707e6fd9d9c6236d1b86b5c07f9c1b5c90e2f03f2c73d4d8bfaed555a8",
               "triangles": 2166
             },
             {
@@ -2037,8 +2037,8 @@
             {
               "kind": "water_glb",
               "path": "tiles/t_3_16/l0_water.glb",
-              "bytes": 2388,
-              "sha256": "1768738b340945e3e8e3898ecf8cdb986fd678caf10a6f6cde2f4cd16588b364",
+              "bytes": 2772,
+              "sha256": "ef1cac47227d2b54919c1e36cee5253ef08e6f14a4cb77fb97ef3663da67718e",
               "triangles": 2
             },
             {
@@ -2049,19 +2049,19 @@
               "triangles": 512
             }
           ],
-          "total_bytes": 16192
+          "total_bytes": 21916
         },
         "l1": {
           "files": [
             {
               "kind": "terrain_glb",
               "path": "tiles/t_3_16/l1_terrain.glb",
-              "bytes": 3316,
-              "sha256": "8a60689df008c30e8c955cad4caf07387f4c17c63036c92cb07c50daf6791cdc",
+              "bytes": 5560,
+              "sha256": "3938e9f2b7b87879b00e277923b6f734dd623469d0a9ddce396cf9de0fb832cc",
               "triangles": 178
             }
           ],
-          "total_bytes": 3316
+          "total_bytes": 5560
         }
       }
     }

@@ -86,12 +86,18 @@ const SHADER_TEST_HTML = `<!doctype html>
 
       const tGeom = new THREE.PlaneGeometry(32, 32);
       tGeom.rotateX(-Math.PI / 2);
+      const tGeomBaked = tGeom.clone();
+      const tCnt = tGeomBaked.getAttribute('position').count;
+      tGeomBaked.setAttribute('_GROUND_CLASS', new THREE.BufferAttribute(new Float32Array(tCnt).fill(2), 1));
+      tGeomBaked.setAttribute('_GROUND_BLEND', new THREE.BufferAttribute(new Float32Array(tCnt * 4).fill(0.25), 4));
+      tGeomBaked.setAttribute('_SHORE_DIST', new THREE.BufferAttribute(new Float32Array(tCnt).fill(8.0), 1));
+      tGeomBaked.setAttribute('_BASE_AO', new THREE.BufferAttribute(new Float32Array(tCnt).fill(0.75), 1));
       const macroTex = new THREE.DataTexture(new Uint8Array([90, 110, 95, 255]), 1, 1);
       macroTex.needsUpdate = true;
       const tMappedMat = world.materials.getTerrainMaterial(macroTex);
       const t1 = new THREE.Mesh(tGeom, world.materials.getTerrainMaterial(null));
       t1.position.copy(lookPos);
-      const t2 = new THREE.Mesh(tGeom, tMappedMat);
+      const t2 = new THREE.Mesh(tGeomBaked, tMappedMat);
       t2.position.copy(lookPos);
       world.worldRoot.add(t1, t2);
 
@@ -149,6 +155,7 @@ const SHADER_TEST_HTML = `<!doctype html>
 
       bGeom.dispose();
       tGeom.dispose();
+      tGeomBaked.dispose();
       tMappedMat.dispose();
       macroTex.dispose();
       for (const mesh of [...trees, ...lamps, ...props]) {
@@ -252,6 +259,7 @@ describe('Headless WebGL2 shader compilation', () => {
         server: {
           middlewareMode: true,
           hmr: false,
+          ws: false,
           watch: null,
         },
         appType: 'custom',
@@ -262,14 +270,27 @@ describe('Headless WebGL2 shader compilation', () => {
           void viteServer
             .transformIndexHtml(req.url, SHADER_TEST_HTML)
             .then((html) => {
+              // Strip @vite/client HMR socket script so parallel Vite workers don't collide on :24678
+              const cleanHtml = html.replace(
+                /<script[^>]*\/@vite\/client[^>]*><\/script>\s*/i,
+                '',
+              );
               res.writeHead(200, { 'Content-Type': 'text/html' });
-              res.end(html);
+              res.end(cleanHtml);
             })
             .catch((err: unknown) => {
               res.statusCode = 500;
               res.end(String(err));
             });
           return;
+        }
+        if (req.url === '/textures/ground-atlas.png') {
+          const atlasPath = path.join(WEB_DIR, 'public', 'textures', 'ground-atlas.png');
+          if (fs.existsSync(atlasPath)) {
+            res.writeHead(200, { 'Content-Type': 'image/png' });
+            res.end(fs.readFileSync(atlasPath));
+            return;
+          }
         }
         viteServer.middlewares(req, res, () => {
           res.statusCode = 404;

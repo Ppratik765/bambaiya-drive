@@ -7,25 +7,55 @@ import type {
   TileMaterialFactory,
 } from '../core/worldInterfaces.ts';
 import type { WeatherState } from '../weather/index.ts';
+import {
+  createFallbackGroundAtlasTexture,
+  createTerrainStandardMaterial,
+  loadGroundAtlasTexture,
+  TERRAIN_FRAGMENT_COLOR,
+  TERRAIN_FRAGMENT_PREAMBLE,
+  TERRAIN_FRAGMENT_ROUGHNESS,
+  TERRAIN_VERTEX_BODY,
+  TERRAIN_VERTEX_PREAMBLE,
+} from './groundMaterial.ts';
+import {
+  createHeadlightPoolMesh,
+  createMarineDriveGlowGeometry,
+  createMarineDriveGlowMaterial,
+  type HeadlightPoolOptions,
+} from './lighting.ts';
+import {
+  buildRoadFragmentPreamble,
+  createRoadMaterial,
+  ROAD_FRAGMENT_COLOR,
+  ROAD_FRAGMENT_ROUGHNESS,
+  ROAD_POLYGON_OFFSETS,
+  ROAD_VERTEX_BODY,
+  ROAD_VERTEX_PREAMBLE,
+} from './roadMaterial.ts';
+import {
+  createSeaMaterial,
+  createSeaPlaneMesh,
+  WATER_FRAGMENT_SHADER,
+  WATER_VERTEX_SHADER,
+} from './seaMaterial.ts';
 import type { ComputedSkyState } from './sky.ts';
 
-/**
- * Depth-bias ordering for road surface materials to prevent z-fighting with terrain
- * and keep layer order deterministic: crosswalk > marking/road > sidewalk.
- */
-export const ROAD_POLYGON_OFFSETS: Readonly<
-  Record<
-    RoadSurfaceKind,
-    { readonly polygonOffset: boolean; readonly factor: number; readonly units: number }
-  >
-> = {
-  sidewalk: { polygonOffset: true, factor: -1, units: -1 },
-  asphalt: { polygonOffset: true, factor: -2, units: -2 },
-  concrete: { polygonOffset: true, factor: -2, units: -2 },
-  bridge_deck: { polygonOffset: true, factor: -2, units: -2 },
-  crosswalk: { polygonOffset: true, factor: -3, units: -4 },
-  rail: { polygonOffset: true, factor: -2, units: -2 },
-  bridge_pier: { polygonOffset: false, factor: 0, units: 0 },
+export {
+  buildRoadFragmentPreamble,
+  createHeadlightPoolMesh,
+  ROAD_FRAGMENT_COLOR,
+  ROAD_FRAGMENT_ROUGHNESS,
+  ROAD_POLYGON_OFFSETS,
+  ROAD_VERTEX_BODY,
+  ROAD_VERTEX_PREAMBLE,
+  TERRAIN_FRAGMENT_COLOR,
+  TERRAIN_FRAGMENT_PREAMBLE,
+  TERRAIN_FRAGMENT_ROUGHNESS,
+  TERRAIN_VERTEX_BODY,
+  TERRAIN_VERTEX_PREAMBLE,
+  WATER_FRAGMENT_SHADER,
+  WATER_VERTEX_SHADER,
+  type HeadlightPoolOptions,
 };
 
 export const ARCHETYPE_DEBUG_PALETTE: readonly {
@@ -292,229 +322,6 @@ if (uDebugColorMode == 0 && !bIsRoofFace) {
 }
 `;
 
-export const TERRAIN_VERTEX_PREAMBLE = /* glsl */ `
-varying vec3 vTerrainLocalPos;
-`;
-
-export const TERRAIN_VERTEX_BODY = /* glsl */ `
-vTerrainLocalPos = transformed;
-`;
-
-export const TERRAIN_FRAGMENT_PREAMBLE = /* glsl */ `
-uniform float uWetness;
-varying vec3 vTerrainLocalPos;
-
-float terrainHash12(vec2 p) {
-  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.x + p3.y) * p3.z);
-}
-
-float terrainValueNoise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(terrainHash12(i + vec2(0.0, 0.0)), terrainHash12(i + vec2(1.0, 0.0)), u.x),
-    mix(terrainHash12(i + vec2(0.0, 1.0)), terrainHash12(i + vec2(1.0, 1.0)), u.x),
-    u.y
-  );
-}
-`;
-
-export const TERRAIN_FRAGMENT_COLOR = /* glsl */ `
-float tNoiseFine = terrainValueNoise(vTerrainLocalPos.xz * 0.28);
-float tNoiseCoarse = terrainValueNoise(vTerrainLocalPos.xz * 0.055);
-float tMicro = 0.88 + 0.24 * (tNoiseFine * 0.65 + tNoiseCoarse * 0.35);
-diffuseColor.rgb *= tMicro * mix(1.0, 0.64, uWetness);
-`;
-
-export const TERRAIN_FRAGMENT_ROUGHNESS = /* glsl */ `
-float tPuddle = smoothstep(0.56, 0.78, tNoiseCoarse) * uWetness;
-roughnessFactor = mix(0.94, 0.18, tPuddle);
-`;
-
-export const ROAD_VERTEX_PREAMBLE = /* glsl */ `
-varying vec3 vRoadLocalPos;
-varying vec2 vRoadUv;
-`;
-
-export const ROAD_VERTEX_BODY = /* glsl */ `
-vRoadLocalPos = transformed;
-vRoadUv = uv;
-`;
-
-export function buildRoadFragmentPreamble(surface: RoadSurfaceKind): string {
-  const kindIndex: Record<RoadSurfaceKind, number> = {
-    asphalt: 0,
-    concrete: 1,
-    sidewalk: 2,
-    crosswalk: 3,
-    bridge_deck: 4,
-    bridge_pier: 5,
-    rail: 6,
-  };
-  return /* glsl */ `
-#define BAMBAIYA_ROAD_KIND ${kindIndex[surface]}
-uniform float uWetness;
-
-varying vec3 vRoadLocalPos;
-varying vec2 vRoadUv;
-
-float roadHash12(vec2 p) {
-  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.x + p3.y) * p3.z);
-}
-
-float roadNoise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(roadHash12(i + vec2(0.0, 0.0)), roadHash12(i + vec2(1.0, 0.0)), u.x),
-    mix(roadHash12(i + vec2(0.0, 1.0)), roadHash12(i + vec2(1.0, 1.0)), u.x),
-    u.y
-  );
-}
-`;
-}
-
-export const ROAD_FRAGMENT_COLOR = /* glsl */ `
-float rGrain = roadNoise(vRoadLocalPos.xz * 0.85);
-float rPuddle = smoothstep(0.52, 0.76, roadNoise(vRoadLocalPos.xz * 0.09)) * uWetness;
-
-#if BAMBAIYA_ROAD_KIND == 0 || BAMBAIYA_ROAD_KIND == 1 || BAMBAIYA_ROAD_KIND == 4
-  float across = fract(vRoadUv.x);
-  float centerBand = 1.0 - smoothstep(0.015, 0.032, abs(across - 0.5));
-  float dash = step(0.45, fract(vRoadUv.y * 0.14));
-  float edgeLines = (1.0 - smoothstep(0.012, 0.025, abs(across - 0.07))) +
-                    (1.0 - smoothstep(0.012, 0.025, abs(across - 0.93)));
-  float distFade = 1.0 - smoothstep(180.0, 420.0, length(vViewPosition));
-  vec3 paintCol = vec3(0.88, 0.87, 0.80);
-  vec3 yellowCenter = vec3(0.92, 0.74, 0.22);
-  diffuseColor.rgb *= (0.90 + 0.18 * rGrain);
-  diffuseColor.rgb = mix(diffuseColor.rgb, yellowCenter, centerBand * dash * 0.78 * distFade);
-  diffuseColor.rgb = mix(diffuseColor.rgb, paintCol, clamp(edgeLines, 0.0, 1.0) * 0.65 * distFade);
-  diffuseColor.rgb *= mix(1.0, 0.58, uWetness);
-#elif BAMBAIYA_ROAD_KIND == 2
-  // Mumbai interlocking paver blocks
-  vec2 paver = abs(fract(vRoadLocalPos.xz * 2.2) - 0.5);
-  float joint = smoothstep(0.42, 0.49, max(paver.x, paver.y));
-  diffuseColor.rgb *= (0.92 + 0.14 * rGrain) * (1.0 - 0.18 * joint);
-  diffuseColor.rgb *= mix(1.0, 0.66, uWetness);
-#elif BAMBAIYA_ROAD_KIND == 3
-  // Zebra crosswalk stripes
-  float stripe = step(0.45, fract(vRoadUv.x * 5.0));
-  diffuseColor.rgb = mix(vec3(0.14, 0.16, 0.20), vec3(0.88, 0.89, 0.91), stripe);
-  diffuseColor.rgb *= mix(1.0, 0.64, uWetness);
-#elif BAMBAIYA_ROAD_KIND == 5
-  // Bridge pier dampness at base
-  float damp = smoothstep(2.5, 0.0, vRoadLocalPos.y);
-  diffuseColor.rgb *= (0.88 + 0.18 * rGrain) * (1.0 - 0.25 * damp);
-  diffuseColor.rgb *= mix(1.0, 0.72, uWetness);
-#elif BAMBAIYA_ROAD_KIND == 6
-  // Railway ballast + sleepers + twin steel rails
-  float railU = fract(vRoadUv.x);
-  float rails = (1.0 - smoothstep(0.015, 0.03, abs(railU - 0.30))) +
-                (1.0 - smoothstep(0.015, 0.03, abs(railU - 0.70)));
-  float sleepers = step(0.65, fract(vRoadUv.y * 1.4));
-  vec3 bed = mix(vec3(0.29, 0.27, 0.25), vec3(0.20, 0.16, 0.14), sleepers * 0.65);
-  diffuseColor.rgb = mix(bed * (0.88 + 0.24 * rGrain), vec3(0.62, 0.65, 0.70), clamp(rails, 0.0, 1.0));
-#endif
-`;
-
-export const ROAD_FRAGMENT_ROUGHNESS = /* glsl */ `
-#if BAMBAIYA_ROAD_KIND == 0 || BAMBAIYA_ROAD_KIND == 1 || BAMBAIYA_ROAD_KIND == 3 || BAMBAIYA_ROAD_KIND == 4
-  float wetBase = mix(roughnessFactor, 0.34, uWetness);
-  roughnessFactor = mix(wetBase, 0.07, rPuddle);
-#elif BAMBAIYA_ROAD_KIND == 2 || BAMBAIYA_ROAD_KIND == 5
-  roughnessFactor = mix(roughnessFactor, 0.42, uWetness);
-#endif
-`;
-
-export const WATER_VERTEX_SHADER = /* glsl */ `
-varying vec3 vWorldPos;
-varying vec2 vWaterUv;
-
-void main() {
-  vWaterUv = uv;
-  vec4 wp = modelMatrix * vec4(position, 1.0);
-  vWorldPos = wp.xyz;
-  gl_Position = projectionMatrix * viewMatrix * wp;
-}
-`;
-
-export const WATER_FRAGMENT_SHADER = /* glsl */ `
-uniform float uTimeSec;
-uniform float uWetness;
-uniform float uNightFactor;
-uniform vec3 uSunDir;
-uniform vec3 uSunColor;
-uniform vec3 uSkyHorizonColor;
-uniform vec3 uSkyZenithColor;
-uniform vec3 uFogColor;
-uniform float uFogDensity;
-
-varying vec3 vWorldPos;
-varying vec2 vWaterUv;
-
-void main() {
-  vec2 p = vWorldPos.xz;
-  float chop = 1.0 + 0.85 * uWetness;
-
-  // Multi-directional Gerstner-inspired slope perturbation
-  float w1 = sin(p.x * 0.19 + p.y * 0.13 + uTimeSec * 1.35);
-  float w2 = cos(p.x * -0.11 + p.y * 0.27 + uTimeSec * 1.85);
-  float w3 = sin(p.x * 0.47 - p.y * 0.39 + uTimeSec * 2.65);
-  float w4 = cos(p.x * 0.92 + p.y * 0.74 - uTimeSec * 3.20);
-
-  float dx = (0.045 * cos(p.x * 0.19 + p.y * 0.13 + uTimeSec * 1.35) -
-              0.032 * sin(p.x * -0.11 + p.y * 0.27 + uTimeSec * 1.85) +
-              0.024 * cos(p.x * 0.47 - p.y * 0.39 + uTimeSec * 2.65) -
-              0.014 * sin(p.x * 0.92 + p.y * 0.74 - uTimeSec * 3.20)) * chop;
-  float dz = (0.035 * cos(p.x * 0.19 + p.y * 0.13 + uTimeSec * 1.35) +
-              0.042 * sin(p.x * -0.11 + p.y * 0.27 + uTimeSec * 1.85) -
-              0.021 * cos(p.x * 0.47 - p.y * 0.39 + uTimeSec * 2.65) -
-              0.012 * sin(p.x * 0.92 + p.y * 0.74 - uTimeSec * 3.20)) * chop;
-
-  vec3 N = normalize(vec3(-dx, 1.0, -dz));
-  vec3 V = normalize(cameraPosition - vWorldPos);
-  vec3 L = normalize(uSunDir);
-
-  float ndotv = max(dot(N, V), 0.001);
-  float fresnel = 0.04 + 0.96 * pow(1.0 - ndotv, 4.2);
-
-  // Arabian Sea depth/coastal teal-navy tint
-  vec3 seaDay = vec3(0.04, 0.17, 0.23);
-  vec3 seaNight = vec3(0.015, 0.04, 0.08);
-  vec3 seaMonsoon = vec3(0.06, 0.13, 0.17);
-  vec3 deepColor = mix(seaDay, seaNight, uNightFactor);
-  deepColor = mix(deepColor, seaMonsoon, uWetness * 0.75);
-
-  vec3 R = reflect(-V, N);
-  vec3 skyReflect = mix(uSkyHorizonColor, uSkyZenithColor, clamp(R.y * 1.2, 0.0, 1.0));
-  vec3 color = mix(deepColor, skyReflect, clamp(fresnel * 0.85, 0.0, 0.92));
-
-  // Sun specular shimmer streak across Marine Drive horizon
-  float sunAbove = smoothstep(-0.06, 0.06, L.y);
-  float specTight = pow(max(dot(R, L), 0.0), 110.0) * 2.6;
-  float specBroad = pow(max(dot(R, L), 0.0), 18.0) * 0.38;
-  color += uSunColor * (specTight + specBroad) * sunAbove * (1.0 - 0.65 * uWetness);
-
-  // Subtle whitecap foam on monsoon swells
-  float crest = smoothstep(0.68, 0.98, (w1 + w2 + w3 * 0.5 + w4 * 0.25) * 0.38) * uWetness;
-  color = mix(color, vec3(0.75, 0.82, 0.86), crest * 0.32);
-
-  // Match Three.js FogExp2 exactly
-  float dist = length(cameraPosition - vWorldPos);
-  float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * dist * dist);
-  color = mix(color, uFogColor, clamp(fogFactor, 0.0, 1.0));
-
-  gl_FragColor = vec4(color, 1.0);
-}
-`;
-
 export const LAMP_VERTEX_PREAMBLE = /* glsl */ `
 attribute float aLampEmissive;
 varying float vLampEmissive;
@@ -530,7 +337,7 @@ varying float vLampEmissive;
 `;
 
 export const LAMP_FRAGMENT_EMISSIVE = /* glsl */ `
-totalEmissiveRadiance += vec3(1.0, 0.78, 0.38) * vLampEmissive * (0.25 + 2.8 * uNightFactor);
+totalEmissiveRadiance += vec3(1.0, 0.74, 0.32) * vLampEmissive * (0.35 + 3.6 * uNightFactor);
 `;
 
 interface ColoredPart {
@@ -738,24 +545,24 @@ function createTreeGeometries(): Map<number, THREE.BufferGeometry> {
 function createLampGeometries(): Map<number, THREE.BufferGeometry> {
   const map = new Map<number, THREE.BufferGeometry>();
 
-  // 0: Marine Drive double-arm Art Deco arc
+  // 0: Marine Drive double-arm Art Deco arc ("Queen's Necklace")
   {
-    const pole = new THREE.CylinderGeometry(0.09, 0.14, 6.2, 6);
-    pole.translate(0, 3.1, 0);
-    const cross = new THREE.BoxGeometry(2.2, 0.12, 0.14);
-    cross.translate(0, 6.15, 0);
-    const bulbL = new THREE.BoxGeometry(0.45, 0.16, 0.24);
-    bulbL.translate(-1.05, 6.02, 0);
-    const bulbR = new THREE.BoxGeometry(0.45, 0.16, 0.24);
-    bulbR.translate(1.05, 6.02, 0);
+    const pole = new THREE.CylinderGeometry(0.10, 0.16, 6.8, 6);
+    pole.translate(0, 3.4, 0);
+    const cross = new THREE.BoxGeometry(2.8, 0.14, 0.16);
+    cross.translate(0, 6.72, 0);
+    const globeL = new THREE.IcosahedronGeometry(0.36, 0);
+    globeL.translate(-1.32, 6.55, 0);
+    const globeR = new THREE.IcosahedronGeometry(0.36, 0);
+    globeR.translate(1.32, 6.55, 0);
     map.set(
       0,
       mergeColoredParts(
         [
           { geometry: pole, colorHex: 0x323b46, emissive: 0 },
           { geometry: cross, colorHex: 0x323b46, emissive: 0 },
-          { geometry: bulbL, colorHex: 0xffd27d, emissive: 1 },
-          { geometry: bulbR, colorHex: 0xffd27d, emissive: 1 },
+          { geometry: globeL, colorHex: 0xffcf70, emissive: 1 },
+          { geometry: globeR, colorHex: 0xffcf70, emissive: 1 },
         ],
         true,
       ),
@@ -967,6 +774,27 @@ function createPropGeometries(): Map<number, THREE.BufferGeometry> {
     );
   }
 
+  // 6: Marine Drive promenade kerb bollard (classic Mumbai cast-iron & yellow-ring cap)
+  {
+    const base = new THREE.CylinderGeometry(0.18, 0.22, 0.18, 6);
+    base.translate(0, 0.09, 0);
+    const shaft = new THREE.CylinderGeometry(0.11, 0.13, 0.72, 6);
+    shaft.translate(0, 0.54, 0);
+    const band = new THREE.CylinderGeometry(0.125, 0.125, 0.12, 6);
+    band.translate(0, 0.78, 0);
+    const cap = new THREE.SphereGeometry(0.12, 6, 4);
+    cap.translate(0, 0.94, 0);
+    map.set(
+      6,
+      mergeColoredParts([
+        { geometry: base, colorHex: 0x3f434a },
+        { geometry: shaft, colorHex: 0x262a30 },
+        { geometry: band, colorHex: 0xeab308 },
+        { geometry: cap, colorHex: 0x2e3239 },
+      ]),
+    );
+  }
+
   return map;
 }
 
@@ -977,10 +805,15 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
   private readonly uDebugColorMode = { value: 0 };
   private readonly uSunDir = { value: new THREE.Vector3(0.46, 0.84, 0.3) };
   private readonly uSunColor = { value: new THREE.Color(0xfff2d8) };
+  private readonly uMoonDir = { value: new THREE.Vector3(-0.4, 0.8, -0.3) };
   private readonly uSkyHorizonColor = { value: new THREE.Color(0xc9dfee) };
   private readonly uSkyZenithColor = { value: new THREE.Color(0x1c5ea8) };
   private readonly uFogColor = { value: new THREE.Color(0xc9dfee) };
   private readonly uFogDensity = { value: 0.0012 };
+  private readonly uHasGroundAtlas = { value: 0 };
+  private readonly fallbackGroundAtlas: THREE.DataTexture;
+  private loadedGroundAtlas: THREE.Texture | null = null;
+  private readonly uGroundAtlas: { value: THREE.Texture };
 
   private readonly buildingMaterials = new Map<BuildingMaterialGroup, THREE.MeshStandardMaterial>();
   private readonly roadMaterials = new Map<RoadSurfaceKind, THREE.MeshStandardMaterial>();
@@ -989,6 +822,8 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
   private readonly waterMaterial: THREE.ShaderMaterial;
   private readonly treeMaterial: THREE.MeshStandardMaterial;
   private readonly lampMaterial: THREE.MeshStandardMaterial;
+  private readonly lampGlowMaterial: THREE.ShaderMaterial;
+  private readonly lampGlowGeometry: THREE.BufferGeometry;
   private readonly propMaterial: THREE.MeshStandardMaterial;
 
   private readonly treeGeometries: Map<number, THREE.BufferGeometry>;
@@ -999,23 +834,41 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
   private readonly scratchBucketCounts = new Map<number, number>();
   private readonly scratchBucketIndices = new Map<number, number>();
 
-  constructor() {
-    this.terrainPlainMaterial = this.createTerrainStandardMaterial(null);
-    this.waterMaterial = new THREE.ShaderMaterial({
-      vertexShader: WATER_VERTEX_SHADER,
-      fragmentShader: WATER_FRAGMENT_SHADER,
-      uniforms: {
-        uTimeSec: this.uTimeSec,
-        uWetness: this.uWetness,
-        uNightFactor: this.uNightFactor,
-        uSunDir: this.uSunDir,
-        uSunColor: this.uSunColor,
-        uSkyHorizonColor: this.uSkyHorizonColor,
-        uSkyZenithColor: this.uSkyZenithColor,
-        uFogColor: this.uFogColor,
-        uFogDensity: this.uFogDensity,
-      },
+  constructor(options?: { readonly loadGroundAtlas?: boolean }) {
+    this.fallbackGroundAtlas = createFallbackGroundAtlasTexture();
+    this.uGroundAtlas = { value: this.fallbackGroundAtlas };
+
+    if (options?.loadGroundAtlas !== false) {
+      const tex = loadGroundAtlasTexture(undefined, (loaded) => {
+        this.loadedGroundAtlas = loaded;
+        this.uGroundAtlas.value = loaded;
+        this.uHasGroundAtlas.value = 1.0;
+      });
+      if (tex) {
+        this.loadedGroundAtlas = tex;
+      }
+    }
+
+    this.terrainPlainMaterial = createTerrainStandardMaterial(null, {
+      uWetness: this.uWetness,
+      uHasGroundAtlas: this.uHasGroundAtlas,
+      uHasMacroMap: { value: 0.0 },
+      uGroundAtlas: this.uGroundAtlas,
     });
+    this.waterMaterial = createSeaMaterial({
+      uTimeSec: this.uTimeSec,
+      uWetness: this.uWetness,
+      uNightFactor: this.uNightFactor,
+      uSunDir: this.uSunDir,
+      uSunColor: this.uSunColor,
+      uMoonDir: this.uMoonDir,
+      uSkyHorizonColor: this.uSkyHorizonColor,
+      uSkyZenithColor: this.uSkyZenithColor,
+      uFogColor: this.uFogColor,
+      uFogDensity: this.uFogDensity,
+    });
+    this.lampGlowGeometry = createMarineDriveGlowGeometry();
+    this.lampGlowMaterial = createMarineDriveGlowMaterial(this.uNightFactor, this.uWetness);
 
     this.treeMaterial = new THREE.MeshStandardMaterial({
       vertexColors: true,
@@ -1076,50 +929,16 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
     this.propGeometries = createPropGeometries();
   }
 
-  private createTerrainStandardMaterial(
-    macroTexture: THREE.Texture | null,
-  ): THREE.MeshStandardMaterial {
-    if (macroTexture) {
-      macroTexture.colorSpace = THREE.SRGBColorSpace;
-      macroTexture.wrapS = THREE.ClampToEdgeWrapping;
-      macroTexture.wrapT = THREE.ClampToEdgeWrapping;
-    }
-    const mat = new THREE.MeshStandardMaterial({
-      color: macroTexture ? 0xffffff : 0x5c6458,
-      map: macroTexture,
-      roughness: 0.94,
-      metalness: 0.02,
-    });
-    const cacheKey = macroTexture ? 'bambaiya-terrain-mapped' : 'bambaiya-terrain-plain';
-    mat.customProgramCacheKey = () => cacheKey;
-    mat.onBeforeCompile = (shader) => {
-      shader.uniforms.uWetness = this.uWetness;
-      shader.vertexShader =
-        TERRAIN_VERTEX_PREAMBLE +
-        shader.vertexShader.replace(
-          '#include <begin_vertex>',
-          `#include <begin_vertex>\n${TERRAIN_VERTEX_BODY}`,
-        );
-      shader.fragmentShader =
-        TERRAIN_FRAGMENT_PREAMBLE +
-        shader.fragmentShader
-          .replace(
-            '#include <color_fragment>',
-            `#include <color_fragment>\n${TERRAIN_FRAGMENT_COLOR}`,
-          )
-          .replace(
-            '#include <roughnessmap_fragment>',
-            `#include <roughnessmap_fragment>\n${TERRAIN_FRAGMENT_ROUGHNESS}`,
-          );
-    };
-    return mat;
-  }
-
   getTerrainMaterial(macroTexture: THREE.Texture | null): THREE.Material {
     if (!macroTexture) {
       return this.terrainPlainMaterial;
     }
-    const mat = this.createTerrainStandardMaterial(macroTexture);
+    const mat = createTerrainStandardMaterial(macroTexture, {
+      uWetness: this.uWetness,
+      uHasGroundAtlas: this.uHasGroundAtlas,
+      uHasMacroMap: { value: 1.0 },
+      uGroundAtlas: this.uGroundAtlas,
+    });
     const onTextureDispose = (): void => {
       macroTexture.removeEventListener('dispose', onTextureDispose);
       this.perTileTerrainCleanup.delete(mat);
@@ -1184,43 +1003,10 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
     if (existing) {
       return existing;
     }
-    const baseColors: Record<RoadSurfaceKind, number> = {
-      asphalt: 0x262b33,
-      concrete: 0x6b7076,
-      sidewalk: 0x857f76,
-      crosswalk: 0x262b33,
-      bridge_deck: 0x5c6169,
-      bridge_pier: 0x6f747c,
-      rail: 0x4b4844,
-    };
-    const offsetCfg = ROAD_POLYGON_OFFSETS[surface];
-    const mat = new THREE.MeshStandardMaterial({
-      color: baseColors[surface],
-      roughness: surface === 'rail' ? 0.65 : 0.88,
-      metalness: surface === 'rail' ? 0.25 : 0.04,
-      polygonOffset: offsetCfg.polygonOffset,
-      polygonOffsetFactor: offsetCfg.factor,
-      polygonOffsetUnits: offsetCfg.units,
+    const mat = createRoadMaterial(surface, {
+      uWetness: this.uWetness,
+      uNightFactor: this.uNightFactor,
     });
-    mat.customProgramCacheKey = () => `bambaiya-road-${surface}`;
-    const preamble = buildRoadFragmentPreamble(surface);
-    mat.onBeforeCompile = (shader) => {
-      shader.uniforms.uWetness = this.uWetness;
-      shader.vertexShader =
-        ROAD_VERTEX_PREAMBLE +
-        shader.vertexShader.replace(
-          '#include <begin_vertex>',
-          `#include <begin_vertex>\n${ROAD_VERTEX_BODY}`,
-        );
-      shader.fragmentShader =
-        preamble +
-        shader.fragmentShader
-          .replace('#include <color_fragment>', `#include <color_fragment>\n${ROAD_FRAGMENT_COLOR}`)
-          .replace(
-            '#include <roughnessmap_fragment>',
-            `#include <roughnessmap_fragment>\n${ROAD_FRAGMENT_ROUGHNESS}`,
-          );
-    };
     this.roadMaterials.set(surface, mat);
     return mat;
   }
@@ -1233,14 +1019,7 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
    * Create the large Arabian Sea / harbour plane at sea level covering the visible slice.
    */
   createSeaPlane(sizeM = 28000): THREE.Mesh {
-    const geometry = new THREE.PlaneGeometry(sizeM, sizeM, 1, 1);
-    geometry.rotateX(-Math.PI / 2);
-    const mesh = new THREE.Mesh(geometry, this.waterMaterial);
-    mesh.name = 'bambaiya-arabian-sea';
-    mesh.position.set(0, -0.05, 0);
-    mesh.receiveShadow = false;
-    mesh.castShadow = false;
-    return mesh;
+    return createSeaPlaneMesh(this.waterMaterial, sizeM);
   }
 
   private buildGroupedInstances(
@@ -1331,7 +1110,7 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
     data: InstanceBufferData,
     _tileCenter: { readonly x: number; readonly z: number },
   ): THREE.InstancedMesh[] {
-    return this.buildGroupedInstances(
+    const meshes = this.buildGroupedInstances(
       data,
       this.lampGeometries,
       2,
@@ -1339,6 +1118,24 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
       'lamps',
       false,
     );
+    // Add soft additive warm amber road light pools + glowing pearl globe halos on Queen's Necklace lamps (type 0)
+    const marineMesh = meshes.find((m) => m.name === 'lamps_type_0');
+    if (marineMesh && marineMesh.count > 0) {
+      const glowMesh = new THREE.InstancedMesh(
+        this.lampGlowGeometry,
+        this.lampGlowMaterial,
+        marineMesh.count,
+      );
+      glowMesh.name = 'lamps_queens_necklace_glow';
+      glowMesh.castShadow = false;
+      glowMesh.receiveShadow = false;
+      glowMesh.renderOrder = 2;
+      glowMesh.instanceMatrix.copy(marineMesh.instanceMatrix);
+      glowMesh.instanceMatrix.needsUpdate = true;
+      glowMesh.computeBoundingSphere();
+      meshes.push(glowMesh);
+    }
+    return meshes;
   }
 
   createPropInstances(
@@ -1374,6 +1171,7 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
       this.uNightFactor.value = skyState.nightFactor;
       this.uSunDir.value.copy(skyState.sunDirection);
       this.uSunColor.value.copy(skyState.sunColor);
+      this.uMoonDir.value.copy(skyState.moonDirection);
       this.uSkyHorizonColor.value.copy(skyState.horizonColor);
       this.uSkyZenithColor.value.copy(skyState.zenithColor);
       this.uFogColor.value.copy(skyState.fogColor);
@@ -1422,9 +1220,14 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
     this.perTileTerrainCleanup.clear();
 
     this.terrainPlainMaterial.dispose();
+    this.fallbackGroundAtlas.dispose();
+    this.loadedGroundAtlas?.dispose();
+    this.loadedGroundAtlas = null;
     this.waterMaterial.dispose();
     this.treeMaterial.dispose();
     this.lampMaterial.dispose();
+    this.lampGlowMaterial.dispose();
+    this.lampGlowGeometry.dispose();
     this.propMaterial.dispose();
 
     for (const geom of this.treeGeometries.values()) {

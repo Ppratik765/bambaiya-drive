@@ -12,6 +12,7 @@ from rasterio.transform import from_origin
 from rasterio.warp import Resampling, reproject
 
 from sb_pipeline.geo import local_to_utm
+from sb_pipeline.ground.classifier import GroundClassifier
 from sb_pipeline.tiler.glb import FinalizedMesh, GlbNodeSpec, MeshBuffer
 from sb_pipeline.tiler.terrain_snap import TerrainSnapper
 
@@ -27,6 +28,7 @@ def build_terrain_mesh(
     origin_northing: float,
     tile_size_m: float = 256.0,
     segments: int = 32,
+    ground_classifier: GroundClassifier | None = None,
 ) -> FinalizedMesh | None:
     """Build tile-local heightfield mesh with ``-4 m`` boundary skirts.
 
@@ -88,8 +90,21 @@ def build_terrain_mesh(
         return None
     idx_grid = kept_tris.astype(np.uint32).ravel()
 
+    scalars_grid: dict[str, NDArray[np.float32]] | None = None
+    vec4s_grid: dict[str, NDArray[np.float32]] | None = None
+    if ground_classifier is not None:
+        attrs = ground_classifier.evaluate(east, north, gy)
+        scalars_grid = {
+            "_GROUND_CLASS": attrs.ground_class,
+            "_SHORE_DIST": attrs.shore_dist,
+            "_BASE_AO": attrs.base_ao,
+        }
+        vec4s_grid = {
+            "_GROUND_BLEND": attrs.ground_blend,
+        }
+
     buf = MeshBuffer()
-    buf.add_chunk(pos_grid, norm_grid, uv_grid, idx_grid)
+    buf.add_chunk(pos_grid, norm_grid, uv_grid, idx_grid, scalars=scalars_grid, vec4s=vec4s_grid)
 
     # 4 boundary skirts extruded down by 4.0 m, outward normals (skip fully submerged edges)
     s1 = segments + 1
@@ -122,7 +137,23 @@ def build_terrain_mesh(
         st1 = np.stack([t0, t1, b1], axis=-1)
         st2 = np.stack([t0, b1, b0], axis=-1)
         skirt_idx = np.concatenate([st1, st2], axis=0).ravel()
-        buf.add_chunk(skirt_pos, skirt_norm, skirt_uv, skirt_idx)
+        skirt_scalars: dict[str, NDArray[np.float32]] | None = None
+        skirt_vec4s: dict[str, NDArray[np.float32]] | None = None
+        if scalars_grid is not None and vec4s_grid is not None:
+            skirt_scalars = {
+                k: np.concatenate([v[top_ids], v[top_ids]], axis=0) for k, v in scalars_grid.items()
+            }
+            skirt_vec4s = {
+                k: np.concatenate([v[top_ids], v[top_ids]], axis=0) for k, v in vec4s_grid.items()
+            }
+        buf.add_chunk(
+            skirt_pos,
+            skirt_norm,
+            skirt_uv,
+            skirt_idx,
+            scalars=skirt_scalars,
+            vec4s=skirt_vec4s,
+        )
 
     return buf.finalize()
 
@@ -137,6 +168,7 @@ def build_terrain_node(
     tile_size_m: float,
     lod: str,
     content_hash: str,
+    ground_classifier: GroundClassifier | None = None,
 ) -> GlbNodeSpec | None:
     """Create the glTF node spec for ``l0_terrain.glb`` or ``l1_terrain.glb``."""
     segments = 32 if lod == "l0" else 8
@@ -148,6 +180,7 @@ def build_terrain_node(
         origin_northing=origin_northing,
         tile_size_m=tile_size_m,
         segments=segments,
+        ground_classifier=ground_classifier,
     )
     if mesh is None:
         return None

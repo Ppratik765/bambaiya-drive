@@ -37,6 +37,7 @@ from sb_pipeline.contracts import (
     TileOrigin,
 )
 from sb_pipeline.geo import latlon_to_utm, local_to_utm, utm_to_local, world_to_tile
+from sb_pipeline.ground import build_ground_classifier
 from sb_pipeline.tiler.buildings_mesh import bucket_buildings_by_tile, build_buildings_nodes
 from sb_pipeline.tiler.glb import write_glb
 from sb_pipeline.tiler.instances import (
@@ -44,6 +45,7 @@ from sb_pipeline.tiler.instances import (
     TREE_TYPE_IDS,
     InstanceRecord,
     extract_landmark_and_signal_props,
+    extract_marine_drive_lamps,
     write_bdin,
 )
 from sb_pipeline.tiler.roadgraph_slice import slice_roadgraph_by_tile, write_roadgraph_chunk
@@ -244,6 +246,7 @@ def bake_world(
         raise FileNotFoundError(f"Missing terrain.tif in {data_dir}")
 
     water_gdf = _read_parquet_if_exists(data_dir / "water.parquet")
+    land_gdf = _read_parquet_if_exists(data_dir / "land.parquet")
     roads_gdf = _read_parquet_if_exists(data_dir / "roads.parquet")
     rail_gdf = _read_parquet_if_exists(data_dir / "rail.parquet")
     buildings_gdf = _read_parquet_if_exists(data_dir / "buildings.parquet")
@@ -306,6 +309,16 @@ def bake_world(
     trees_by_tile = _bucket_trees(trees_gdf, snapper, origin_e, origin_n, tile_size_m)
     lamps_by_tile = _bucket_lamps(lamps_gdf, snapper, origin_e, origin_n, tile_size_m)
     landmarks_path = data_dir / "landmarks.resolved.json"
+    ground_classifier = build_ground_classifier(
+        land_gdf,
+        water_gdf,
+        buildings_gdf=buildings_gdf,
+        roads_gdf=roads_gdf,
+        rail_gdf=rail_gdf,
+        origin_easting=origin_e,
+        origin_northing=origin_n,
+        landmarks_path=landmarks_path if landmarks_path.is_file() else None,
+    )
     props_by_tile, bake_warnings = extract_landmark_and_signal_props(
         landmarks_path if landmarks_path.is_file() else None,
         roadgraph_data,
@@ -315,6 +328,17 @@ def bake_world(
         tile_size_m=tile_size_m,
         sample_ground_y=snapper.sample_point,
     )
+    qn_lamps = extract_marine_drive_lamps(
+        landmarks_path if landmarks_path.is_file() else None,
+        origin_easting=origin_e,
+        origin_northing=origin_n,
+        tile_size_m=tile_size_m,
+        sample_ground_y=snapper.sample_point,
+    )
+    for tkey, recs in qn_lamps.items():
+        bucket = lamps_by_tile.setdefault(tkey, [])
+        bucket.extend(recs)
+        bucket.sort(key=lambda r: (round(r.x, 3), round(r.z, 3), r.type_id, r.seed16))
     for w in bake_warnings:
         logger.warning(w)
 
@@ -496,6 +520,7 @@ def bake_world(
                         tile_size_m=tile_size_m,
                         lod="l0",
                         content_hash=tile_seed_hash,
+                        ground_classifier=ground_classifier,
                     )
                     if t_l0_node is not None:
                         t_l0_path = tile_dir / "l0_terrain.glb"
@@ -560,6 +585,7 @@ def bake_world(
                         origin_northing=origin_n,
                         tile_size_m=tile_size_m,
                         content_hash=tile_seed_hash,
+                        ground_classifier=ground_classifier,
                     )
                     if w_node is not None:
                         w_path = tile_dir / "l0_water.glb"
@@ -613,6 +639,7 @@ def bake_world(
                         tile_size_m=tile_size_m,
                         lod="l1",
                         content_hash=tile_seed_hash,
+                        ground_classifier=ground_classifier,
                     )
                     if t_l1_node is not None:
                         t_l1_path = tile_dir / "l1_terrain.glb"
