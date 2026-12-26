@@ -254,7 +254,7 @@ function front(k) {
     color: 0xffffff,
     bright: 1.25,
   });
-  k.sign({ text: 'CENTRALWORLD  ·  ศูนย์การค้า  ·  OPEN DAILY 10:00–22:00', style: 'ticker', at: [...out(146, 4.6), 10.6], a: PI / 2 - 0.147, w: 20, high: 1.3, color: 0xffc46a }); // prettier-ignore
+  k.sign({ text: 'CENTRALWORLD  ·    ·  OPEN DAILY 10:00–22:00', style: 'ticker', at: [...out(146, 4.6), 10.6], a: PI / 2 - 0.147, w: 20, high: 1.3, color: 0xffc46a }); // prettier-ignore
 }
 // ---- the lens: a long pointed roof over the main street of the mall that leaves the building as a glass prow ----
 function lens(k) {

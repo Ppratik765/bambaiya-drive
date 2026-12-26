@@ -1,11 +1,11 @@
 // Artwork for the low city, painted on canvases at start-up: 48 wide shop signs, 16 upright ones, and the insides of 16 kinds of shop.
 // Every business here is invented. The order matters: wide signs come in threes, one trio per kind of shop in ROOMS.
 import { word } from '../words.js';
-const TH = 'Kanit, Loma, sans-serif',
-  FAT = '"Chonburi", Kanit, Loma, serif',
-  SOFT = 'Mitr, Kanit, Loma, sans-serif',
-  PEN = 'Sriracha, Kanit, Loma, cursive',
-  HAN = '"Noto Serif TC", "WenQuanYi Zen Hei", "PingFang TC", "Microsoft JhengHei", serif';
+const TH = '"Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif',
+  FAT = '"Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif',
+  SOFT = '"Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif',
+  PEN = '"Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif',
+  HAN = '"Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif';
 export const FONTS = { TH, FAT, SOFT, PEN, HAN };
 
 // kinds of shop, in the order the shader counts them
@@ -29,111 +29,92 @@ export const ROOMS = [
 ];
 // look, main line, small line, background, letters, second colour, Chinese or icon, font
 export const WIDE = [
-  ['bar', 'ก๋วยเตี๋ยวเรือ ป้าแดง', 'เส้นเล็ก  เส้นหมี่  เย็นตาโฟ  ต้มยำ', '#c4161c', '#ffe45c', '#fff', 'bowl', FAT],
-  ['han', 'บะหมี่เกี๊ยว ฮั้วเส็ง', 'บะหมี่ปู  หมูแดง  เกี๊ยวกุ้ง', '#f6c21c', '#b01217', '#7a0d10', '雲吞麵', TH],
-  ['bar', 'ข้าวมันไก่ เจ๊หมวย', 'ไก่ต้ม  ไก่ทอด  ข้าวหมูกรอบ', '#fff4d6', '#c8251d', '#1d6b34', 'hen', SOFT],
-  ['icon', 'ร้านยา สุขใจเภสัช', 'PHARMACY   เภสัชกรประจำร้าน', '#ffffff', '#0b7a3c', '#0b7a3c', 'cross', TH],
-  ['icon', 'เพื่อนบ้านฟาร์มาซี', 'DRUGSTORE   ยา  เวชสำอาง', '#0f8a4a', '#ffffff', '#d8ffe4', 'cross', SOFT],
-  ['icon', 'คลังยา ใกล้หมอ', 'เปิดทุกวัน 8.00 - 21.00 น.', '#0a4f9e', '#ffffff', '#ffd84a', 'cross', TH],
-  ['gold', 'ห้างทอง ฟ้ามงคล', 'ทองรูปพรรณ  ทองคำแท่ง  96.5%', '#a80c12', '#ffd35a', '#ffe9a6', '天福金行', FAT],
-  ['gold', 'ห้างทอง เจริญกิจ', 'ซื้อ  ขาย  แลกเปลี่ยน', '#8e0a10', '#ffcf4a', '#ffe9a6', '興業金行', TH],
-  ['gold', 'โรงรับจำนำ ทวีทรัพย์', 'รับจำนำทอง  นาฬิกา  เพชร', '#b5130f', '#ffe06a', '#fff3c4', '當', FAT],
-  ['serif', 'SOMCHAI TAILOR', 'SUITS  SHIRTS  DRESSES   สูทสั่งตัด 24 ชม.', '#14203c', '#e9d8a6', '#e9d8a6', 'coat', FAT],
-  ['bar', 'ผ้าไหม บ้านทอฝัน', 'THAI SILK  ผ้าฝ้าย  ผ้าซิ่น', '#5a1f63', '#ffd9f2', '#f3b84a', '', PEN],
-  ['bar', 'พาหุรัด ผ้าเมตร', 'ผ้าลูกไม้  ผ้าตัดชุด  ส่ง-ปลีก', '#0e6b78', '#ffffff', '#ffe27a', '', SOFT],
-  ['bar', 'ไทยเจริญวัสดุ', 'เครื่องมือช่าง  สี  ประปา  ไฟฟ้า', '#f2b90f', '#0c2f7c', '#c4161c', 'tool', FAT],
-  ['bar', 'ศ.รุ่งแสง การไฟฟ้า', 'หลอดไฟ  สายไฟ  ปลั๊ก  พัดลม', '#0c3f94', '#ffef5a', '#ffffff', 'bolt', TH],
-  ['light', 'กิจไพศาล ฮาร์ดแวร์', 'ปูน  ท่อ  เหล็กเส้น  โทร. 0 2555 0148', '#f7f5ee', '#b3161b', '#0c2f7c', '', TH],
-  ['grad', 'โมบายโซน', 'ซื้อ ขาย ซ่อม มือถือ', '#e0218a', '#ffffff', '#ffe95a', 'phone', SOFT],
-  ['grad', 'ซ่อมมือถือ ด่วน!', 'เปลี่ยนจอ  แบต  รอรับได้เลย', '#ff6a00', '#ffffff', '#2a0d00', 'phone', TH],
-  ['light', 'QUICK FIX', 'PHONE REPAIR  เติมเงิน  ซิม', '#ffffff', '#0a58ca', '#e0218a', 'phone', TH],
-  ['han', 'เฮงเฮงพานิช', 'ข้าวสาร  น้ำปลา  ของชำ', '#1c5c34', '#fff1b8', '#ffd35a', '興興', TH],
-  ['stripe', 'มินิมาร์ท เปิด 24 ชม.', 'MINI MART', '#ffffff', '#0b4ea2', '#f7a800', '', SOFT],
-  ['bar', 'น้ำแข็ง แก๊ส ถ่าน', 'ส่งถึงบ้าน  โทร. 0 2555 0172', '#bfe4f5', '#0c3f94', '#c4161c', '', PEN],
-  ['bar', 'นวดแผนไทย สบายดี', 'THAI MASSAGE   Foot  Oil  Herbal', '#4b1f6e', '#ffd87a', '#ffffff', 'lotus', PEN],
-  ['light', 'LEELA SPA', 'นวดเท้า  นวดน้ำมัน  ประคบสมุนไพร', '#2b2018', '#f0d9ae', '#f0d9ae', 'lotus', FAT],
-  ['grad', 'เสริมสวย พี่นก', 'ดัด  ย้อม  ยืด  ทำเล็บ', '#f0549b', '#ffffff', '#7a1048', '', PEN],
-  ['light', 'ให้เช่า  FOR RENT', 'ตึกแถว 3 ชั้นครึ่ง  โทร. 08 5550 1937', '#fff36a', '#c4161c', '#111', '', TH],
-  ['wood', 'บ้านเลขที่ ๙๙', 'ตระกูลแซ่ตั้ง', '#3a1a0c', '#e8b84a', '#e8b84a', '陳宅', FAT],
-  ['light', 'หอพัก สุขสันต์', 'ห้องว่าง  แอร์  พัดลม  รายเดือน', '#eaf3ff', '#0b4ea2', '#c4161c', '', TH],
-  ['bar', 'อู่ช่างหนึ่ง', 'ซ่อมมอเตอร์ไซค์  ปะยาง  ถ่ายน้ำมันเครื่อง', '#d8261c', '#ffffff', '#ffe45c', 'gear', FAT],
-  ['bar', 'ส.รุ่งเรือง ยางยนต์', 'ยาง  แบตเตอรี่  ตั้งศูนย์ถ่วงล้อ', '#111418', '#ffe21a', '#ff5a1f', 'gear', TH],
-  ['light', 'ไดนาโม ช่างเล็ก', 'ซ่อมไดนาโม  มอเตอร์  ปั๊มน้ำ', '#f4f1e4', '#10316b', '#c4161c', '', PEN],
-  ['serif', 'BAAN KAFE', 'coffee  toast  ขนมปังปิ้ง', '#191512', '#f4e6cb', '#d8a25a', 'cup', FAT],
-  ['wood', 'กาแฟโบราณ ลุงชัย', 'โอเลี้ยง  ชาเย็น  ไข่ลวก', '#5b2f14', '#ffe2a0', '#ffe2a0', '', PEN],
-  ['light', 'ชา หอมไกล', 'MILK TEA  ชานมไข่มุก', '#fdf6ec', '#8a4b1f', '#e58a2e', 'cup', SOFT],
-  ['light', 'กระเป๋า ขายส่ง', 'BAGS WHOLESALE  โรงงานขายเอง', '#ffffff', '#c4161c', '#111', '', TH],
-  ['bar', 'กล่อง ถุง เชือก', 'บรรจุภัณฑ์ทุกชนิด', '#e8dcc0', '#5b3212', '#1c5c34', '', TH],
-  ['bar', 'ของเล่น พลอยใส', 'TOYS  ส่ง-ปลีก  งานวัด', '#19a0d8', '#fff36a', '#ffffff', '', SOFT],
-  ['han', 'ยาจีน ย่งแซ', 'สมุนไพร  โสม  เห็ดหลินจือ', '#7a120e', '#ffd98a', '#ffd98a', '藥材', TH],
-  ['han', 'ใบชา หอมหมื่นลี้', 'ชาอู่หลง  ชาทิกวนอิม', '#0f4a2e', '#f6dc8c', '#f6dc8c', '茶莊', FAT],
-  ['han', 'รังนก ฟ้าใส', 'รังนกแท้  ตุ๋นเย็น  ตุ๋นร้อน', '#b01217', '#ffffff', '#ffd35a', '燕窩', TH],
-  ['grad', 'เสื้อผ้าแฟชั่น 199.-', 'ใหม่ทุกวัน  ปลีก-ส่ง', '#7b2ff0', '#ffffff', '#ffe95a', '', SOFT],
-  ['light', 'รองเท้า เดินดี', 'SHOES  หนังแท้  ทนทาน', '#fbfbf7', '#1a1a1a', '#c4161c', '', FAT],
-  ['bar', 'ชุดนักเรียน รุ่งอรุณ', 'เครื่องแบบทุกโรงเรียน', '#0f2f6e', '#ffffff', '#ffd84a', '', TH],
-  ['neon', 'คาราโอเกะ ดาวล้อมเดือน', 'KARAOKE  ห้องแอร์', '#140a24', '#ff5ad0', '#58e6ff', 'star', PEN],
-  ['neon', 'BLUE MANGO', 'live music  เบียร์สด', '#07131f', '#54e0ff', '#ffb02e', 'star', PEN],
-  ['neon', 'ซีฟู้ด ริมทาง', 'กุ้งเผา  ปูผัดผงกะหรี่', '#1a0705', '#ff7a2a', '#7dff9a', 'fish', FAT],
-  ['icon', 'ทันตแพทย์ ยิ้มสวย', 'DENTAL CLINIC  จัดฟัน  ขูดหินปูน', '#ffffff', '#0a7bb5', '#0a7bb5', 'tooth', SOFT],
-  ['icon', 'คลินิกหมอวิทย์', 'รักษาโรคทั่วไป  17.00 - 20.00 น.', '#e9f7ef', '#0b6b3c', '#0a7bb5', 'cross', TH],
-  ['bar', 'ถ่ายเอกสาร เข้าเล่ม', 'COPY  PRINT  เคลือบบัตร', '#ffe21a', '#0b2f7c', '#c4161c', '', TH],
+  ['bar', 'इरानी कॅफे अँड बेकरी', 'चहा  बन मस्का  केक', '#c4161c', '#ffe45c', '#fff', 'bowl', FAT],
+  ['bar', 'चाय-नाश्ता कॉर्नर', 'वडा पाव  पोहे  समोसा', '#f6c21c', '#b01217', '#7a0d10', 'cup', TH],
+  ['bar', 'मरीन ड्राइव्ह स्नॅक्स', 'पाव भाजी  भेल  सँडविच', '#fff4d6', '#c8251d', '#1d6b34', 'bowl', SOFT],
+  ['icon', 'नवजीवन औषधालय', 'PHARMACY   केमिस्ट अँड ड्रगिस्ट', '#ffffff', '#0b7a3c', '#0b7a3c', 'cross', TH],
+  ['icon', 'आनंद मेडिकल स्टोअर', 'DRUGSTORE   औषधे  24 तास', '#0f8a4a', '#ffffff', '#d8ffe4', 'cross', SOFT],
+  ['icon', 'फोर्ट औषधालय', 'सकाळी 8.00 - रात्री 10.00', '#0a4f9e', '#ffffff', '#ffd84a', 'cross', TH],
+  ['gold', 'सूर्य ज्वेलर्स', 'सोने  चांदी  दागिने', '#a80c12', '#ffd35a', '#ffe9a6', '', FAT],
+  ['gold', 'मंगल ज्वेलर्स', 'खरेदी  विक्री  दुरुस्ती', '#8e0a10', '#ffcf4a', '#ffe9a6', '', TH],
+  ['gold', 'दादर अलंकार', 'दागिने  घड्याळे  दुरुस्ती', '#b5130f', '#ffe06a', '#fff3c4', '', FAT],
+  ['serif', 'COLABA TAILOR', 'दर्जी   SUITS  SHIRTS  ALTERATIONS', '#14203c', '#e9d8a6', '#e9d8a6', 'coat', FAT],
+  ['bar', 'गिरगाव वस्त्र भांडार', 'कापड  साड्या  ड्रेस मटेरियल', '#5a1f63', '#ffd9f2', '#f3b84a', '', PEN],
+  ['bar', 'वरळी फॅब्रिक्स', 'सुती  रेशीम  पडदे', '#0e6b78', '#ffffff', '#ffe27a', '', SOFT],
+  ['bar', 'डेक्कन हार्डवेअर', 'रंग  नळ  बांधकाम साहित्य', '#f2b90f', '#0c2f7c', '#c4161c', 'tool', FAT],
+  ['bar', 'प्रकाश इलेक्ट्रिकल्स', 'वायर  पंखे  बल्ब  दुरुस्ती', '#0c3f94', '#ffef5a', '#ffffff', 'bolt', TH],
+  ['light', 'कोकण हार्डवेअर स्टोअर्स', 'टूल्स  पाईप  पेंट  022-5550-0148', '#f7f5ee', '#b3161b', '#0c2f7c', '', TH],
+  ['grad', 'मोबाइल झोन', 'मोबाइल खरेदी  विक्री  दुरुस्ती', '#e0218a', '#ffffff', '#ffe95a', 'phone', SOFT],
+  ['grad', 'त्वरित मोबाइल रिपेअर', 'स्क्रीन  बॅटरी  अॅक्सेसरीज', '#ff6a00', '#ffffff', '#2a0d00', 'phone', TH],
+  ['light', 'QUICK FIX', 'कॉपी-प्रिंट  मोबाइल रिपेअर', '#ffffff', '#0a58ca', '#e0218a', 'phone', TH],
+  ['bar', 'सागर किराना स्टोअर', 'धान्य  मसाले  किराना', '#1c5c34', '#fff1b8', '#ffd35a', '', TH],
+  ['stripe', 'जनता सुपर मार्केट', 'MINI MART', '#ffffff', '#0b4ea2', '#f7a800', '', SOFT],
+  ['bar', 'फळ भाजी भांडार', 'ताजी फळे व भाज्या  022-5550-0172', '#bfe4f5', '#0c3f94', '#c4161c', '', PEN],
+  ['bar', 'कल्याणी सलून', 'हेअर कट  शेव्हिंग  केस रचना', '#4b1f6e', '#ffd87a', '#ffffff', 'lotus', PEN],
+  ['light', 'MARINE SPA', 'वेलनेस  केअर  रिफ्रेश', '#2b2018', '#f0d9ae', '#f0d9ae', 'lotus', FAT],
+  ['grad', 'सौंदर्य पार्लर', 'कटिंग  कलर  फेशियल', '#f0549b', '#ffffff', '#7a1048', '', PEN],
+  ['light', 'भाड्याने देणे आहे', 'दुकाने व ऑफिसेस  022-5550-1937', '#fff36a', '#c4161c', '#111', '', TH],
+  ['wood', 'कुलाबा निवास', 'वास्तु क्रमांक ९९', '#3a1a0c', '#e8b84a', '#e8b84a', '', FAT],
+  ['light', 'सागर लॉज', 'स्वच्छ खोल्या  मासिक व दैनिक', '#eaf3ff', '#0b4ea2', '#c4161c', '', TH],
+  ['bar', 'विश्वास ऑटो गॅरेज', 'सर्व्हिसिंग  पंक्चर  दुरुस्ती', '#d8261c', '#ffffff', '#ffe45c', 'gear', FAT],
+  ['bar', 'महालक्ष्मी टायर्स', 'टायर  बॅटरी  अलाइनमेंट', '#111418', '#ffe21a', '#ff5a1f', 'gear', TH],
+  ['light', 'शक्ती मोटर वर्क्स', 'मोटर  पंप  इलेक्ट्रिक दुरुस्ती', '#f4f1e4', '#10316b', '#c4161c', '', PEN],
+  ['serif', 'FORT CAFE', 'चाय-नाश्ता  COFFEE  TOAST', '#191512', '#f4e6cb', '#d8a25a', 'cup', FAT],
+  ['wood', 'चर्चगेट टी हाऊस', 'मसाला चहा  कॉफी  बिस्किट', '#5b2f14', '#ffe2a0', '#ffe2a0', '', PEN],
+  ['light', 'आस्वाद बेकरी', 'पाव  टोस्ट  केक', '#fdf6ec', '#8a4b1f', '#e58a2e', 'cup', SOFT],
+  ['light', 'बॅग हाऊस', 'प्रवासी बॅगा  होलसेल', '#ffffff', '#c4161c', '#111', '', TH],
+  ['bar', 'पॅकिंग मटेरियल', 'खोके  पिशव्या  दोरी', '#e8dcc0', '#5b3212', '#1c5c34', '', TH],
+  ['bar', 'खेळणी केंद्र', 'TOYS  खेळणी  भेटवस्तू', '#19a0d8', '#fff36a', '#ffffff', '', SOFT],
+  ['bar', 'सह्याद्री आयुर्वेद', 'चूर्ण  तेल  औषधी वनस्पती', '#7a120e', '#ffd98a', '#ffd98a', '', TH],
+  ['bar', 'चहा पत्ती भांडार', 'आसाम  दार्जिलिंग  मसाला चहा', '#0f4a2e', '#f6dc8c', '#f6dc8c', '', FAT],
+  ['bar', 'ताजे ज्यूस सेंटर', 'आंबा  मोसंबी  उसाचा रस', '#b01217', '#ffffff', '#ffd35a', '', TH],
+  ['grad', 'फॅशन कॉर्नर', 'नवीन कपडे  दररोज', '#7b2ff0', '#ffffff', '#ffe95a', '', SOFT],
+  ['light', 'बूट हाऊस', 'SHOES  चप्पल  सँडल', '#fbfbf7', '#1a1a1a', '#c4161c', '', FAT],
+  ['bar', 'गणवेश भांडार', 'शाळा व ऑफिस युनिफॉर्म', '#0f2f6e', '#ffffff', '#ffd84a', '', TH],
+  ['neon', 'स्वरमंच संगीत', 'संगीत व वाद्ये', '#140a24', '#ff5ad0', '#58e6ff', 'star', PEN],
+  ['neon', 'BAYVIEW CAFE', 'लाइव्ह संगीत  स्नॅक्स', '#07131f', '#54e0ff', '#ffb02e', 'star', PEN],
+  ['neon', 'कोस्टल ग्रिल', 'मालवणी व सीफूड', '#1a0705', '#ff7a2a', '#7dff9a', 'fish', FAT],
+  ['icon', 'स्मित दंत दवाखाना', 'DENTAL CLINIC  दंत तपासणी', '#ffffff', '#0a7bb5', '#0a7bb5', 'tooth', SOFT],
+  ['icon', 'समर्थ क्लिनिक', 'सकाळी 9 - संध्या 8', '#e9f7ef', '#0b6b3c', '#0a7bb5', 'cross', TH],
+  ['bar', 'कॉपी-प्रिंट केंद्र', 'COPY  PRINT  झेरॉक्स  लॅमिनेशन', '#ffe21a', '#0b2f7c', '#c4161c', '', TH],
 ].map((r) => r.map(word));
 export const TALL = [
-  ['นวด', 'MASSAGE', '#4b1f6e', '#ffd87a'],
-  ['ขายยา', 'PHARMACY', '#ffffff', '#0b7a3c'],
-  ['ห้างทอง', '金行', '#a80c12', '#ffd35a'],
-  ['โรงแรม', 'HOTEL', '#0b2f6e', '#ffffff'],
-  ['คาราโอเกะ', 'KARAOKE', '#1a0a2c', '#ff6ad6'],
-  ['จำนำ', '當', '#0f6b36', '#ffe06a'],
-  ['ตัดผม', 'BARBER', '#f4f4f0', '#c4161c'],
-  ['ทำฟัน', 'DENTIST', '#e8f6ff', '#0a6aa5'],
-  ['ห้องพัก', 'ROOMS', '#c4161c', '#ffffff'],
-  ['กาแฟ', 'COFFEE', '#2a1810', '#f4dcae'],
-  ['ซีฟู้ด', '海鮮', '#d8261c', '#fff36a'],
-  ['ตัดสูท', 'TAILOR', '#14203c', '#e9d8a6'],
-  ['รังนก', '燕窩', '#b5130f', '#ffe9a6'],
-  ['ซ่อมมือถือ', 'PHONES', '#ff6a00', '#ffffff'],
-  ['ฮาร์ดแวร์', 'TOOLS', '#f2b90f', '#0c2f7c'],
-  ['บาร์', 'BAR', '#07131f', '#54e0ff'],
+  ['दर्जी', 'TAILOR', '#4b1f6e', '#ffd87a'],
+  ['औषधालय', 'PHARMACY', '#ffffff', '#0b7a3c'],
+  ['ज्वेलर्स', 'GOLD', '#a80c12', '#ffd35a'],
+  ['लॉज', 'HOTEL', '#0b2f6e', '#ffffff'],
+  ['बूट हाऊस', 'SHOES', '#1a0a2c', '#ff6ad6'],
+  ['किराना', 'GROCERY', '#0f6b36', '#ffe06a'],
+  ['सलून', 'BARBER', '#f4f4f0', '#c4161c'],
+  ['दंत सेवा', 'DENTIST', '#e8f6ff', '#0a6aa5'],
+  ['निवास', 'ROOMS', '#c4161c', '#ffffff'],
+  ['चाय-नाश्ता', 'CAFE', '#2a1810', '#f4dcae'],
+  ['फळ भाजी', 'MARKET', '#d8261c', '#fff36a'],
+  ['कापड', 'FABRICS', '#14203c', '#e9d8a6'],
+  ['बेकरी', 'BAKERY', '#b5130f', '#ffe9a6'],
+  ['मोबाइल', 'PHONES', '#ff6a00', '#ffffff'],
+  ['हार्डवेअर', 'TOOLS', '#f2b90f', '#0c2f7c'],
+  ['कॉपी-प्रिंट', 'PRINT', '#07131f', '#54e0ff'],
 ].map((r) => r.map(word));
 
-// ---- web fonts; the fallbacks above cover a visitor who has none of them ----
-export async function fonts(ms = 6000, text = JSON.stringify(WIDE) + JSON.stringify(TALL) + '金') {
-  const han = [...new Set(text.replace(/[^\u4e00-\u9fff]/g, ''))].join('');
-  const css = [
-    'https://fonts.googleapis.com/css2?family=Chonburi&family=Kanit:wght@700;800&family=Mitr:wght@600&family=Sriracha&display=swap',
-    'https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@900&display=swap&text=' + encodeURIComponent(han),
-  ];
-  const wait = (p) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
-  await wait(
-    Promise.all(
-      css.map(
-        (href) =>
-          new Promise((ok) => {
-            const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href, onload: ok, onerror: ok });
-            document.head.append(l);
-          }),
-      ),
-    ),
-  );
-  const s = 'กขA';
-  await wait(
+// ---- system Devanagari/sans fonts only (no external Thai/CJK Google Fonts requests) ----
+export async function fonts(ms = 2000) {
+  if (!document.fonts?.load) return;
+  const s = 'मुंबई A';
+  await Promise.race([
     Promise.allSettled([
-      document.fonts.load('800 64px Kanit', s),
-      document.fonts.load('700 64px Kanit', s),
-      document.fonts.load('64px Chonburi', s),
-      document.fonts.load('600 64px Mitr', s),
-      document.fonts.load('64px Sriracha', s),
-      document.fonts.load('900 64px "Noto Serif TC"', han),
+      document.fonts.load('700 64px "Noto Sans Devanagari"', s),
+      document.fonts.load('600 64px "Nirmala UI"', s),
     ]),
-  );
+    new Promise((r) => setTimeout(r, ms)),
+  ]);
 }
 
 // ---- lettering ----
 export const split = (t) =>
   /[\u4e00-\u9fff]/.test(t) || !window.Intl?.Segmenter
     ? [...t]
-    : [...new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(t)].map((s) => s.segment);
+    : [...new Intl.Segmenter('hi', { granularity: 'grapheme' }).segment(t)].map((s) => s.segment);
 // draws text so that its ink exactly fits inside the box x, y, w, h; returns the font size used
 export function fit(
   c,
@@ -852,7 +833,7 @@ const BACKS = {
     for (let i = 0; i < 20; i++) R(c, i % 2 ? '#7a5232' : '#6a4528', 0, 100 + i * 8, 256, 7);
     R(c, '#12100e', 20, 18, 130, 70);
     c.fillStyle = '#f4e6cb';
-    fit(c, word('กาแฟสด'), FONTS.PEN, 30, 24, 60, 18, { weight: 400 });
+    fit(c, word('ताजा चहा'), FONTS.PEN, 30, 24, 60, 18, { weight: 400 });
     for (let j = 0; j < 5; j++)
       (R(c, 'rgba(244,230,203,.8)', 30, 48 + j * 7, 30 + r() * 40, 2), R(c, '#e8b84a', 120, 48 + j * 7, 14, 2));
     shelves(c, r, 162, 18, 88, 78, 3, ['#f4f1e6', '#c9a26a', '#3a2a1c', '#d8d2c4', '#8a5a34'], {
@@ -1049,7 +1030,7 @@ const FRONTS = {
       R(c, pick(r, ['#6ad0ff', '#ff9ad0', '#ffe27a', '#fff']), 11 + i * 10, 190, 5, 17);
     }
     c.fillStyle = '#fff36a';
-    fit(c, word('เติมเงิน ซิม ซ่อม'), FONTS.TH, 20, 224, 216, 20, { weight: 800 });
+    fit(c, word('कॉपी-प्रिंट व रिपेअर'), FONTS.TH, 20, 224, 216, 20, { weight: 800 });
   },
   grocery(c, r) {
     for (let i = 0; i < 6; i++)

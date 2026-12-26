@@ -28,7 +28,7 @@ export const UV = {
   shop: (i) => rect((i & 3) * 512, 2120 + (i >> 2) * 384, 512, 222, 2),
   counter: (i) => rect((i & 3) * 512, 2342 + (i >> 2) * 384, 512, 90, 2),
 };
-const F = 'Kanit, "Noto Sans Thai", "Leelawadee UI", Thonburi, sans-serif';
+const F = '"Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif';
 function posters(g) {
   const T = (s, x, y, size, color, align = 'left', weight = 600, max = 0) => {
     g.font = `${weight} ${size}px ${F}`;
@@ -77,9 +77,9 @@ function posters(g) {
       for (let i = 0; i < 6; i++)
         disc(x + Math.sin(i * 2.1) * s * 0.33, y - s * 0.4 + ((i * 37) % 50) * s * 0.018, s * 0.13, 'rgba(255,236,206,.45)');
       poly('#4a2511', x + s * 0.1, y - s * 1.45, x + s * 0.22, y - s * 1.45, x + s * 0.1, y, x, y);
-      T('ชาเย็นบ้านสวน', w * 0.07, h * 0.16, Math.min(w * 0.13, 46), '#fff');
-      T('หวานน้อย สดชื่นมาก', w * 0.07, h * 0.16 + 34, 22, '#ffe9c9', 'left', 400);
-      T('BAAN SUAN TEA', w * 0.07, h - 22, 20, '#fff', 'left', 500);
+      T('इरानी चहा घर', w * 0.07, h * 0.16, Math.min(w * 0.13, 46), '#fff');
+      T('ताजा आणि गरम', w * 0.07, h * 0.16 + 34, 22, '#ffe9c9', 'left', 400);
+      T('FORT CHAI HOUSE', w * 0.07, h - 22, 20, '#fff', 'left', 500);
     },
     (w, h) => {
       wash(0, 0, w, h, '#0c1c3f', '#3b6ea8');
@@ -98,9 +98,9 @@ function posters(g) {
               7,
             );
       }
-      T('ลานดาว คอนโด', w / 2, h * 0.15, Math.min(w * 0.13, 44), '#fff', 'center');
+      T('सागर व्ह्यू टॉवर्स', w / 2, h * 0.15, Math.min(w * 0.13, 44), '#fff', 'center');
       T('LANDAO RESIDENCES', w / 2, h * 0.15 + 28, 18, '#cfe0ff', 'center', 400);
-      T('เริ่ม 3.9 ล้าน', w / 2, h * 0.94, 32, '#ffd98a', 'center');
+      T('वरळी सी फेस', w / 2, h * 0.94, 32, '#ffd98a', 'center');
     },
     (w, h) => {
       wash(0, 0, w, h, '#10181f', '#5c1220');
@@ -116,9 +116,9 @@ function posters(g) {
         g.lineTo(x - 5, y + 24);
         g.stroke();
       }
-      T('คืนฝนสุดท้าย', w / 2, h * 0.78, Math.min(w * 0.16, 54), '#fff', 'center');
+      T('पावसाळी रात्र', w / 2, h * 0.78, Math.min(w * 0.16, 54), '#fff', 'center');
       T('THE LAST RAIN', w / 2, h * 0.78 + 28, 20, '#e9c7b7', 'center', 400);
-      T('เข้าฉายแล้ววันนี้', w / 2, h * 0.95, 18, '#fff', 'center', 400);
+      T('सिनेमाघरात सुरु', w / 2, h * 0.95, 18, '#fff', 'center', 400);
     },
     (w, h) => {
       wash(0, 0, w, h, '#fff3b0', '#f7b500');
@@ -131,9 +131,9 @@ function posters(g) {
         g.fill();
         poly('#2f7d32', x, y - w * 0.1, x + w * 0.08, y - w * 0.16, x + w * 0.03, y - w * 0.08);
       }
-      T('มะม่วงเฟส', w / 2, h * 0.2, Math.min(w * 0.2, 60), '#14532d', 'center', 700);
+      T('हापूस आंबा', w / 2, h * 0.2, Math.min(w * 0.2, 60), '#14532d', 'center', 700);
       T('MANGO FEST', w / 2, h * 0.2 + 32, 24, '#166534', 'center', 500);
-      T('ข้าวเหนียวมะม่วง 99.-', w / 2, h * 0.92, 24, '#7c2d12', 'center');
+      T('ताजी फळे ₹99', w / 2, h * 0.92, 24, '#7c2d12', 'center');
     },
     (w, h) => {
       wash(0, 0, w, h, '#fde7ee', '#f3a6bd', 0.4);
@@ -145,15 +145,15 @@ function posters(g) {
       g.fillStyle = '#c0567a';
       g.fillRect(x - s * 0.18, y - s * 1.1, s * 0.36, s * 0.5);
       T('MILA', x, y + s * 0.3, s * 0.27, '#c0567a', 'center', 400);
-      T('ผิวฉ่ำใน 7 วัน', w * 0.08, h * 0.15, Math.min(w * 0.13, 42), '#8f2d50');
-      T('ไมลา ซิกา เซรั่ม', w * 0.08, h * 0.15 + 30, 20, '#a94c6c', 'left', 400);
+      T('नैसर्गिक काळजी', w * 0.08, h * 0.15, Math.min(w * 0.13, 42), '#8f2d50');
+      T('कोकण हर्बल केअर', w * 0.08, h * 0.15 + 30, 20, '#a94c6c', 'left', 400);
     },
     (w, h) => {
       wash(0, 0, w, h, '#05a3b8', '#0b3d63', 0.5);
       for (let i = 5; i > 0; i--)
         disc(w * 0.8, h * 0.62, i * Math.min(w, h) * 0.11, `rgba(255,255,255,${0.09 + 0.03 * (5 - i)})`);
-      T('ฟ้าใส', w * 0.07, h * 0.2, Math.min(w * 0.22, 64), '#fff', 'left', 700);
-      T('เน็ตไม่อั้น ไม่ลดสปีด', w * 0.07, h * 0.2 + 34, 22, '#d7f7ff', 'left', 400);
+      T('वेग नेट', w * 0.07, h * 0.2, Math.min(w * 0.22, 64), '#fff', 'left', 700);
+      T('हाय स्पीड फायबर', w * 0.07, h * 0.2 + 34, 22, '#d7f7ff', 'left', 400);
       T('299.-', w * 0.07, h * 0.86, Math.min(w * 0.3, 92), '#fff36b', 'left', 700);
     },
     (w, h) => {
@@ -165,9 +165,9 @@ function posters(g) {
         p.push(w, h);
         poly(c, ...p);
       });
-      T('ขึ้นเหนือกัน', w * 0.07, h * 0.16, Math.min(w * 0.17, 54), '#3a2c26');
+      T('सह्याद्री प्रवास', w * 0.07, h * 0.16, Math.min(w * 0.17, 54), '#3a2c26');
       T('GO NORTH THIS WINTER', w * 0.07, h * 0.16 + 26, 17, '#5a463b', 'left', 500);
-      T('รถไฟตู้นอน เริ่ม 890.-', w * 0.07, h * 0.95, 20, '#fff', 'left', 500);
+      T('कोकण रेल्वे सफर', w * 0.07, h * 0.95, 20, '#fff', 'left', 500);
     },
     (w, h) => {
       wash(0, 0, w, h, '#b91c1c', '#5f0f0f');
@@ -186,8 +186,8 @@ function posters(g) {
       g.lineWidth = 1;
       disc(x + s * 0.3, y - s * 0.2, s * 0.22, '#fff');
       disc(x + s * 0.3, y - s * 0.2, s * 0.1, '#f59e0b');
-      T('หมีหิว บะหมี่ชามโต', w * 0.07, h * 0.15, Math.min(w * 0.115, 42), '#fff');
-      T('อิ่มเดียว 59.-', w * 0.07, h * 0.93, 32, '#ffe08a');
+      T('चाय-नाश्ता एक्सप्रेस', w * 0.07, h * 0.15, Math.min(w * 0.115, 42), '#fff');
+      T('गरम नाश्ता ₹50', w * 0.07, h * 0.93, 32, '#ffe08a');
     },
   ];
   const place = (f, x, y, w, h) => {
@@ -207,14 +207,14 @@ function posters(g) {
 }
 // The shops of the concourse. goods: how the shelves are filled; ink, tint: sign and walls
 const SHOPS = [
-  { th: 'เบเกอรี่ปุยฝ้าย', en: 'PUIFAI BAKERY', ink: '#6b2f12', on: '#ffe7bf', tint: '#e9cfa6', goods: 'bread' },
-  { th: 'ชาดอยหมอก', en: 'MOK TEA', ink: '#0f5a46', on: '#eafff4', tint: '#cfe3d2', goods: 'menu' },
-  { th: 'ร้านสะดวกแวะ', en: 'WAE MART', ink: '#c2410c', on: '#ffffff', tint: '#eef0ee', goods: 'packs' },
-  { th: 'เคสมือถือ โฟนโฟน', en: 'CASES & CABLES', ink: '#1d2a6b', on: '#bfe0ff', tint: '#dfe3f2', goods: 'cases' },
-  { th: 'น้ำผลไม้ปั่นสด', en: 'FRESH JUICE', ink: '#3f7d20', on: '#fff6b8', tint: '#f3efc8', goods: 'fruit' },
-  { th: 'หนังสือหัวมุม', en: 'CORNER BOOKS', ink: '#7a1f2b', on: '#ffe9dc', tint: '#e2d6c4', goods: 'books' },
-  { th: 'ซาลาเปาอุ่นใจ', en: 'WARM BUNS', ink: '#a31616', on: '#ffe08a', tint: '#f1ddc3', goods: 'bread' },
-  { th: 'กาแฟชานชาลา', en: 'PLATFORM COFFEE', ink: '#231a16', on: '#f0c98b', tint: '#c9b8a2', goods: 'menu' },
+  { th: 'आस्वाद बेकरी', en: 'AASWAD BAKERY', ink: '#6b2f12', on: '#ffe7bf', tint: '#e9cfa6', goods: 'bread' },
+  { th: 'चहा पत्ती भांडार', en: 'MASALA CHAI', ink: '#0f5a46', on: '#eafff4', tint: '#cfe3d2', goods: 'menu' },
+  { th: 'किराना स्टोअर', en: 'KIRANA MART', ink: '#c2410c', on: '#ffffff', tint: '#eef0ee', goods: 'packs' },
+  { th: 'मोबाइल अ‍ॅक्सेसरीज', en: 'CASES & CABLES', ink: '#1d2a6b', on: '#bfe0ff', tint: '#dfe3f2', goods: 'cases' },
+  { th: 'ताजे फळ ज्यूस', en: 'FRESH JUICE', ink: '#3f7d20', on: '#fff6b8', tint: '#f3efc8', goods: 'fruit' },
+  { th: 'पुस्तक भांडार', en: 'CORNER BOOKS', ink: '#7a1f2b', on: '#ffe9dc', tint: '#e2d6c4', goods: 'books' },
+  { th: 'गरम पाव बेकरी', en: 'WARM BUNS', ink: '#a31616', on: '#ffe08a', tint: '#f1ddc3', goods: 'bread' },
+  { th: 'प्लॅटफॉर्म कॅफे', en: 'PLATFORM COFFEE', ink: '#231a16', on: '#f0c98b', tint: '#c9b8a2', goods: 'menu' },
 ];
 function shops(g, T) {
   SHOPS.forEach((q, i) => {
@@ -313,7 +313,7 @@ function shops(g, T) {
 }
 export async function draw() {
   await Promise.race([
-    Promise.all([400, 500, 600, 700].map((w) => document.fonts.load(`${w} 32px Kanit`, 'สยาม Siam 12'))).catch(() => 0),
+    Promise.all([400, 500, 600, 700].map((w) => document.fonts.load(`${w} 32px "Noto Sans Devanagari"`, 'मुंबई Mumbai 12'))).catch(() => 0),
     new Promise((r) => setTimeout(r, 2500)),
   ]);
   const c = document.createElement('canvas');
@@ -346,7 +346,7 @@ export async function draw() {
     g.fillRect(512, y, 640, 96);
     g.fillStyle = line(s.id);
     g.fillRect(512, y + 84, 640, 12);
-    T('สถานี' + s.th, 530, y + 58, 40, '#fff', 'left', 600, 330);
+    T('स्थानक ' + s.th, 530, y + 58, 40, '#fff', 'left', 600, 330);
     T(s.en, 1136, y + 56, 34, '#dfe8ea', 'right', 400, 270);
   });
   const way = (i, bg, items) => {
@@ -358,52 +358,52 @@ export async function draw() {
   const Y = '#ffd34d';
   way(0, '#1d2429', [
     ['\u2190', 20, 56, 46, Y],
-    ['ทางออก', 90, 42, 34, Y],
+    ['बाहेर', 90, 42, 34, Y],
     ['Exit', 90, 68, 22, Y, 'left', 400],
     ['1  2  3', 220, 56, 40, '#fff'],
     ['4  5  6', 676, 56, 40, '#fff', 'right'],
-    ['ทางออก', 806, 42, 34, Y, 'right'],
+    ['बाहेर', 806, 42, 34, Y, 'right'],
     ['Exit', 806, 68, 22, Y, 'right', 400],
     ['\u2192', 876, 56, 46, Y, 'right'],
   ]);
   way(1, '#3f5c33', [
     ['1', 40, 60, 56, '#fff', 'center'],
-    ['ไป คูคต', 90, 40, 32, '#fff'],
+    ['दिशा चर्चगेट', 90, 40, 32, '#fff'],
     ['To Khu Khot', 90, 68, 23, '#eef7e6', 'left', 400],
-    ['หมอชิต  Mo Chit', 870, 52, 28, '#fff', 'right', 400],
+    ['दादर  Dadar', 870, 52, 28, '#fff', 'right', 400],
   ]);
   way(2, '#3f5c33', [
     ['2', 40, 60, 56, '#fff', 'center'],
-    ['ไป เคหะฯ', 90, 40, 32, '#fff'],
+    ['दिशा दादर', 90, 40, 32, '#fff'],
     ['To Kheha', 90, 68, 23, '#eef7e6', 'left', 400],
-    ['อโศก  Asok', 870, 52, 28, '#fff', 'right', 400],
+    ['वरळी  Worli', 870, 52, 28, '#fff', 'right', 400],
   ]);
   way(3, '#24564c', [
     ['3', 40, 60, 56, '#fff', 'center'],
-    ['ไป บางหว้า', 90, 40, 32, '#fff'],
+    ['दिशा कुलाबा', 90, 40, 32, '#fff'],
     ['To Bang Wa', 90, 68, 23, '#e2f5f0', 'left', 400],
-    ['ศาลาแดง  Sala Daeng', 870, 52, 28, '#fff', 'right', 400],
+    ['फोर्ट  Fort', 870, 52, 28, '#fff', 'right', 400],
   ]);
   way(4, '#24564c', [
     ['4', 40, 60, 56, '#fff', 'center'],
-    ['ไป สนามกีฬาแห่งชาติ', 90, 40, 32, '#fff'],
+    ['दिशा मरीन लाइन्स', 90, 40, 32, '#fff'],
     ['To National Stadium', 90, 68, 23, '#e2f5f0', 'left', 400],
-    ['ขบวนถัดไป 2 นาที', 870, 52, 28, '#fff', 'right', 400],
+    ['पुढील गाडी 2 मिनिटे', 870, 52, 28, '#fff', 'right', 400],
   ]);
   way(5, '#f4f5f2', [
-    ['จำหน่ายบัตรโดยสาร', 24, 42, 32, '#1d2a2c'],
+    ['तिकीट खिडकी', 24, 42, 32, '#1d2a2c'],
     ['Tickets', 24, 68, 22, '#1d2a2c', 'left', 400],
-    ['ห้องน้ำ  Toilets', 870, 52, 28, '#1d2a2c', 'right', 400],
+    ['स्वच्छतागृह  Toilets', 870, 52, 28, '#1d2a2c', 'right', 400],
   ]);
   // map strip over the doors
   g.fillStyle = '#f7f7f4';
   g.fillRect(0, 1632, 2048, 128);
   for (const [y, c2, names] of [
-    [1672, '#5b8a3c', 'หมอชิต,สะพานควาย,อารีย์,สนามเป้า,อนุสาวรีย์ชัยฯ,พญาไท,ราชเทวี,สยาม,ชิดลม,เพลินจิต,นานา,อโศก,พร้อมพงษ์,ทองหล่อ,เอกมัย'],
+    [1672, '#5b8a3c', 'चर्चगेट,मरीन लाइन्स,चर्नी रोड,ग्रँट रोड,मुंबई सेंट्रल,महालक्ष्मी,लोअर परेल,प्रभादेवी,दादर'],
     [
       1732,
       '#1f8f7a',
-      'สนามกีฬาแห่งชาติ,สยาม,ราชดำริ,ศาลาแดง,ช่องนนทรี,เซนต์หลุยส์,สุรศักดิ์,สะพานตากสิน,กรุงธนบุรี,วงเวียนใหญ่,โพธิ์นิมิตร,ตลาดพลู,วุฒากาศ,บางหว้า',
+      'कुलाबा,कफ परेड,विधान भवन,चर्चगेट,हुतात्मा चौक,सीएसएमटी,गिरगाव,वरळी,दादर',
     ],
   ]) {
     g.fillStyle = c2;
@@ -417,19 +417,19 @@ export async function draw() {
     });
   }
   [
-    ['คูคต  Khu Khot', '2', '7'],
-    ['เคหะฯ  Kheha', '1', '6'],
-    ['บางหว้า  Bang Wa', '3', '9'],
-    ['สนามกีฬาฯ  National Stadium', '2', '8'],
+    ['दादर  Dadar', '2', '7'],
+    ['चर्चगेट  Churchgate', '1', '6'],
+    ['वरळी  Worli', '3', '9'],
+    ['कुलाबा  Colaba', '2', '8'],
   ].forEach(([s, a, b], i) => {
     const x = i * 512;
     g.fillStyle = '#0b1013';
     g.fillRect(x, 1760, 512, 128);
-    T('ขบวนถัดไป  Next train', x + 16, 1788, 20, '#8fd0ff', 'left', 400);
+    T('पुढील गाडी  Next train', x + 16, 1788, 20, '#8fd0ff', 'left', 400);
     T(s, x + 16, 1830, 30, '#ffc24a', 'left', 500, 370);
-    T(a + ' นาที', x + 496, 1830, 30, '#ffc24a', 'right', 500);
+    T(a + ' मिनिटे', x + 496, 1830, 30, '#ffc24a', 'right', 500);
     T(s, x + 16, 1872, 26, '#c98f2c', 'left', 400, 370);
-    T(b + ' นาที', x + 496, 1872, 26, '#c98f2c', 'right', 400);
+    T(b + ' मिनिटे', x + 496, 1872, 26, '#c98f2c', 'right', 400);
     g.fillStyle = '#080a0b';
     g.fillRect(i * 256, 1888, 256, 64);
     T(s.split('  ')[1], i * 256 + 128, 1933, 34, '#ffb02e', 'center', 500, 240);
@@ -438,7 +438,7 @@ export async function draw() {
   g.fillStyle = '#f2c230';
   g.fillRect(0, 1952, 1024, 48);
   for (let i = 0; i < 4; i++)
-    T('โปรดระวังช่องว่างระหว่างพื้นกับรถไฟฟ้า   MIND THE GAP', i * 256 + 128, 1983, 17, '#1d2a2c', 'center', 500, 244);
+    T('कृपया फलाटातील अंतराकडे लक्ष द्या   MIND THE GAP', i * 256 + 128, 1983, 17, '#1d2a2c', 'center', 500, 244);
   // small machines
   g.fillStyle = '#d9dde0';
   g.fillRect(1024, 1888, 160, 160);
@@ -460,7 +460,7 @@ export async function draw() {
   g.fillRect(1280, 1888, 128, 160);
   g.fillStyle = '#1b4d7a';
   g.fillRect(1290, 1898, 108, 74);
-  T('ซื้อบัตร', 1344, 1942, 26, '#fff', 'center', 500);
+  T('तिकिटे', 1344, 1942, 26, '#fff', 'center', 500);
   g.fillStyle = '#7b868c';
   g.fillRect(1296, 1990, 50, 34);
   g.fillStyle = '#eef0ea';

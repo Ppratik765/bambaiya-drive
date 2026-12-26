@@ -102,16 +102,33 @@ function main() {
     fs.copyFileSync(src, path.join(outLib, threeFile));
   }
 
-  // Copy Mumbai city.js if provided or built in .work/mumbai/city.js; otherwise keep prior committed copy.
+  // Copy Mumbai city.js if provided or built in .work/mumbai/city.js; fall back to tracked cities/mumbai/env-city.js.
   const defaultWorkCityJs = path.join(vendorRoot, '.work', 'mumbai', 'city.js');
-  const cityJsSrc = opts.cityJs ?? (fs.existsSync(defaultWorkCityJs) ? defaultWorkCityJs : null);
+  const trackedMumbaiCityJs = path.join(REPO_ROOT, 'cities', 'mumbai', 'env-city.js');
+  const cityJsSrc =
+    opts.cityJs ??
+    (fs.existsSync(defaultWorkCityJs)
+      ? defaultWorkCityJs
+      : fs.existsSync(trackedMumbaiCityJs)
+        ? trackedMumbaiCityJs
+        : null);
   let cityJsSourceLabel = 'upstream-default';
+  let cityJsText = null;
   if (cityJsSrc && fs.existsSync(cityJsSrc)) {
-    fs.copyFileSync(cityJsSrc, existingCityJsPath);
+    cityJsText = fs.readFileSync(cityJsSrc, 'utf8');
     cityJsSourceLabel = path.relative(REPO_ROOT, cityJsSrc) || cityJsSrc;
   } else if (existingCityJs) {
-    fs.writeFileSync(existingCityJsPath, existingCityJs);
+    cityJsText = existingCityJs.toString('utf8');
     cityJsSourceLabel = 'preserved-existing';
+  }
+  if (cityJsText !== null) {
+    // Always enforce extras: "mumbai" so Mumbai landmark plots & stand-in stripping are active.
+    if (/["']?extras["']?\s*:/.test(cityJsText)) {
+      cityJsText = cityJsText.replace(/["']?extras["']?\s*:\s*(?:null|["'][^"']*["'])/, '"extras": "mumbai"');
+    } else {
+      cityJsText = cityJsText.replace(/(\bexport\s+const\s+CITY\s*=\s*\{)/, '$1\n  "extras": "mumbai",');
+    }
+    fs.writeFileSync(existingCityJsPath, cityJsText, 'utf8');
   }
 
   const jsCount = countFiles(outJs);

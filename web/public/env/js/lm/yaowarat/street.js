@@ -57,7 +57,7 @@ export function planStalls() {
         const [x, y, a] = at(s + 3.2, side * (KERB + 0.7)),
           b = side > 0 ? a + Math.PI : a, // faces the road
           red = r.is(0.6),
-          dish = r.pick(['ซีฟู้ด', 'กุ้งเผา ปูเผา', 'หอยทอด', 'ก๋วยจั๊บ', 'ข้าวต้มปลา', 'เกาเหลา']);
+          dish = r.pick(['', ' ', '', '', '', '']);
         sign({ x: x + Math.sin(b) * 0.62, y: y - Math.cos(b) * 0.62, h: 2.42, a: b, w: 3.3, H: 0.62, d: 0.12, both: true, style: 'box', look: red ? [0xd01208, 0xffe9a0] : [0x0d8a3c, 0xfff6c8], seed: r(),
           art: (F, w, H) => word(F, dish, 'fat', 0, 0, w - 0.5, H * 0.68) }); // prettier-ignore
         glow(x, y, 2, red ? [1, 0.35, 0.2] : [0.5, 1, 0.5], 5);

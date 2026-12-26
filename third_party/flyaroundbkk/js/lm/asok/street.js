@@ -11,7 +11,7 @@ const ROWS = [
   [[[3256.4,-779.2],[3255.2,-791.8],[3303.6,-794.6],[3305.6,-782]], 14],
   [[[3257.4,-777.6],[3302.8,-780.6],[3303.8,-773.8],[3282.4,-770.4],[3268.6,-767.4],[3259.6,-766.6]], 11],
 ];
-const SHOP = [['SIAM STITCH TAILOR', 'ตัดสูท', 0x14202e, 0xd9c08a], ['THAI MASSAGE', 'นวดไทย บัวหลวง', 0x5a2a6e, 0xffe9b0], ['SUITS 24 HOURS', 'ห้องเสื้อ ลินดา', 0x7a1a1e, 0xffffff], ['FOOT MASSAGE', 'นวดเท้า สบายใจ', 0x1d6a42, 0xffffff], ['SILK HOUSE', 'ผ้าไหม แม่พิมพ์', 0x3a1030, 0xf1c971], ['PHARMACY', 'ร้านยา สุขใจ', 0x0f7a4a, 0xffffff], ['MONEY EXCHANGE', 'แลกเงิน', 0x0b6b3a, 0xffe04a], ['LEMONGRASS SPA', 'ตะไคร้ สปา', 0xe6ecd6, 0x4b6a2a], ['OAK STREET TAILOR', 'ช่างตัดเสื้อ', 0x20262a, 0xffffff], ['MINI MART 24', 'มินิมาร์ท ทุกวัน', 0xff8a00, 0xffffff]]; // prettier-ignore
+const SHOP = [['SIAM STITCH TAILOR', '', 0x14202e, 0xd9c08a], ['THAI MASSAGE', ' ', 0x5a2a6e, 0xffe9b0], ['SUITS 24 HOURS', ' ', 0x7a1a1e, 0xffffff], ['FOOT MASSAGE', ' ', 0x1d6a42, 0xffffff], ['SILK HOUSE', ' ', 0x3a1030, 0xf1c971], ['PHARMACY', ' ', 0x0f7a4a, 0xffffff], ['MONEY EXCHANGE', '', 0x0b6b3a, 0xffe04a], ['LEMONGRASS SPA', ' ', 0xe6ecd6, 0x4b6a2a], ['OAK STREET TAILOR', '', 0x20262a, 0xffffff], ['MINI MART 24', ' ', 0xff8a00, 0xffffff]]; // prettier-ignore
 export function rows(t) {
   ROWS.forEach(([P, h], i) => {
     t.mass(P, 0, h, 'aq-row', { seed: 0.2 + i * 0.3, tint: [[1, 1, 1], [1.05, 0.98, 0.9], [0.92, 0.96, 1]][i], roof: { program: 'small', parapet: 0.9, beacons: false } }); // prettier-ignore
@@ -136,13 +136,13 @@ export default function junction(k) {
     b.ink(0x9fb6ba, k.H.pane).box(0, 1.3, 0, 3.3, 1.3, 2.5).ink(0xeceae2, clean).box(0, 2.6, 0, 4.4, 0.28, 3.6).ink(0x2a62ff, led).box(-0.6, 2.9, 0, 0.5, 0.2, 0.2).ink(0xff2a20, led).box(0.6, 2.9, 0, 0.5, 0.2, 0.2); // prettier-ignore
     b.ink(0xf4f8ff, neon).box(0, 2.5, 0, 2.6, 0.06, 0.2);
   });
-  k.sign({ text: 'ASOK MONTRI JUNCTION', th: 'แยกอโศกมนตรี', at: [px + 1.46, py - 1.1, 1.75], a: pa + Math.PI / 2, w: 3, high: 0.55, bg: 0x7a2432, color: 0xffffff }); // prettier-ignore
+  k.sign({ text: 'ASOK MONTRI JUNCTION', th: '', at: [px + 1.46, py - 1.1, 1.75], a: pa + Math.PI / 2, w: 3, high: 0.55, bg: 0x7a2432, color: 0xffffff }); // prettier-ignore
   person(k, px + 3.4, py - 1, 0.2, -0.3, r);
   // street names on blue plates
   for (const [x, y, face, text, th] of [
-    [3338, -870, 200, 'ASOK MONTRI RD', 'ถนนอโศกมนตรี'],
-    [3283, -888, 120, 'SUKHUMVIT RD', 'ถนนสุขุมวิท'],
-    [3327.4, -924, 10, 'RATCHADAPHISEK RD', 'ถนนรัชดาภิเษก'],
+    [3338, -870, 200, 'ASOK MONTRI RD', ''],
+    [3283, -888, 120, 'SUKHUMVIT RD', ''],
+    [3327.4, -924, 10, 'RATCHADAPHISEK RD', ''],
   ]) {
     // prettier-ignore
     k.solid((b) => b.at(x, y, 0, 0).ink(0x8b9092, steel).box(0, 0, 0, 0.1, 3.5, 0.1));

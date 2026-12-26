@@ -13,8 +13,8 @@ const RAIL = 19,
   BACK = 10.6;
 const LINE = Math.atan2(127.2, 71.2);
 export const STATIONS = [
-  { x: 3805.6, y: 8829.4, en: 'PHAHON YOTHIN 24', th: 'พหลโยธิน 24', no: 'N10', stairs: [[1, 1], [1, -1], [-1, 1], [-1, -1]], seed: 1 }, // prettier-ignore
-  { x: 4157.6, y: 9453.4, en: 'RATCHAYOTHIN', th: 'รัชโยธิน', no: 'N11', stairs: [[1, 1], [1, -1], [-1, 1], [-1, -1]], seed: 2 }, // prettier-ignore
+  { x: 3805.6, y: 8829.4, en: 'PHAHON YOTHIN 24', th: ' 24', no: 'N10', stairs: [[1, 1], [1, -1], [-1, 1], [-1, -1]], seed: 1 }, // prettier-ignore
+  { x: 4157.6, y: 9453.4, en: 'RATCHAYOTHIN', th: '', no: 'N11', stairs: [[1, 1], [1, -1], [-1, 1], [-1, -1]], seed: 2 }, // prettier-ignore
 ];
 const WHITE = 0xeceeea,
   PALE = 0xc9c7bf,

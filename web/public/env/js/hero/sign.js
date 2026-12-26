@@ -17,71 +17,71 @@ const AW = 4096,
 export const STYLES = { painted: 0, lightbox: 1, letters: 2, neon: 3, ticker: 4 };
 // invented shops: Thai name, English line, sign colour, lettering colour
 export const SHOPS = [
-  ['ก๋วยเตี๋ยวเรือ เจ๊นวล', 'Boat noodles', '#b3261e', '#fff3d6'],
-  ['ร้านยา สุขใจ', 'PHARMACY', '#0f7a4a', '#ffffff'],
-  ['ข้าวมันไก่ ประตูทอง', 'Chicken rice', '#f2c230', '#8a1410'],
-  ['กาแฟดอยหมอก', 'DOI MOK COFFEE', '#2b1a12', '#f0dcc0'],
-  ['แว่นตา ทองใบ', 'OPTICAL', '#ffffff', '#0a3c8c'],
-  ['ช่างเอก บาร์เบอร์', 'BARBER SHOP', '#101418', '#e8e2d2'],
-  ['นวดไทย บัวหลวง', 'THAI MASSAGE', '#5a2a6e', '#ffe9b0'],
-  ['ซักอบรีด 24 ชม.', 'LAUNDRY', '#1f8fd0', '#ffffff'],
-  ['มือถือ ซ่อมด่วน', 'MOBILE REPAIR', '#e8481c', '#ffffff'],
-  ['หมูกระทะ ลุงชัย', 'Thai barbecue', '#a31515', '#ffd23c'],
-  ['ทัวร์ ตั๋วเครื่องบิน', 'TRAVEL & TICKETS', '#0b57a4', '#ffe14a'],
-  ['ทันตกรรม ยิ้มสวย', 'DENTAL CLINIC', '#e9f6f5', '#0c8b88'],
-  ['ผ้าไหม แม่พิมพ์', 'SILK HOUSE', '#3a1030', '#f1c971'],
-  ['ห้างทอง ทองดีใจ', 'GOLD SHOP', '#c4161c', '#ffd54a'],
-  ['ขนมไทย คุณยาย', 'Thai sweets', '#f6e3c4', '#a03a5c'],
-  ['ชานมไข่มุก มุกดี', 'BUBBLE TEA', '#f7b6c6', '#5a2a1e'],
-  ['ยิม 24 ชั่วโมง', 'IRON LOTUS GYM', '#0c0c0e', '#c8f031'],
-  ['ถ่ายเอกสาร พิมพ์งาน', 'PRINT & COPY', '#ffffff', '#d3202c'],
-  ['เครื่องเขียน ดินสอสี', 'STATIONERY', '#ffcf1f', '#1d3f8f'],
-  ['เบเกอรี่ หอมกรุ่น', 'BAKERY', '#7a4a24', '#fff0d8'],
-  ['ไอศกรีมมะพร้าว', 'COCONUT ICE CREAM', '#dff3ea', '#1a6b4a'],
-  ['ส้มตำ นัวนัว', 'Som tam', '#1d7a34', '#ffe95a'],
-  ['ร้านดอกไม้ มาลัย', 'FLOWERS', '#f8f0f4', '#b01f6a'],
-  ['มินิมาร์ท ทุกวัน', 'MINI MART 24', '#ff8a00', '#ffffff'],
-  ['สอนภาษา อังกฤษ จีน', 'LANGUAGE SCHOOL', '#1a2f6b', '#ffffff'],
-  ['ตัดสูท', 'SIAM STITCH TAILOR', '#14202e', '#d9c08a'],
-  ['ตะไคร้ สปา', 'LEMONGRASS SPA', '#e6ecd6', '#4b6a2a'],
-  ['แผ่นเสียง', 'RECORDS & VINYL', '#181018', '#ff5a3c'],
-  ['ร้านหนังสือ ริมคลอง', 'KLONG BOOKS', '#f3ead6', '#23303c'],
-  ['เครื่องประดับ', 'NINE MOONS JEWELLERY', '#0d1b2a', '#f2e3b3'],
-  ['ข้าวเหนียวมะม่วง', 'MANGO & RICE', '#ffc42e', '#1f6b34'],
-  ['ของฝาก', 'TUK TUK SOUVENIRS', '#e0301e', '#ffffff'],
-  ['ครัวเจ้าพระยา', 'RIVER KITCHEN', '#0e4c5c', '#ffe7c2'],
-  ['ราเมง คุมะจัง', 'RAMEN', '#1a1a1a', '#ff4632'],
-  ['ชาบู หม้อร้อน', 'SHABU', '#8f1420', '#ffffff'],
-  ['สุกี้ นายแดง', 'SUKI', '#d42a20', '#fff6e0'],
-  ['เช่าชุดแต่งงาน', 'WEDDING STUDIO', '#fbf7f2', '#9a7a4a'],
-  ['บ้านและคอนโด', 'REAL ESTATE', '#0f4aa0', '#ffffff'],
-  ['แลกเงิน', 'MONEY EXCHANGE', '#0b6b3a', '#ffe04a'],
-  ['แปลเอกสาร วีซ่า', 'VISA & TRANSLATION', '#ffffff', '#123c86'],
-  ['คลินิกสัตว์ ตูบเหมียว', 'PET CLINIC', '#e5f3ff', '#e0612a'],
-  ['รองเท้า ย่างก้าว', 'SHOES', '#2a2a2e', '#ffffff'],
-  ['กล้องและเลนส์', 'CAMERA', '#ffde2e', '#111111'],
-  ['ร้านอาหาร บ้านครัวใน', 'Thai kitchen', '#4a1d10', '#ffcf7a'],
-  ['เสริมสวย มาดาม', 'HAIR & NAILS', '#ff6fa3', '#ffffff'],
-  ['น้ำผลไม้ปั่น', 'JUICE BAR', '#7ac943', '#ffffff'],
-  ['ปิ้งย่าง ถ่านแดง', 'CHARCOAL GRILL', '#1c1412', '#ff7a2a'],
-  ['ประปา ไฟฟ้า ช่างดี', 'HARDWARE', '#f5f5f0', '#c0281c'],
+  [' ', 'Boat noodles', '#b3261e', '#fff3d6'],
+  [' ', 'PHARMACY', '#0f7a4a', '#ffffff'],
+  [' ', 'Chicken rice', '#f2c230', '#8a1410'],
+  ['', 'DOI MOK COFFEE', '#2b1a12', '#f0dcc0'],
+  [' ', 'OPTICAL', '#ffffff', '#0a3c8c'],
+  [' ', 'BARBER SHOP', '#101418', '#e8e2d2'],
+  [' ', 'THAI MASSAGE', '#5a2a6e', '#ffe9b0'],
+  [' 24 .', 'LAUNDRY', '#1f8fd0', '#ffffff'],
+  [' ', 'MOBILE REPAIR', '#e8481c', '#ffffff'],
+  [' ', 'Thai barbecue', '#a31515', '#ffd23c'],
+  [' ', 'TRAVEL & TICKETS', '#0b57a4', '#ffe14a'],
+  [' ', 'DENTAL CLINIC', '#e9f6f5', '#0c8b88'],
+  [' ', 'SILK HOUSE', '#3a1030', '#f1c971'],
+  [' ', 'GOLD SHOP', '#c4161c', '#ffd54a'],
+  [' ', 'Thai sweets', '#f6e3c4', '#a03a5c'],
+  [' ', 'BUBBLE TEA', '#f7b6c6', '#5a2a1e'],
+  [' 24 ', 'IRON LOTUS GYM', '#0c0c0e', '#c8f031'],
+  [' ', 'PRINT & COPY', '#ffffff', '#d3202c'],
+  [' ', 'STATIONERY', '#ffcf1f', '#1d3f8f'],
+  [' ', 'BAKERY', '#7a4a24', '#fff0d8'],
+  ['', 'COCONUT ICE CREAM', '#dff3ea', '#1a6b4a'],
+  [' ', 'Som tam', '#1d7a34', '#ffe95a'],
+  [' ', 'FLOWERS', '#f8f0f4', '#b01f6a'],
+  [' ', 'MINI MART 24', '#ff8a00', '#ffffff'],
+  ['  ', 'LANGUAGE SCHOOL', '#1a2f6b', '#ffffff'],
+  ['', 'SIAM STITCH TAILOR', '#14202e', '#d9c08a'],
+  [' ', 'LEMONGRASS SPA', '#e6ecd6', '#4b6a2a'],
+  ['', 'RECORDS & VINYL', '#181018', '#ff5a3c'],
+  [' ', 'KLONG BOOKS', '#f3ead6', '#23303c'],
+  ['', 'NINE MOONS JEWELLERY', '#0d1b2a', '#f2e3b3'],
+  ['', 'MANGO & RICE', '#ffc42e', '#1f6b34'],
+  ['', 'TUK TUK SOUVENIRS', '#e0301e', '#ffffff'],
+  ['', 'RIVER KITCHEN', '#0e4c5c', '#ffe7c2'],
+  [' ', 'RAMEN', '#1a1a1a', '#ff4632'],
+  [' ', 'SHABU', '#8f1420', '#ffffff'],
+  [' ', 'SUKI', '#d42a20', '#fff6e0'],
+  ['', 'WEDDING STUDIO', '#fbf7f2', '#9a7a4a'],
+  ['', 'REAL ESTATE', '#0f4aa0', '#ffffff'],
+  ['', 'MONEY EXCHANGE', '#0b6b3a', '#ffe04a'],
+  [' ', 'VISA & TRANSLATION', '#ffffff', '#123c86'],
+  [' ', 'PET CLINIC', '#e5f3ff', '#e0612a'],
+  [' ', 'SHOES', '#2a2a2e', '#ffffff'],
+  ['', 'CAMERA', '#ffde2e', '#111111'],
+  [' ', 'Thai kitchen', '#4a1d10', '#ffcf7a'],
+  [' ', 'HAIR & NAILS', '#ff6fa3', '#ffffff'],
+  ['', 'JUICE BAR', '#7ac943', '#ffffff'],
+  [' ', 'CHARCOAL GRILL', '#1c1412', '#ff7a2a'],
+  ['  ', 'HARDWARE', '#f5f5f0', '#c0281c'],
 ]; // prettier-ignore
-const FACES = ['Kanit', 'Chonburi', 'Itim', 'Pridi'];
+const FACES = ['Noto Sans Devanagari', 'Noto Sans Devanagari', 'Noto Sans Devanagari', 'Noto Sans Devanagari'];
 const loadFonts = async () => {
   if (!document.querySelector('link[data-hero]')) {
     const l = document.createElement('link');
     l.rel = 'stylesheet';
     l.dataset.hero = '1';
-    l.href = 'https://fonts.googleapis.com/css2?family=Chonburi&family=Itim&family=Pridi:wght@500&display=swap';
+    l.href = '';
     document.head.append(l);
     await Promise.race([new Promise((r) => ((l.onload = r), (l.onerror = r))), new Promise((r) => setTimeout(r, 2500))]);
   }
   await Promise.race([
-    Promise.allSettled(FACES.map((f) => document.fonts.load(`500 40px ${f}`, 'กขA'))),
+    Promise.allSettled(FACES.map((f) => document.fonts.load(`500 40px ${f}`, 'A'))),
     new Promise((r) => setTimeout(r, 2500)),
   ]);
 };
-const font = (px, f = 0, wgt = 500) => `${wgt} ${px}px ${FACES[f]}, Kanit, Loma, 'Leelawadee UI', Thonburi, sans-serif`;
+const font = (px, f = 0, wgt = 500) => `${wgt} ${px}px ${FACES[f]}, Noto Sans Devanagari, Noto Sans Devanagari, 'Noto Sans Devanagari', Noto Sans Devanagari, sans-serif`;
 // largest type that fits a box
 function fit(c, text, x, y, w, h, f = 0, wgt = 500, align = 'center', tube = false) {
   let px = h * 0.78;
@@ -690,8 +690,8 @@ const ADD = {
 };
 export const RES = v(new THREE.Vector2(1, 1));
 const WORDS = [
-  'NEW SEASON', 'ลดทั้งร้าน 70%', 'OPEN LATE', 'สดใหม่ทุกวัน', 'MANGO DAYS', 'เสียงของเมือง', 'STAY BRIGHT', 'หอมทุกเช้า',
-  'CITY PULSE', 'เปิดแล้ววันนี้', 'SOFT LANDING', 'ไปทะเลกัน', 'TASTE THE RAIN', 'รักฝน รักเมือง', 'NIGHT MARKET', 'ยิ้มไว้ก่อน',
+  'NEW SEASON', ' 70%', 'OPEN LATE', '', 'MANGO DAYS', '', 'STAY BRIGHT', '',
+  'CITY PULSE', '', 'SOFT LANDING', '', 'TASTE THE RAIN', ' ', 'NIGHT MARKET', '',
 ]; // prettier-ignore
 const h11 = (p) => {
   p = (p * 0.1031) % 1;

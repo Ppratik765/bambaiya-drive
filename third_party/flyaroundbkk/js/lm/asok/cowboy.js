@@ -241,7 +241,7 @@ function street(k) {
       }
       b.ink(0x2a2c30, clean);
     });
-    for (const s of [1, -1]) k.sign({ text: 'SOI COWBOY', th: 'ซอยคาวบอย', at: [...f(0, 0), 5.3], a: a + (s > 0 ? -1 : 1) * (Math.PI / 2), w: w * 0.9, high: 1.4, out: 0.24, style: 'neon', color: 0xff7ab8, bright: 0.85 }); // prettier-ignore
+    for (const s of [1, -1]) k.sign({ text: 'SOI COWBOY', th: '', at: [...f(0, 0), 5.3], a: a + (s > 0 ? -1 : 1) * (Math.PI / 2), w: w * 0.9, high: 1.4, out: 0.24, style: 'neon', color: 0xff7ab8, bright: 0.85 }); // prettier-ignore
     k.glow(x, y, 7, PINK, 2);
   }
   // painted end walls towards Asok Montri Road and Soi 23
@@ -273,8 +273,8 @@ function street(k) {
     });
     for (let i = 0; i < 4; i++) k.glow(...g(2 + i * 3.6, -1.4), 4, [PINK, AMBER, CYAN, VIOLET][i], 1.7);
   };
-  side([3457.6, -815.3], [3472.5, -816.6], [['OPEN TILL LATE', 'เปิดถึงดึก', 0x5a1238, 0xffe0f0], ['LIVE MUSIC', 'ดนตรีสด', 0x142a5a, 0xbfe8ff], ['POOL TABLES', 'โต๊ะพูล', 0x0f4a2c, 0xe0ffd0], ['NOODLES 24 HRS', 'ก๋วยเตี๋ยว', 0xb8261c, 0xfff0c0]]); // prettier-ignore
-  side([3473.7, -821.4], [3458.9, -820.1], [['PAD THAI', 'ผัดไทย', 0xd88a18, 0x3a1400], ['HAPPY HOUR', '18.00 - 21.00', 0x2a1a5a, 0xffc8f0], ['MANGO STICKY RICE', 'ข้าวเหนียวมะม่วง', 0xf2c230, 0x4a2a00], ['TUK TUK', 'รถตุ๊กตุ๊ก', 0x14407a, 0xffffff]]); // prettier-ignore
+  side([3457.6, -815.3], [3472.5, -816.6], [['OPEN TILL LATE', '', 0x5a1238, 0xffe0f0], ['LIVE MUSIC', '', 0x142a5a, 0xbfe8ff], ['POOL TABLES', '', 0x0f4a2c, 0xe0ffd0], ['NOODLES 24 HRS', '', 0xb8261c, 0xfff0c0]]); // prettier-ignore
+  side([3473.7, -821.4], [3458.9, -820.1], [['PAD THAI', '', 0xd88a18, 0x3a1400], ['HAPPY HOUR', '18.00 - 21.00', 0x2a1a5a, 0xffc8f0], ['MANGO STICKY RICE', '', 0xf2c230, 0x4a2a00], ['TUK TUK', '', 0x14407a, 0xffffff]]); // prettier-ignore
   // food carts, a flower seller, people out for the evening
   const cart = k.prop(
     'aq-cart',
@@ -321,7 +321,7 @@ export function korea(t) {
   });
   t.fine((k) => {
     const r = U.rnd(12),
-      BOARDS = [['SEOUL KITCHEN', 'ปิ้งย่างเกาหลี'], ['불고기 BULGOGI', 'หมูย่างเกาหลี'], ['HAN RIVER BBQ', '한강'], ['노래방 KARAOKE', 'คาราโอเกะ'], ['GINSENG & TEA', 'โสมเกาหลี'], ['KIMCHI HOUSE', 'กิมจิ'], ['한식당 KOREAN FOOD', 'อาหารเกาหลี'], ['MOON BAKERY', 'เบเกอรี่'], ['K-MART MINI', 'มินิมาร์ทเกาหลี'], ['LEMONGRASS SPA', 'ตะไคร้ สปา'], ['SOJU & CHICKEN', 'ไก่ทอดเกาหลี'], ['HAIR & NAILS', 'เสริมสวย']], // prettier-ignore
+      BOARDS = [['SEOUL KITCHEN', ''], ['불고기 BULGOGI', ''], ['HAN RIVER BBQ', '한강'], ['노래방 KARAOKE', ''], ['GINSENG & TEA', ''], ['KIMCHI HOUSE', ''], ['한식당 KOREAN FOOD', ''], ['MOON BAKERY', ''], ['K-MART MINI', ''], ['LEMONGRASS SPA', ' '], ['SOJU & CHICKEN', ''], ['HAIR & NAILS', '']], // prettier-ignore
       BG = [0x9c1f24, 0x1f4a8a, 0xf2ead8, 0x1d6a42, 0xf2c230, 0x2a1b30],
       walls = P.map((p, i) => [p, P[(i + 1) % P.length]]).filter(([p, q]) => Math.hypot(q[0] - p[0], q[1] - p[1]) > 14);
     walls.forEach(([p, q], w) => {
@@ -349,7 +349,7 @@ export function korea(t) {
       b.ink(0x3a4246, k.H.tile);
       for (let i = 0; i < 4; i++) b.at(...g(0, 0), g.a, 6 + i * 0.4).box(0, 0, 0, 12.6 - i * 0.7, 0.42, 3.4 - i * 0.85, 0.97);
     });
-    for (const s of [0, Math.PI]) k.sign({ text: 'KOREAN TOWN', th: 'สุขุมวิทพลาซ่า', at: [...g(0, 0), 4], a: g.a + s, w: 6, high: 1, out: 0.45, bg: 0x7a1f1c, color: 0xffe4a0, bright: 1.2 }); // prettier-ignore
+    for (const s of [0, Math.PI]) k.sign({ text: 'KOREAN TOWN', th: '', at: [...g(0, 0), 4], a: g.a + s, w: 6, high: 1, out: 0.45, bg: 0x7a1f1c, color: 0xffe4a0, bright: 1.2 }); // prettier-ignore
     k.glow(2964, -651, 7, 0xffc890, 2);
     stream(k, [[2966, -646], [2956, -672], [2942, -707]], 0.1, 2.2, 1.6, 31, 0.3); // prettier-ignore
   });

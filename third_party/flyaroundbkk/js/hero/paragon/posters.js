@@ -60,7 +60,7 @@ const DRAW = {
     line(c, [p(0.4, 0.34), q(0.36, 0.12, 0.6, 0.06, 0.62, 0.28), q(0.8, 0.3, 0.9, 0.42, 1.02, 0.36), q(0.86, 0.56, 0.68, 0.46, 0.56, 0.4), q(0.6, 0.24, 0.48, 0.2, 0.43, 0.3)]); // prettier-ignore
     c.fill();
     name(c, 'VAELLE', x + a / 2, y + b * 0.09, a * 0.8, a * 0.17, '#4a1a18');
-    name(c, 'ฤดูกาลใหม่', x + a / 2, y + b * 0.965, a * 0.6, a * 0.11, '#fff2e4');
+    name(c, '', x + a / 2, y + b * 0.965, a * 0.6, a * 0.11, '#fff2e4');
   },
   // a bottle of scent and orchids on deep blue
   scent(c, x, y, a, b) {
@@ -97,7 +97,7 @@ const DRAW = {
       c.fill();
     }
     name(c, 'KHWAN', x + a / 2, y + b * 0.1, a * 0.82, a * 0.2, '#f4dfae');
-    name(c, 'กลิ่นแรกของวัน', x + a / 2, y + b * 0.155, a * 0.66, a * 0.1, '#e8dcf4');
+    name(c, '', x + a / 2, y + b * 0.155, a * 0.66, a * 0.1, '#e8dcf4');
     name(c, 'EAU DE NUIT', x + a / 2, y + b * 0.95, a * 0.6, a * 0.1, '#1a2850');
   },
   // a wrist watch, big and round
@@ -120,7 +120,7 @@ const DRAW = {
     line(c, [[X - r * 0.42, Y - r * 0.26], [X, Y], [X + r * 0.36, Y - r * 0.56]], false); // prettier-ignore
     c.stroke();
     name(c, 'OSTREVA', X, y + b * 0.09, a * 0.8, Math.min(a * 0.16, b * 0.08), '#25343a');
-    name(c, 'เวลาเป็นของคุณ', X, y + b * 0.95, a * 0.7, Math.min(a * 0.1, b * 0.06), '#16262c');
+    name(c, '', X, y + b * 0.95, a * 0.7, Math.min(a * 0.1, b * 0.06), '#16262c');
   },
   // two trainers in mid air over hot colours
   street(c, x, y, a, b) {
@@ -151,7 +151,7 @@ const DRAW = {
     const s = Math.min(a * 0.8, b * 0.5);
     shoe(0.46, 0.4, s, -0.35, '#2f6fe0');
     shoe(0.56, 0.68, s, 0.18, '#e02a6a');
-    name(c, 'วิ่งเลย', x + a / 2, y + b * 0.14, a * 0.7, Math.min(a * 0.18, b * 0.12), '#1a1030');
+    name(c, '', x + a / 2, y + b * 0.14, a * 0.7, Math.min(a * 0.18, b * 0.12), '#1a1030');
     name(c, 'KRATAI RUN', x + a / 2, y + b * 0.93, a * 0.8, Math.min(a * 0.14, b * 0.1), '#1a1030');
   },
   // film night: moon, river, long-tailed boat
@@ -170,7 +170,7 @@ const DRAW = {
     c.fillStyle = '#0c0616';
     line(c, [[x + a * 0.12, y + b * 0.78], [x + a * 0.2, y + b * 0.84, x + a * 0.5, y + b * 0.84, x + a * 0.66, y + b * 0.72], [x + a * 0.6, y + b * 0.84, x + a * 0.5, y + b * 0.88, x + a * 0.2, y + b * 0.88]].map((p) => p)); // prettier-ignore
     c.fill();
-    name(c, 'คลองคืนจันทร์', x + a / 2, y + b * 0.17, a * 0.84, Math.min(a * 0.16, b * 0.15), '#ffe6b0');
+    name(c, '', x + a / 2, y + b * 0.17, a * 0.84, Math.min(a * 0.16, b * 0.15), '#ffe6b0');
     name(c, 'MOON OVER THE KLONG', x + a / 2, y + b * 0.955, a * 0.8, Math.min(a * 0.1, b * 0.07), '#ffe6b0');
   },
 };

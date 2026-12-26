@@ -221,7 +221,7 @@ function doors(k) {
     const [gx, gy] = f(0, -7);
     k.glow(gx, gy, 11, 0xffd6a0, 2.6, 0.24);
     for (const s of [-1, 1]) { const [lx, ly] = f(s * (w + 1.4), -2.9); k.lamp(lx, ly, 2.6, { color: 0xffd6a4, size: 0.3, power: 2 }); } // prettier-ignore
-    if (h > 8) k.sign({ text: 'ไอคอนสยาม', wall: [f(-w, -2.42), f(w, -2.42)], t: 0.5, h: h - 1.25, w: 8, high: 1.1, style: 'letters', color: 0xfff0d6, bright: 1.3 }); // prettier-ignore
+    if (h > 8) k.sign({ text: '', wall: [f(-w, -2.42), f(w, -2.42)], t: 0.5, h: h - 1.25, w: 8, high: 1.1, style: 'letters', color: 0xfff0d6, bright: 1.3 }); // prettier-ignore
   }
 }
 // ---- River Park: paving, steps to the water, pavilions with leaf roofs, lamp standards ----

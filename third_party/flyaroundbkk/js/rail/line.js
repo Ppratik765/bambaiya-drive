@@ -93,11 +93,11 @@ export const tracks = () => (made ??= Object.fromEntries(Object.entries(knots).m
 
 // Stations: name, middle, direction of the line there, half length; `two` = platforms on two levels
 export const STATIONS = [
-  { id: 'national', at: [-175.9, 216.4], half: 75, th: 'สนามกีฬาแห่งชาติ', en: 'National Stadium', code: 'W1', pair: ['C', 'D'] },
-  { id: 'siam', at: [380.4, 121.6], half: 98, th: 'สยาม', en: 'Siam', code: 'CEN', pair: ['A', 'D'], two: true },
-  { id: 'chitlom', at: [1337.6, -41], half: 75, th: 'ชิดลม', en: 'Chit Lom', code: 'E1', pair: ['B', 'A'] },
-  { id: 'phloenchit', at: [1967.5, -149], half: 75, th: 'เพลินจิต', en: 'Phloen Chit', code: 'E2', pair: ['B', 'A'] },
-  { id: 'ratchadamri', at: [949.6, -556], half: 75, th: 'ราชดำริ', en: 'Ratchadamri', code: 'S1', pair: ['C', 'D'] },
+  { id: 'national', at: [-175.9, 216.4], half: 75, th: 'चर्चगेट', en: 'Churchgate', code: 'W1', pair: ['C', 'D'] },
+  { id: 'siam', at: [380.4, 121.6], half: 98, th: 'दादर', en: 'Dadar', code: 'CEN', pair: ['A', 'D'], two: true },
+  { id: 'chitlom', at: [1337.6, -41], half: 75, th: 'मरीन लाइन्स', en: 'Marine Lines', code: 'E1', pair: ['B', 'A'] },
+  { id: 'phloenchit', at: [1967.5, -149], half: 75, th: 'लोअर परेल', en: 'Lower Parel', code: 'E2', pair: ['B', 'A'] },
+  { id: 'ratchadamri', at: [949.6, -556], half: 75, th: 'वरळी', en: 'Worli', code: 'S1', pair: ['C', 'D'] },
 ];
 
 // ---- clearing the generated city out of the way ----

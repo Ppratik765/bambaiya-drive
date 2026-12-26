@@ -56,24 +56,24 @@ const shade = (r, a = 0.12) => {
 const is = (re, b) => re.test(b.name || '');
 function typeOf(b, r) {
   if (b.kind === 'temple hall') return 'temple';
-  if (is(/BTS|รถไฟฟ้า/, b)) return 'station';
+  if (is(/BTS|/, b)) return 'station';
   if (b.kind === 'canopy') return 'canopy';
-  if (is(/park(ing)? ?(build|garage)|parking|จอดรถ/i, b)) return 'carpark';
-  if (is(/gymnasium|stadium|pool|โรงยิม|สนาม/i, b)) return 'hall';
+  if (is(/park(ing)? ?(build|garage)|parking|/i, b)) return 'carpark';
+  if (is(/gymnasium|stadium|pool||/i, b)) return 'hall';
   if (
     is(
-      /hotel|hyatt|marriott|novotel|holiday inn|hostel|continental|anantara|kempinski|athenee|waldorf|renaissance|m[oö]venpick|centara|centre point|โรงแรม/i,
+      /hotel|hyatt|marriott|novotel|holiday inn|hostel|continental|anantara|kempinski|athenee|waldorf|renaissance|m[oö]venpick|centara|centre point|/i,
       b,
     )
   )
     return 'hotel';
-  if (is(/hospital|clinic|medical|แพทย์|พยาบาล|เฉลิมพระเกียรติ|มงคล/i, b)) return 'hospital';
+  if (is(/hospital|clinic|medical||||/i, b)) return 'hospital';
   const T = Math.max(b.h, ...b.towers.map((t) => t[5]), b.listed || 0),
     per = b.floors > 5 ? T / b.floors : 0;
   if (b.kind === 'condominium') return 'condo';
   if (b.kind === 'glass office') return 'office';
-  if (is(/condo|residen|villa|baan|mansion|apartment|langsuan|park view|เฮ้าส์|บ้าน|คอนโด/i, b)) return T > 24 ? 'condo' : 'block';
-  if (is(/office|bank|tower|plaza|centre$|สำนักงาน|ธนาคาร|การไฟฟ้า/i, b)) return T > 24 ? 'office' : 'block';
+  if (is(/condo|residen|villa|baan|mansion|apartment|langsuan|park view|||/i, b)) return T > 24 ? 'condo' : 'block';
+  if (is(/office|bank|tower|plaza|centre$|||/i, b)) return T > 24 ? 'office' : 'block';
   if (is(/mall|center|centre|paragon|discovery|world|village|siam|chidlom|embassy|big c|market|square/i, b) && b.area > 1500)
     return 'mall';
   if (b.kind === 'warehouse') return b.area > 260 ? 'shed' : 'block';

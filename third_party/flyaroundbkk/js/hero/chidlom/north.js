@@ -8,9 +8,9 @@ const none = (o) => ({ program: 'none', beacons: false, ...o });
 
 // printed hangings: one tall word up the side, a plain picture beside it. u: metres along the front
 const POSTERS = [
-  { u: 14, word: 'SNEAKER WEEK', th: 'สัปดาห์สนีกเกอร์', bg: '#16337a', ink: '#f3f0e6', hot: '#ff5a36', art: 'shoe' },
-  { u: 75, word: 'NEW SEASON', th: 'ซีซั่นใหม่', bg: '#c9372a', ink: '#ffeedd', hot: '#f7b7a0', art: 'dress' },
-  { u: 105, word: 'FOOD FLOOR', th: 'ศูนย์อาหาร', bg: '#efae2e', ink: '#43200f', hot: '#c8371e', art: 'bowl' },
+  { u: 14, word: 'SNEAKER WEEK', th: '', bg: '#16337a', ink: '#f3f0e6', hot: '#ff5a36', art: 'shoe' },
+  { u: 75, word: 'NEW SEASON', th: '', bg: '#c9372a', ink: '#ffeedd', hot: '#f7b7a0', art: 'dress' },
+  { u: 105, word: 'FOOD FLOOR', th: '', bg: '#efae2e', ink: '#43200f', hot: '#c8371e', art: 'bowl' },
 ];
 function poster(c, x, y, a, b, { word, th, bg, ink, hot, art }) {
   c.fillStyle = bg;
@@ -70,7 +70,7 @@ function poster(c, x, y, a, b, { word, th, bg, ink, hot, art }) {
     c.fillStyle = ink;
     c.textAlign = 'left';
     c.textBaseline = 'alphabetic';
-    c.font = `600 ${high * a}px Kanit, Loma, sans-serif`;
+    c.font = `600 ${high * a}px Noto Sans Devanagari, Noto Sans Devanagari, sans-serif`;
     const l = c.measureText(t).width;
     c.scale(Math.min(1.25, (long * a) / l), 1);
     c.fillText(t, 0, 0);
@@ -80,7 +80,7 @@ function poster(c, x, y, a, b, { word, th, bg, ink, hot, art }) {
   c.fillStyle = ink;
   c.textAlign = 'center';
   c.textBaseline = 'alphabetic';
-  c.font = `500 ${0.1 * a}px Kanit, Loma, sans-serif`;
+  c.font = `500 ${0.1 * a}px Noto Sans Devanagari, Noto Sans Devanagari, sans-serif`;
   c.fillText(th, X(0.64), Y(H_ - 0.14), 0.6 * a);
 }
 

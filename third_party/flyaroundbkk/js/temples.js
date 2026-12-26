@@ -1,6 +1,7 @@
 // The city's fifteen hundred ordinary temples and stupas: one model of each kind, drawn wherever one stands. Lighter copies serve the
 // distance, and only what is in the picture, or in the shadow map being made, is drawn.
 import * as THREE from 'three';
+import { CITY } from './city.js';
 import { mat, scene, shadowScene, shadowsDirty, camera } from './engine.js';
 import { COMMON } from './glsl.js';
 import { LM_VS, LM_FS } from './lmshade.js';
@@ -95,6 +96,7 @@ function kind(list, ref, f) {
   sets.push(s);
 }
 export function temples({ t = [], c = [] }) {
+  if (!CITY.temples) return;
   kind(t, [30, 18, 14], (b) => temple(b, 30, 14, 18, { segs: 3 }));
   kind(
     c.filter((t) => t[6] % 2 < 1),

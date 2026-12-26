@@ -573,7 +573,7 @@ function pond(k, P) {
       });
     k.glow(x, y, 5, 0xffcf9a, 1);
   }
-  k.sign({ th: 'วัดปทุมวนาราม', text: 'WAT PATHUM WANARAM', wall: [along(W[0], W[1], 0.72), along(W[0], W[1], 0.86)], h: 0.72, w: 8, high: 0.84, out: 0.3, style: 'painted', bg: 0x5a1a14, color: 0xf0c860 }); // prettier-ignore
+  k.sign({ th: '', text: 'WAT PATHUM WANARAM', wall: [along(W[0], W[1], 0.72), along(W[0], W[1], 0.86)], h: 0.72, w: 8, high: 0.84, out: 0.3, style: 'painted', bg: 0x5a1a14, color: 0xf0c860 }); // prettier-ignore
   for (const [x, y, s] of [[604, 107.4, 9], [603, 115.6, 8], [609, 121.4, 9], [664.4, 101.6, 9], [665.4, 111, 8], [664, 120.4, 9], [640, 121.4, 7], [628, 102.8, 8]]) k.palm(x, y, 0.2, s); // prettier-ignore
 }
 // ---- monks' houses: small tiled roofs in a dense row behind the court ----

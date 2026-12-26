@@ -74,7 +74,7 @@ export default function* (k) {
   // ---- names: letters over the hall in the west, a wall with the name at the gate on Ramkhamhaeng Road ----
   const f = (p, q) => world(p, q),
     w = f(-7.35 - (R + 9.2), -3.57);
-  k.letters({ text: 'ราชมังคลากีฬาสถาน', at: [...w, 7.7], face: 258.75, w: 26, high: 2.7, color: 0xf6f1e4 });
+  k.letters({ text: '', at: [...w, 7.7], face: 258.75, w: 26, high: 2.7, color: 0xf6f1e4 });
   const g = [9915.5, 1106.5],
     ga = 0.32;
   k.solid((b) => {
@@ -82,7 +82,7 @@ export default function* (k) {
     b.ink(0xb9b1a2, H.concrete).box(0, 0, 0.9, 14.5, 0.45, 2.4);
   });
   k.sign({ style: 'letters', depth: 0.12, text: 'RAJAMANGALA NATIONAL STADIUM', at: [g[0] + Math.sin(ga) * 0.5, g[1] - Math.cos(ga) * 0.5, 0.85], face: 180 - (ga * 180) / Math.PI, w: 11.4, high: 0.75, color: 0xf6f1e4 }); // prettier-ignore
-  k.sign({ style: 'letters', depth: 0.12, text: 'ราชมังคลากีฬาสถาน', at: [g[0] + Math.sin(ga) * 0.5, g[1] - Math.cos(ga) * 0.5, 1.7], face: 180 - (ga * 180) / Math.PI, w: 10, high: 1.1, color: 0xf6f1e4 }); // prettier-ignore
+  k.sign({ style: 'letters', depth: 0.12, text: '', at: [g[0] + Math.sin(ga) * 0.5, g[1] - Math.cos(ga) * 0.5, 1.7], face: 180 - (ga * 180) / Math.PI, w: 10, high: 1.1, color: 0xf6f1e4 }); // prettier-ignore
   k.letters({ text: 'INDOOR STADIUM HUAMARK', at: [10037.5, 1422.2, 8.4], face: 180, w: 13, high: 1.2, color: 0xe9eef2 });
   // number of the gate over each of the seven stairs, and which way to it
   GATES.forEach((g, i) => {
@@ -92,7 +92,7 @@ export default function* (k) {
       r = high ? face(a, 11.2) + 0.12 : R + 0.4,
       at = [...f(C[0] + Math.cos(a) * r, C[1] + Math.sin(a) * r), high ? 10.55 : rimAt(a) - 1],
       out = 90 - deg - TURN / DEG;
-    k.sign({ style: 'lightbox', depth: 0.1, text: `GATE ${i + 1}`, th: `ประตู ${i + 1}`, at, face: out, w: 4.6, high: 1.7, bg: 0x17407f, color: 0xffffff, bright: 0.8 }); // prettier-ignore
+    k.sign({ style: 'lightbox', depth: 0.1, text: `GATE ${i + 1}`, th: ` ${i + 1}`, at, face: out, w: 4.6, high: 1.7, bg: 0x17407f, color: 0xffffff, bright: 0.8 }); // prettier-ignore
   });
   // ---- pools of light under the lamps ----
   for (const [x, y] of LAMPS) k.glow(x, y, 13, 0xffca8c, 0.85);

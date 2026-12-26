@@ -1,6 +1,7 @@
 // The elevated pedestrian walkway along Rama I, round the Ratchaprasong and Pathumwan junctions and up Ratchadamri,
 // with its stairs, roofs and balustrades, and every other railing of the hero district.
 import * as THREE from 'three';
+import { CITY } from '../city.js';
 import { G, mat, scene, shadowScene, Q } from '../engine.js';
 import { later } from '../hooks.js';
 import { COMMON } from '../shade/common.js';
@@ -296,6 +297,7 @@ function disc(S, x, y, r, top) {
 }
 let rail, body, shade;
 export async function init() {
+  if (!CITY.siam) return;
   const D = await ready;
   if (!D) return;
   const S = new Sheet(),

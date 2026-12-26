@@ -109,6 +109,21 @@ const pick = (w, r) => {
 // Neighbours tend to be of one kind, as when a street or a garden was planted: each 80 m patch has two favourites.
 export function species(x, y, h, room, seed) {
   const w = W(h, room);
+  // Mumbai flora weighting: coconut (13) and royal (14) palms favour the western coastline
+  // (Marine Drive, Nariman Point, Worli Sea Face, Haji Ali), while inland avenues favour
+  // rain trees (0, 1), banyan/fig (2), and gulmohar/flame (8).
+  if (CITY.id === 'mumbai') {
+    const coastal = x < -450 && y > -3800 && y < 9500 ? Math.min(1, (-450 - x) / 600) : 0;
+    if (coastal > 0) {
+      w[13] *= 1 + 2.4 * coastal;
+      w[14] *= 1 + 2.0 * coastal;
+    } else {
+      w[0] *= 1.15;
+      w[1] *= 1.15;
+      w[2] *= 1.2;
+      w[8] *= 1.3;
+    }
+  }
   if (h < 3.4) return pick(w, seed);
   const px = Math.floor(x / 80 + 0.35 * hash(Math.floor(y / 80), 3, 1)),
     py = Math.floor(y / 80 + 0.35 * hash(Math.floor(x / 80), 5, 2)),

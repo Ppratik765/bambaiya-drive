@@ -275,7 +275,7 @@ export function maneeya(k) {
   for (let i = 0; i < 9; i++) k.part('vrf', ...F(3 + (i % 5) * 2.2, -25 - Math.floor(i / 5) * 3), 30.3, { a: F.a });
   k.sign({
     text: 'MANEEYA CENTER',
-    th: 'มณียาเซ็นเตอร์',
+    th: '',
     wall: [F(32.4, 0), F(0, 0)],
     t: 0.5,
     out: 0.7,

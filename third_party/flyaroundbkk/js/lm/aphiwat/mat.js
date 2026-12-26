@@ -87,15 +87,15 @@ void main() {
 }
 `;
 const TIMES = [
-  ['เวลา  Time', 'ปลายทาง', 'Destination', 'ชาน.', 'หมายเหตุ'],
-  ['08:45', 'พิษณุโลก', 'Phitsanulok', '5', 'ตรงเวลา'],
-  ['09:05', 'เชียงใหม่', 'Chiang Mai', '2', 'ตรงเวลา'],
-  ['10:35', 'อุบลราชธานี', 'Ubon Ratchathani', '7', 'ตรงเวลา'],
-  ['13:10', 'หาดใหญ่', 'Hat Yai', '11', 'ช้า 10 น.'],
-  ['15:20', 'หนองคาย', 'Nong Khai', '8', 'ตรงเวลา'],
-  ['17:05', 'สุราษฎร์ธานี', 'Surat Thani', '12', 'ตรงเวลา'],
-  ['18:10', 'เด่นชัย', 'Den Chai', '4', 'ตรงเวลา'],
-  ['19:30', 'ขอนแก่น', 'Khon Kaen', '9', 'ตรงเวลา'],
+  ['  Time', '', 'Destination', '.', ''],
+  ['08:45', '', 'Phitsanulok', '5', ''],
+  ['09:05', '', 'Chiang Mai', '2', ''],
+  ['10:35', '', 'Ubon Ratchathani', '7', ''],
+  ['13:10', '', 'Hat Yai', '11', ' 10 .'],
+  ['15:20', '', 'Nong Khai', '8', ''],
+  ['17:05', '', 'Surat Thani', '12', ''],
+  ['18:10', '', 'Den Chai', '4', ''],
+  ['19:30', '', 'Khon Kaen', '9', ''],
 ]; // prettier-ignore
 const PAGE = 984,
   SHEET_H = PAGE + TIMES.length * 48;
@@ -531,18 +531,18 @@ export function paint({ inst = false, band = [0, 0, 0, 0], runs = false } = {}) 
 }
 // The lettering: name of the house in two scripts and a few plain signs. box(name) = [u0, v0, u1, v1, width / height]
 const SHEET = [
-  ['th', 'สถานีกลางกรุงเทพอภิวัฒน์', 0, 0, 2048, 220, 170],
+  ['th', '', 0, 0, 2048, 220, 170],
   ['en', 'KRUNG THEP APHIWAT CENTRAL TERMINAL', 0, 220, 2048, 130, 98],
-  ['taxi', 'แท็กซี่   TAXI', 1400, 360, 640, 96, 66],
-  ['mrt', 'MRT  บางซื่อ  BANG SUE', 0, 460, 1000, 96, 66],
-  ['bus', 'รถประจำทาง   BUS', 1000, 460, 800, 96, 66],
-  ['coffee', 'กาแฟสด   COFFEE', 0, 724, 512, 96, 58],
-  ['info', 'ข้อมูล   INFORMATION', 512, 724, 512, 96, 58],
-  ['ticket', 'ตั๋วรถไฟ   TICKETS', 1024, 724, 512, 96, 58],
-  ['food', 'ข้าวกล่อง   LUNCH BOX', 1536, 724, 512, 96, 58],
+  ['taxi', '   TAXI', 1400, 360, 640, 96, 66],
+  ['mrt', 'MRT    BANG SUE', 0, 460, 1000, 96, 66],
+  ['bus', '   BUS', 1000, 460, 800, 96, 66],
+  ['coffee', '   COFFEE', 0, 724, 512, 96, 58],
+  ['info', '   INFORMATION', 512, 724, 512, 96, 58],
+  ['ticket', '   TICKETS', 1024, 724, 512, 96, 58],
+  ['food', '   LUNCH BOX', 1536, 724, 512, 96, 58],
   ...Array.from({ length: 8 }, (_, i) => [
     'g' + (i + 1),
-    `ประตู ${i + 1}   GATE ${i + 1}`,
+    ` ${i + 1}   GATE ${i + 1}`,
     (i % 4) * 512,
     824 + (i >> 2) * 80,
     512,
@@ -560,9 +560,9 @@ export async function lettering() {
   x.fillRect(0, 0, 2048, SHEET_H);
   x.fillStyle = '#fff';
   x.textBaseline = 'middle';
-  await Promise.race([document.fonts.load('500 60px Kanit', 'กA'), new Promise((r) => setTimeout(r, 4000))]).catch(() => 0);
+  await Promise.race([document.fonts.load('500 60px Noto Sans Devanagari', 'A'), new Promise((r) => setTimeout(r, 4000))]).catch(() => 0);
   for (const [k, text, X, Y, w, h, px] of SHEET) {
-    x.font = `500 ${px}px Kanit, Loma, 'Leelawadee UI', Thonburi, sans-serif`;
+    x.font = `500 ${px}px Noto Sans Devanagari, Noto Sans Devanagari, 'Noto Sans Devanagari', Noto Sans Devanagari, sans-serif`;
     const q = Math.min(1, (w - 16) / x.measureText(text).width),
       l = x.measureText(text).width * q;
     x.save();
@@ -573,7 +573,7 @@ export async function lettering() {
     at[k] = [X / 2048, 1 - (Y + h) / SHEET_H, (X + l + 16) / 2048, 1 - Y / SHEET_H, (l + 16) / h];
   }
   TIMES.forEach((line, i) => {
-    x.font = `500 ${i ? 32 : 24}px Kanit, Loma, 'Leelawadee UI', Thonburi, sans-serif`;
+    x.font = `500 ${i ? 32 : 24}px Noto Sans Devanagari, Noto Sans Devanagari, 'Noto Sans Devanagari', Noto Sans Devanagari, sans-serif`;
     line.forEach((word, j) => x.fillText(word, [14, 150, 458, 806, 872][j], PAGE + 26 + i * 48, [120, 296, 330, 56, 148][j]));
   });
   const t = new THREE.CanvasTexture(c);

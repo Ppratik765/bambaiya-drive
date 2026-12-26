@@ -126,7 +126,7 @@ export function board(hour) {
   was = key;
   const g = ctx,
     text = (s, x, y, px, col, al = 'center', w = 700) => {
-      g.font = `${w} ${px}px "Noto Sans Thai", "Sarabun", sans-serif`;
+      g.font = `${w} ${px}px "Noto Sans Devanagari", "Sarabun", sans-serif`;
       g.fillStyle = col;
       g.textAlign = al;
       g.fillText(s, x, y);
@@ -136,7 +136,7 @@ export function board(hour) {
   if (mode === 'day') {
     g.fillStyle = '#0b2a5c';
     g.fillRect(0, 0, 1024, 512);
-    text('ราชมังคลากีฬาสถาน', 512, 220, 96, '#ffffff');
+    text('', 512, 220, 96, '#ffffff');
     text('RAJAMANGALA NATIONAL STADIUM', 512, 330, 50, '#ffd35a');
     text('HUA MAK · BANGKOK', 512, 420, 40, '#a9c4ff');
   } else {
@@ -144,8 +144,8 @@ export function board(hour) {
     g.fillRect(0, 0, 512, 512);
     g.fillStyle = '#7a1212';
     g.fillRect(512, 0, 512, 512);
-    text('ไทย', 256, 120, 90, '#ffffff');
-    text('ทีมเยือน', 768, 120, 80, '#ffffff');
+    text('', 256, 120, 90, '#ffffff');
+    text('', 768, 120, 80, '#ffffff');
     if (mode === 'soon') text('19:00', 512, 360, 190, '#ffe27a');
     else {
       const [a, b] = play > 71 ? [2, 1] : play > 38 ? [1, 1] : play > 22 ? [1, 0] : [0, 0];
@@ -158,7 +158,7 @@ export function board(hour) {
   }
   g.fillStyle = '#0a3f9c';
   g.fillRect(0, 512, 1024, 64);
-  text('ช้างศึกสู้ ๆ   ·   GO THAILAND', 512, 560, 46, '#ffffff');
+  text('    ·   GO THAILAND', 512, 560, 46, '#ffffff');
   g.fillStyle = '#a8141c';
   g.fillRect(0, 576, 1024, 64);
   text('HUA MAK SPORTS COMPLEX', 512, 624, 46, '#ffffff');

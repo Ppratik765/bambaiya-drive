@@ -98,7 +98,7 @@ function gym(k) {
     b.ink(0xc9c3b4, k.H.stone);
     for (let i = 0; i < 4; i++) F.pen(b, 0, 41.6 + i * 0.45, 0).box(0, 0, 0, 30, 0.6 - i * 0.15, 0.9);
   });
-  k.sign({ text: 'NIMIBUTR GYMNASIUM', th: 'อาคารกีฬานิมิบุตร', wall: [P(22, 40.4), P(-22, 40.4)], h: 4.7, w: 20, high: 2.8, style: 'letters', color: 0x2c4a86, out: 0.1, depth: 0.3 }); // prettier-ignore
+  k.sign({ text: 'NIMIBUTR GYMNASIUM', th: '', wall: [P(22, 40.4), P(-22, 40.4)], h: 4.7, w: 20, high: 2.8, style: 'letters', color: 0x2c4a86, out: 0.1, depth: 0.3 }); // prettier-ignore
   for (const v of [-16, 0, 16]) k.glow(...P(v, 45), 7, 0xfff0d0, 0.9, 0.26);
 }
 const yz = (F, v, u, h) => {
@@ -167,7 +167,7 @@ function pools(k) {
   k.glow(-214, -3, 13, 0x3aa8dc, 1, 0.5);
   for (let i = 0; i < 12; i++)
     k.part(i % 3 ? 'lounger' : 'parasol', ...P(16.6, -20 + i * 3.8), 0.26, { a: f.a, color: 0x4f86b4 });
-  k.sign({ text: 'SWIMMING POOL', th: 'สระว่ายน้ำ วิสูตรารมย์', wall: [[-168, -27], [-156.6, 60.6]], t: 0.5, h: 5.2, w: 13, high: 1.7, style: 'letters', color: 0x1d5f96, out: 0.3 }); // prettier-ignore
+  k.sign({ text: 'SWIMMING POOL', th: ' ', wall: [[-168, -27], [-156.6, 60.6]], t: 0.5, h: 5.2, w: 13, high: 1.7, style: 'letters', color: 0x1d5f96, out: 0.3 }); // prettier-ignore
 }
 // one stand: a long building towards the lane, seats stepping down to the water, a sheet roof over both. side: which way the water lies
 function stand(k, Q, h, side, roof, seat) {

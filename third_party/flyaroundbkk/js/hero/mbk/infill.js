@@ -149,6 +149,6 @@ function pier(k) {
     b.ink(0x1a1b1c, k.H.plain);
     for (let i = 0; i < 12; i++) b.box(-16.5 + i * 3, -0.3, -1.95, 0.9, 0.7, 0.22);
   });
-  k.sign({ text: 'HUA CHANG BRIDGE PIER', th: 'ท่าเรือสะพานหัวช้าง', wall: [[13, 520.6], [0, 521.2]], h: 3.6, w: 10, high: 1.4, style: 'lightbox', color: 0xffffff, bg: 0x1f4f86 }); // prettier-ignore
+  k.sign({ text: 'HUA CHANG BRIDGE PIER', th: '', wall: [[13, 520.6], [0, 521.2]], h: 3.6, w: 10, high: 1.4, style: 'lightbox', color: 0xffffff, bg: 0x1f4f86 }); // prettier-ignore
   for (let i = 0; i < 6; i++) k.lamp(x - 14.4 + i * 5.7, y + 0.6 - i * 0.26, 3, { color: 0xeaf4ff, size: 0.2, power: 1.7 }).glow(x - 14.4 + i * 5.7, y, 4.5, 0xe4efff, 1.1, 0.34); // prettier-ignore
 }
