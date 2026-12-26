@@ -2213,7 +2213,7 @@ export function frame(dt, focus, dist) {
   sheetFrom(e);
   renderer.info.reset();
   stats?.tick();
-  camera.near = Math.max(0.5, Math.min(30, Math.min(e.y, dist) * 0.06));
+  camera.near = Math.max(camera.userData.minNear ?? 0.5, Math.min(30, Math.min(e.y, dist) * 0.06));
   camera.far = 90000;
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();

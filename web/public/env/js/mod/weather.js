@@ -104,7 +104,15 @@ function roam(dt) {
 let storm = 3,
   since = 99,
   beats = [],
-  power = 0;
+  power = 0,
+  reducedLightning = false;
+export function setReducedLightning(enabled) {
+  reducedLightning = !!enabled;
+  if (reducedLightning) {
+    G.uFlash.value = Math.min(G.uFlash.value, 0.15);
+    setGlow(0);
+  }
+}
 export function strike({ dist, bearing, bolt = Math.random() < 0.62, hold = 0, soft = 1 } = {}) {
   const e = camera.position,
     m = camera.matrixWorld.elements,
@@ -114,27 +122,28 @@ export function strike({ dist, bearing, bolt = Math.random() < 0.62, hold = 0, s
   const x = e.x + Math.sin(bearing) * dist,
     z = e.z - Math.cos(bearing) * dist;
   G.uStrike.value.set(x - e.x, 900 - Math.min(e.y, 600), z - e.z).normalize();
-  if (bolt) growBolt(x, z);
-  power = Math.min(1, 0.3 + 1500 / dist) * (bolt ? 1 : 0.75) * soft;
+  const showBolt = bolt && !reducedLightning;
+  if (showBolt) growBolt(x, z);
+  power = Math.min(1, 0.3 + 1500 / dist) * (showBolt ? 1 : 0.75) * soft * (reducedLightning ? 0.2 : 1);
   // one to three return strokes down the same channel, then the glow dies away
   beats = [{ at: 0, a: 1 }];
   let at = 0;
   for (let i = Math.random() < 0.75 ? 1 + ((Math.random() * 2.4) | 0) : 0; i > 0; i--)
     beats.push({ at: (at += 0.07 + Math.random() * 0.16), a: 0.45 + Math.random() * 0.55 });
   since = -hold;
-  shown = bolt;
-  for (const f of onStrike) f(dist, { x, z, bolt, power });
+  shown = showBolt;
+  for (const f of onStrike) f(dist, { x, z, bolt: showBolt, power });
 }
 let shown = false;
 function lightning(dt) {
   if (current === 'storm' && now.rain > 0.6 && !frozen && (storm -= dt) <= 0) {
     storm = -Math.log(1 - Math.random() * 0.96) * 6.5 + 1.2;
-    strike();
+    if (!reducedLightning) strike();
   }
   // plain rain after dark: now and then a sheet of lightning far beyond the town lights the clouds from within, too far to hear well
   if (current === 'rain' && now.rain > 0.4 && G.uNight.value > 0.5 && !frozen && (storm -= dt) <= 0) {
     storm = 18 + Math.random() * 34;
-    strike({ dist: 9000 + Math.random() * 7000, bolt: false, soft: 0.45 });
+    if (!reducedLightning) strike({ dist: 9000 + Math.random() * 7000, bolt: false, soft: 0.45 });
   }
   since += dt;
   let f = 0;
@@ -143,8 +152,9 @@ function lightning(dt) {
       const s = Math.max(since, 0) - b.at;
       if (s >= 0) f = Math.max(f, b.a * (Math.exp(-s / 0.055) + 0.16 * Math.exp(-s / 0.24)));
     }
-  G.uFlash.value = f < 0.004 ? 0 : Math.min(1, f * power);
-  setGlow(shown ? Math.min(1, f * 1.4) : 0);
+  const flashVal = f < 0.004 ? 0 : Math.min(reducedLightning ? 0.15 : 1, f * power);
+  G.uFlash.value = flashVal;
+  setGlow(shown && !reducedLightning ? Math.min(1, f * 1.4) : 0);
 }
 
 let frozen = false;

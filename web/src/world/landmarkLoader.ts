@@ -50,6 +50,119 @@ const ENV_MODE_SKIP_IDS = new Set<string>(['jj-flyover', 'kemps-corner-flyover']
 const WARM_ARCHITECTURAL_EMISSIVE = new THREE.Color(0xffd79a);
 const SOFT_RESPECTFUL_EMISSIVE = new THREE.Color(0xf4e8d2);
 
+/**
+ * Gentle warm basalt/sandstone albedo lift for heritage landmarks whose shaded faces
+ * read too dark under low-elevation sun. Haji Ali Dargah is intentionally omitted so
+ * its white marble stays crisp and respectful.
+ */
+const HERITAGE_STONE_LIFT: Readonly<Record<string, readonly [number, number, number]>> = {
+  'gateway-of-india': [1.45, 1.35, 1.2],
+  csmt: [1.42, 1.32, 1.18],
+  'rajabai-clock-tower': [1.38, 1.29, 1.16],
+  'mumbai-university-high-court': [1.3, 1.23, 1.14],
+};
+
+/**
+ * Trims the straight duplicate causeway stub (x > 33 m in local GLB space) from
+ * `haji-ali-dargah` in env mode so the Dargah plinth/sanctuary/minarets sit cleanly
+ * on the real Overture landmass causeway without a parallel stub extending over open sea.
+ */
+export function trimHajiAliStubCauseway(root: THREE.Object3D, maxKeepX = 33.0): number {
+  root.updateMatrixWorld(true);
+  const invRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const relMat = new THREE.Matrix4();
+  const v0 = new THREE.Vector3();
+  const v1 = new THREE.Vector3();
+  const v2 = new THREE.Vector3();
+  let removedTris = 0;
+
+  root.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.isMesh) {
+      return;
+    }
+    const geo = mesh.geometry;
+    const pos = geo?.getAttribute('position');
+    if (!pos) {
+      return;
+    }
+    relMat.multiplyMatrices(invRoot, mesh.matrixWorld);
+
+    const index = geo.getIndex();
+    if (index) {
+      const keep: number[] = [];
+      for (let i = 0; i < index.count; i += 3) {
+        const a = index.getX(i);
+        const b = index.getX(i + 1);
+        const c = index.getX(i + 2);
+        v0.fromBufferAttribute(pos, a).applyMatrix4(relMat);
+        v1.fromBufferAttribute(pos, b).applyMatrix4(relMat);
+        v2.fromBufferAttribute(pos, c).applyMatrix4(relMat);
+        if (Math.max(v0.x, v1.x, v2.x) <= maxKeepX) {
+          keep.push(a, b, c);
+        } else {
+          removedTris += 1;
+        }
+      }
+      if (keep.length !== index.count) {
+        geo.setIndex(keep);
+        geo.computeBoundingBox();
+        geo.computeBoundingSphere();
+      }
+    } else {
+      const triCount = Math.floor(pos.count / 3);
+      const keepIndices: number[] = [];
+      for (let t = 0; t < triCount; t += 1) {
+        const a = t * 3;
+        v0.fromBufferAttribute(pos, a).applyMatrix4(relMat);
+        v1.fromBufferAttribute(pos, a + 1).applyMatrix4(relMat);
+        v2.fromBufferAttribute(pos, a + 2).applyMatrix4(relMat);
+        if (Math.max(v0.x, v1.x, v2.x) <= maxKeepX) {
+          keepIndices.push(a, a + 1, a + 2);
+        } else {
+          removedTris += 1;
+        }
+      }
+      if (keepIndices.length !== triCount * 3) {
+        geo.setIndex(keepIndices);
+        geo.computeBoundingBox();
+        geo.computeBoundingSphere();
+      }
+    }
+  });
+
+  return removedTris;
+}
+
+/**
+ * Applies a subtle warm stone albedo lift and matte roughness tuning to heritage stone meshes.
+ */
+function applyHeritageStoneLift(root: THREE.Object3D, landmarkId: string): void {
+  const lift = HERITAGE_STONE_LIFT[landmarkId];
+  if (!lift) {
+    return;
+  }
+  root.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.isMesh) {
+      return;
+    }
+    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for (const mat of mats) {
+      const std = mat as THREE.MeshStandardMaterial;
+      if (!std || !std.isMeshStandardMaterial) {
+        continue;
+      }
+      if (std.roughness >= 0.5) {
+        std.color.setRGB(std.color.r * lift[0], std.color.g * lift[1], std.color.b * lift[2]);
+        std.roughness = Math.min(std.roughness, 0.78);
+        std.metalness = Math.min(std.metalness, 0.02);
+        std.envMapIntensity = Math.max(std.envMapIntensity ?? 1, 1.15);
+      }
+    }
+  });
+}
+
 export interface LandmarkManagerStats {
   readonly manifestCount: number;
   readonly loadedCount: number;
@@ -239,7 +352,9 @@ export class LandmarkManager {
 
   private applyNightFactorToRoot(root: THREE.Object3D, respectful: boolean, factor: number): void {
     const tint = respectful ? SOFT_RESPECTFUL_EMISSIVE : WARM_ARCHITECTURAL_EMISSIVE;
-    const boost = respectful ? 0.08 * factor : 0.28 * factor;
+    // Do NOT add baseEmissiveIntensity (Three.js defaults it to 1.0 even when emissive is black,
+    // which caused Taj Mahal Palace to over-bloom into a bright cube).
+    const targetIntensity = (respectful ? 0.015 : 0.045) * factor;
     root.traverse((obj) => {
       const mesh = obj as THREE.Mesh;
       if (!mesh.isMesh) {
@@ -264,7 +379,7 @@ export class LandmarkManager {
           std.emissiveIntensity = ud.baseEmissiveIntensity ?? 1;
         } else {
           std.emissive.copy(ud.baseEmissive).lerp(tint, Math.min(1, factor));
-          std.emissiveIntensity = (ud.baseEmissiveIntensity ?? 0) + boost;
+          std.emissiveIntensity = targetIntensity;
         }
       }
     });
@@ -336,9 +451,13 @@ export class LandmarkManager {
         }
         const root = gltf.scene;
         root.name = `landmark_${entry.id}`;
+        if (this.envMode && entry.id === 'haji-ali-dargah') {
+          trimHajiAliStubCauseway(root);
+        }
         root.position.set(entry.position[0], entry.position[1], entry.position[2]);
         root.rotation.y = entry.yawRad;
         tagLandmarkMeshesForward(root);
+        applyHeritageStoneLift(root, entry.id);
         this.group.add(root);
         this.loaded.set(entry.id, root);
         this.loadedRespectful.set(entry.id, entry.respectful_no_jokes);

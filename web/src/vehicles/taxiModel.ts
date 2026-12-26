@@ -354,9 +354,11 @@ export function createTaxiSharedResources(
     metalness: 0.04,
   });
   const interiorMat = new THREE.MeshStandardMaterial({
-    color: 0x2c221c,
-    roughness: 0.82,
-    metalness: 0.05,
+    color: 0x4b3e34,
+    emissive: 0x402a16,
+    emissiveIntensity: 0.0,
+    roughness: 0.86,
+    metalness: 0.04,
   });
   const plateMat = new THREE.MeshStandardMaterial({
     color: 0xfbbf24,
@@ -603,17 +605,50 @@ export function createTaxiModel(
   dash.position.set(0, 0.38, 0.58);
   interiorGroup.add(dash);
 
-  const gaugePod = new THREE.Mesh(res.gaugePodGeom, res.blackBodyMat);
+  const gaugePodMat = new THREE.MeshStandardMaterial({
+    color: 0x1b1e24,
+    emissive: 0x3b2a18,
+    emissiveIntensity: 0.0,
+    roughness: 0.65,
+    metalness: 0.12,
+  });
+  const dialAccentMat = new THREE.MeshStandardMaterial({
+    color: 0xfde68a,
+    emissive: 0xfbbf24,
+    emissiveIntensity: 0.08,
+    roughness: 0.25,
+    metalness: 0.0,
+  });
+  const meterDisplayMat = new THREE.MeshStandardMaterial({
+    color: 0x14261c,
+    emissive: 0x4ade80,
+    emissiveIntensity: 0.08,
+    roughness: 0.3,
+    metalness: 0.05,
+  });
+
+  const gaugePod = new THREE.Mesh(res.gaugePodGeom, gaugePodMat);
   gaugePod.name = 'rhd_gauge_pod';
   gaugePod.position.set(profile.driverSeatOffset[0], 0.48, 0.5);
+  const dialLeft = new THREE.Mesh(res.plateGeom, dialAccentMat);
+  dialLeft.scale.set(0.24, 0.48, 0.6);
+  dialLeft.position.set(-0.085, 0.005, -0.072);
+  const dialRight = new THREE.Mesh(res.plateGeom, dialAccentMat);
+  dialRight.scale.set(0.24, 0.48, 0.6);
+  dialRight.position.set(0.085, 0.005, -0.072);
+  gaugePod.add(dialLeft, dialRight);
   interiorGroup.add(gaugePod);
 
   const meterBox = new THREE.Mesh(res.meterBoxGeom, res.yellowRoofMat);
   meterBox.name = 'rhd_taxi_meter';
   meterBox.position.set(0.06, 0.49, 0.52);
+  const meterStrip = new THREE.Mesh(res.plateGeom, meterDisplayMat);
+  meterStrip.scale.set(0.21, 0.36, 0.6);
+  meterStrip.position.set(0, 0.01, -0.052);
+  meterBox.add(meterStrip);
   interiorGroup.add(meterBox);
 
-  const steeringWheel = new THREE.Mesh(res.steeringWheelGeom, res.blackBodyMat);
+  const steeringWheel = new THREE.Mesh(res.steeringWheelGeom, gaugePodMat);
   steeringWheel.name = 'rhd_steering_wheel';
   steeringWheel.position.set(profile.driverSeatOffset[0], 0.48, 0.32);
   steeringWheel.rotation.x = -0.35;
@@ -873,6 +908,13 @@ export function createTaxiModel(
         : 0;
     wetRearStreakMat.opacity = rearStreakOp;
     wetRearStreak.visible = rearStreakOp > 0.01;
+
+    // Subtle warm RHD cabin/instrument fill so dashboard & wheel stay legible at night (no bloom blowout).
+    const cabinFill = (lightsOn ? 1.0 : 0.35) * envNight;
+    res.interiorMat.emissiveIntensity = Math.min(0.22, 0.16 * cabinFill);
+    gaugePodMat.emissiveIntensity = Math.min(0.26, 0.2 * cabinFill);
+    dialAccentMat.emissiveIntensity = lightsOn ? 0.14 + envNight * 0.46 : 0.05;
+    meterDisplayMat.emissiveIntensity = lightsOn ? 0.12 + envNight * 0.42 : 0.04;
   };
 
   const setHeadlights = (enabled: boolean): void => {
@@ -914,6 +956,9 @@ export function createTaxiModel(
     brakeMat.dispose();
     indicatorLMat.dispose();
     indicatorRMat.dispose();
+    gaugePodMat.dispose();
+    dialAccentMat.dispose();
+    meterDisplayMat.dispose();
     headPoolMat.dispose();
     tailPoolMat.dispose();
     wetFrontStreakMat.dispose();
