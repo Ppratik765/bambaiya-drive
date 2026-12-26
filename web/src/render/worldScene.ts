@@ -5,8 +5,14 @@ import type {
   DebugColorMode,
   QualityPreset,
   QualityPresetName,
+  RendererMode,
 } from '../core/worldInterfaces.ts';
 import { WeatherController } from '../weather/index.ts';
+import {
+  DeferredPipeline,
+  type DeferredFrameContext,
+  type ToneMapperMode,
+} from './deferred/index.ts';
 import { MumbaiMaterialFactory } from './materials.ts';
 import { createPostFxPipeline } from './postfx.ts';
 import { SkyController } from './sky.ts';
@@ -82,6 +88,9 @@ export function applyPresetToRenderer(
       sunLight.shadow.map?.dispose();
       sunLight.shadow.map = null;
     }
+  } else if (sunLight.shadow.map) {
+    sunLight.shadow.map.dispose();
+    sunLight.shadow.map = null;
   }
 
   const targetFar = Math.max(preset.drawDistanceM * 2.4, 3200);
@@ -138,8 +147,13 @@ export interface WorldSceneHandle {
   readonly materials: MumbaiMaterialFactory;
   readonly weather: WeatherController;
   readonly seaMesh: THREE.Mesh;
+  readonly deferred: DeferredPipeline;
   getPreset(): QualityPreset;
   setPreset(presetOrName: QualityPreset | QualityPresetName): void;
+  setRendererMode(mode: RendererMode): void;
+  getToneMapper(): ToneMapperMode;
+  setToneMapper(mode: ToneMapperMode): void;
+  warmUp(onProgress?: (fraction: number, label: string) => void): Promise<void>;
   getTimeOfDay(): number;
   setTimeOfDay(timeOfDay: number): void;
   getDebugColorMode(): DebugColorMode;
@@ -192,16 +206,18 @@ export function createWorldScene(
   scene.add(worldRoot);
 
   const sky = new SkyController();
+  sky.skyMesh.userData.m7rPass = 'forward-transparent';
   sky.attachToScene(scene);
 
   const materials = new MumbaiMaterialFactory();
   const seaMesh = materials.createSeaPlane(28000);
+  seaMesh.userData.m7rPass = 'forward-transparent';
   scene.add(seaMesh);
 
   const weather = new WeatherController({ initialWeather: 'clear' });
-  scene.add(weather.getRainMesh());
-
-  const postFx = createPostFxPipeline(renderer, initialPreset, width, height);
+  const rainMesh = weather.getRainMesh();
+  rainMesh.userData.m7rPass = 'forward-transparent';
+  scene.add(rainMesh);
 
   let currentPreset = initialPreset;
   let timeOfDay = 10.5;
@@ -209,9 +225,64 @@ export function createWorldScene(
   let elapsedSec = 0;
 
   applyPresetToRenderer(renderer, camera, sky.sunLight, currentPreset);
+  const deferred = new DeferredPipeline(renderer, currentPreset, width, height);
+  const forwardFallbackPreset =
+    currentPreset.rendererMode === 'deferred' ? getQualityPreset('low') : currentPreset;
+  const postFx = createPostFxPipeline(renderer, forwardFallbackPreset, width, height);
   postFx.resize(width, height, renderer.getPixelRatio());
+  deferred.resize(width, height, renderer.getPixelRatio());
   renderer.setSize(width, height, false);
   container.appendChild(canvas);
+
+  const deferredCtx: { -readonly [K in keyof DeferredFrameContext]: DeferredFrameContext[K] } = {
+    timeSec: 0,
+    dtSec: 0.016,
+    nightFactor: 0,
+    sunsetFactor: 0,
+    wetness: 0,
+    cloudCover: 0.1,
+    debugColorMode: 0,
+    sunDirection: new THREE.Vector3(),
+    sunColor: new THREE.Color(),
+    sunIntensity: 2.2,
+    moonDirection: new THREE.Vector3(),
+    zenithColor: new THREE.Color(),
+    horizonColor: new THREE.Color(),
+    groundColor: new THREE.Color(),
+    fogColor: new THREE.Color(),
+    fogDensity: 0.0012,
+    drawDistanceM: currentPreset.drawDistanceM,
+    lightningFlash: 0,
+  };
+
+  const syncDeferredCtx = (
+    dtSec: number,
+    skyState: ReturnType<SkyController['update']>,
+    weatherState: ReturnType<WeatherController['update']>,
+  ): void => {
+    deferredCtx.timeSec = elapsedSec;
+    deferredCtx.dtSec = dtSec;
+    deferredCtx.nightFactor = skyState.nightFactor;
+    deferredCtx.sunsetFactor = skyState.sunsetFactor;
+    deferredCtx.wetness = weatherState.wetness;
+    deferredCtx.cloudCover = weatherState.cloudCover;
+    deferredCtx.debugColorMode =
+      debugColorMode === 'archetype' ? 1 : debugColorMode === 'height_source' ? 2 : 0;
+    deferredCtx.sunDirection.copy(
+      skyState.sunDirection.y > -0.02 ? skyState.sunDirection : skyState.moonDirection,
+    );
+    deferredCtx.sunColor.copy(skyState.sunColor);
+    deferredCtx.sunIntensity = skyState.directionalIntensity;
+    deferredCtx.moonDirection.copy(skyState.moonDirection);
+    deferredCtx.zenithColor.copy(skyState.zenithColor);
+    deferredCtx.horizonColor.copy(skyState.horizonColor);
+    deferredCtx.groundColor.copy(skyState.groundColor);
+    deferredCtx.fogColor.copy(skyState.fogColor);
+    deferredCtx.fogDensity = skyState.fogDensity;
+    deferredCtx.drawDistanceM = currentPreset.drawDistanceM;
+    deferredCtx.lightningFlash = weatherState.lightningFlash;
+    deferred.syncFrameContext(deferredCtx);
+  };
 
   // Run one initial zero-dt update so frame 0 has synced uniforms, fog, and lights
   const initialWeather = weather.update(0, camera.position, 0, sky.fog.color);
@@ -224,18 +295,35 @@ export function createWorldScene(
   );
   materials.update(0, timeOfDay, initialWeather, debugColorMode, initialSky);
   postFx.setNightFactor(initialSky.nightFactor);
+  syncDeferredCtx(0.016, initialSky, initialWeather);
   renderer.toneMappingExposure = 1.05 + initialSky.nightFactor * 0.28;
+
+  const applyCurrentPreset = (): void => {
+    applyPresetToRenderer(renderer, camera, sky.sunLight, currentPreset);
+    const rw = canvas.clientWidth || width;
+    const rh = canvas.clientHeight || height;
+    const dpr = renderer.getPixelRatio();
+    deferred.setPreset(currentPreset);
+    deferred.resize(rw, rh, dpr);
+    // Keep legacy forward postFx strictly disabled when deferred pipeline is active
+    postFx.setPreset(
+      currentPreset.rendererMode === 'deferred' ? getQualityPreset('low') : currentPreset,
+    );
+    postFx.resize(rw, rh, dpr);
+  };
 
   const setPreset = (presetOrName: QualityPreset | QualityPresetName): void => {
     currentPreset =
       typeof presetOrName === 'string' ? getQualityPreset(presetOrName) : presetOrName;
-    applyPresetToRenderer(renderer, camera, sky.sunLight, currentPreset);
-    postFx.setPreset(currentPreset);
-    postFx.resize(
-      canvas.clientWidth || width,
-      canvas.clientHeight || height,
-      renderer.getPixelRatio(),
-    );
+    applyCurrentPreset();
+  };
+
+  const setRendererMode = (mode: RendererMode): void => {
+    if (currentPreset.rendererMode === mode) {
+      return;
+    }
+    currentPreset = { ...currentPreset, rendererMode: mode };
+    applyCurrentPreset();
   };
 
   const applyBookmark = (bookmarkId: BookmarkPose['id']): void => {
@@ -243,6 +331,7 @@ export function createWorldScene(
     camera.position.set(bm.position[0], bm.position[1], bm.position[2]);
     camera.lookAt(bm.lookAt[0], bm.lookAt[1], bm.lookAt[2]);
     camera.updateMatrixWorld();
+    deferred.resetTemporalHistory();
   };
 
   const update = (dtSec: number): void => {
@@ -259,6 +348,7 @@ export function createWorldScene(
     );
     materials.update(elapsedSec, timeOfDay, weatherState, debugColorMode, skyState);
     postFx.setNightFactor(skyState.nightFactor);
+    syncDeferredCtx(dt > 0 ? dt : 0.016, skyState, weatherState);
     renderer.toneMappingExposure = 1.05 + skyState.nightFactor * 0.28;
     seaMesh.position.set(camera.position.x, -0.05, camera.position.z);
   };
@@ -269,15 +359,21 @@ export function createWorldScene(
     camera.aspect = safeW / safeH;
     camera.updateProjectionMatrix();
     applyPresetToRenderer(renderer, camera, sky.sunLight, currentPreset);
-    postFx.resize(safeW, safeH, renderer.getPixelRatio());
+    const dpr = renderer.getPixelRatio();
+    deferred.resize(safeW, safeH, dpr);
+    postFx.resize(safeW, safeH, dpr);
     renderer.setSize(safeW, safeH, false);
   };
 
   const render = (): void => {
+    if (deferred.render(scene, camera)) {
+      return;
+    }
     postFx.render(scene, camera);
   };
 
   const dispose = (): void => {
+    deferred.dispose();
     postFx.dispose();
     sky.dispose();
     seaMesh.geometry.dispose();
@@ -296,8 +392,16 @@ export function createWorldScene(
     materials,
     weather,
     seaMesh,
+    deferred,
     getPreset: () => currentPreset,
     setPreset,
+    setRendererMode,
+    getToneMapper: () => deferred.getToneMapper(),
+    setToneMapper: (mode: ToneMapperMode) => {
+      deferred.setToneMapper(mode);
+    },
+    warmUp: (onProgress?: (fraction: number, label: string) => void) =>
+      deferred.warmUp(scene, camera, onProgress),
     getTimeOfDay: () => timeOfDay,
     setTimeOfDay: (tod: number) => {
       timeOfDay = ((tod % 24) + 24) % 24;
