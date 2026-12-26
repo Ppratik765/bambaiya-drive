@@ -10,6 +10,7 @@
  */
 
 import * as THREE from 'three';
+import type { EnvActorUniforms } from './actorsBridge.ts';
 import { DEFAULT_ENV_CITY_ORIGIN, getEnvOffset, localToEnv, type Vec3Like } from './coords.ts';
 
 /** Bambaiya Drive weather identifiers accepted by the adapter. */
@@ -63,6 +64,13 @@ interface EnvUniformBag {
   uSkyCol: UniformValue<THREE.Vector3>;
   uGndCol: UniformValue<THREE.Vector3>;
   uNight: UniformValue<number>;
+  uWet: UniformValue<number>;
+  uRain: UniformValue<number>;
+  uFlash: UniformValue<number>;
+  uCam: UniformValue<THREE.Vector3>;
+  tLoc: UniformValue<THREE.Texture | null>;
+  uLocA: UniformValue<readonly THREE.Vector4[]>;
+  uLocB: UniformValue<readonly THREE.Vector4[]>;
 }
 
 interface EnvQualityMutable {
@@ -97,6 +105,7 @@ interface FlyaroundEngine {
   Q: EnvQualityMutable;
   renderer: THREE.WebGLRenderer;
   scene: THREE.Scene;
+  shadowScene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
   stat: EnvStatBag;
   hour: number;
@@ -332,6 +341,8 @@ export class EnvRenderer {
     }
 
     await groundMod.surveyed;
+    // Register Mumbai extras hooks (e.g. hooks.data suppressing distant stand-in boxes under landmark GLBs).
+    await importEnvModule<unknown>('/js/extras/mumbai/page.js').catch(() => undefined);
 
     this.cityOrigin = [cityMod.CITY.origin[0], cityMod.CITY.origin[1]];
     this.engine = engine;
@@ -620,6 +631,21 @@ export class EnvRenderer {
       throw new Error('EnvRenderer not initialized');
     }
     return this.engine.scene;
+  }
+
+  /** Active `flyaroundbkk` shadow-caster `THREE.Scene`. */
+  public getShadowScene(): THREE.Scene | null {
+    return this.engine?.shadowScene ?? null;
+  }
+
+  /** Active `flyaroundbkk` global uniform bag (`E.G`). */
+  public getUniforms(): EnvActorUniforms | null {
+    return this.engine?.G ?? null;
+  }
+
+  /** `[offsetX, offsetZ]` converting Bambaiya Drive local coordinates to env scene coordinates. */
+  public getEnvOffset(): readonly [number, number] {
+    return getEnvOffset(this.cityOrigin);
   }
 
   /**

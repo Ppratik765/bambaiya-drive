@@ -131,8 +131,8 @@ export const CAMERA_BOOKMARKS: Readonly<Record<BookmarkPose['id'], BookmarkPose>
   csmt: {
     id: 'csmt',
     label: 'CSMT Heritage Precinct',
-    position: [770, 36, 1780],
-    lookAt: [667.67, 14, 1673.93],
+    position: [600, 62, 1795],
+    lookAt: [667.67, 16, 1673.93],
     defaultTimeOfDay: 10.5,
     defaultWeather: 'clear',
   },

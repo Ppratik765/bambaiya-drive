@@ -46,7 +46,7 @@ import type {
 import { MonsoonWeatherScheduler, parseWeatherKind } from './weather/index.ts';
 import { LandmarkManager } from './world/landmarkLoader.ts';
 import { TileManager } from './world/tileManager.ts';
-import type { EnvRenderer, EnvWeatherInput } from './env/index.ts';
+import type { EnvActorsBridge, EnvRenderer, EnvWeatherInput } from './env/index.ts';
 
 declare global {
   interface Window {
@@ -236,6 +236,8 @@ function bootstrapEnvMode(container: HTMLElement, params: URLSearchParams): void
   overlay.setVisible(debugVisible);
 
   let envRenderer: EnvRenderer | null = null;
+  let actorsBridge: EnvActorsBridge | null = null;
+  let envLandmarks: LandmarkManager | null = null;
   let glRendererStr = 'pending';
   let activeHour = initialTod;
   let activeWeather: EnvWeatherInput = mapToEnvWeather(initialWeather);
@@ -406,6 +408,24 @@ function bootstrapEnvMode(container: HTMLElement, params: URLSearchParams): void
     envStateSnapshot.cityOrigin = instance.getCityOrigin();
     instance.resize(window.innerWidth, window.innerHeight);
 
+    const actorsRoot = instance.getActorsRoot();
+    const landmarks = new LandmarkManager({
+      scene: actorsRoot,
+      envMode: true,
+      drawRadiusM: 2800,
+    });
+    envLandmarks = landmarks;
+    let syncEnvLandmarkColliders: (() => void) | null = null;
+    void landmarks
+      .loadManifest()
+      .then(() => {
+        syncEnvLandmarkColliders?.();
+        landmarks.update(camera.position);
+      })
+      .catch((err: unknown) => {
+        console.warn('[env-landmarks] Manifest load failed:', err);
+      });
+
     if (!useDriveMode) {
       return;
     }
@@ -440,7 +460,6 @@ function bootstrapEnvMode(container: HTMLElement, params: URLSearchParams): void
     physics.setEnvFlatMode(true);
     const rawWorld = physics.getRawWorld();
     const detachLifecycle = physics.attachTileLifecycle(tileManager);
-    const actorsRoot = instance.getActorsRoot();
     const parkedTaxis = new vehiclesMod.ParkedTaxiManager(actorsRoot, route.parkedTaxis);
     const radio =
       autodriveParam === null
@@ -493,6 +512,38 @@ function bootstrapEnvMode(container: HTMLElement, params: URLSearchParams): void
       preset: activePreset,
       raycastGround: (x, z, fromY) => physics.raycastGround(x, z, fromY),
     });
+
+    let envLandmarkCollidersRegistered = false;
+    syncEnvLandmarkColliders = (): void => {
+      if (envLandmarkCollidersRegistered || disposed) return;
+      const boxes = landmarks.getCollisionBoxes();
+      if (boxes.length === 0) return;
+      envLandmarkCollidersRegistered = true;
+      for (const box of boxes) {
+        if (
+          box.id === 'oval-maidan-frontage' ||
+          box.id === 'mahalaxmi-racecourse' ||
+          box.id === 'kemps-corner-flyover' ||
+          box.id === 'jj-flyover' ||
+          box.id === 'worli-sea-face-sea-link-south'
+        ) {
+          continue;
+        }
+        const bodyDesc = rapierMod.RigidBodyDesc.fixed().setTranslation(
+          box.center[0],
+          box.center[1],
+          box.center[2],
+        );
+        const body = rawWorld.createRigidBody(bodyDesc);
+        const colDesc = rapierMod.ColliderDesc.cuboid(
+          box.halfExtents[0],
+          box.halfExtents[1],
+          box.halfExtents[2],
+        ).setFriction(0.7);
+        rawWorld.createCollider(colDesc, body);
+      }
+    };
+    syncEnvLandmarkColliders();
 
     let runtimeRef: ActiveDrivingRuntime | null = null;
 
@@ -658,6 +709,20 @@ function bootstrapEnvMode(container: HTMLElement, params: URLSearchParams): void
         );
         runtime.session = session;
         runtime.autodrive = new vehiclesMod.AutodriveController(taxi, route, true);
+        const uniforms = instance.getUniforms();
+        if (uniforms) {
+          actorsBridge?.dispose();
+          actorsBridge = new envMod.EnvActorsBridge({
+            scene: instance.getScene(),
+            shadowScene: instance.getShadowScene(),
+            uniforms,
+            envOffset: instance.getEnvOffset(),
+            playerSession: session,
+            parkedTaxis,
+            traffic,
+            pedestrians: peds,
+          });
+        }
         gameUi.setLoadingProgress(tileManager.getStats().loadedTiles, 16, true);
         return;
       }
@@ -707,6 +772,20 @@ function bootstrapEnvMode(container: HTMLElement, params: URLSearchParams): void
         }
       }
       runtime.session = session;
+      const uniforms = instance.getUniforms();
+      if (uniforms) {
+        actorsBridge?.dispose();
+        actorsBridge = new envMod.EnvActorsBridge({
+          scene: instance.getScene(),
+          shadowScene: instance.getShadowScene(),
+          uniforms,
+          envOffset: instance.getEnvOffset(),
+          playerSession: session,
+          parkedTaxis,
+          traffic,
+          pedestrians: peds,
+        });
+      }
       gameUi.setLoadingProgress(tileManager.getStats().loadedTiles, 16, true);
     };
 
@@ -853,6 +932,12 @@ function bootstrapEnvMode(container: HTMLElement, params: URLSearchParams): void
     }
 
     if (envRenderer) {
+      if (envLandmarks) {
+        envLandmarks.update(camera.position);
+        const nightFactor = envRenderer.getUniforms()?.uNight.value ?? 0;
+        envLandmarks.setNightFactor(nightFactor);
+      }
+      actorsBridge?.update(dtSec);
       envRenderer.setCamera(
         camera.position,
         camera.quaternion,
@@ -918,6 +1003,10 @@ function bootstrapEnvMode(container: HTMLElement, params: URLSearchParams): void
     debugPanel.dispose();
     overlay.dispose();
     tileManager.dispose();
+    actorsBridge?.dispose();
+    actorsBridge = null;
+    envLandmarks?.dispose();
+    envLandmarks = null;
     envRenderer?.dispose();
     envRenderer = null;
   });
