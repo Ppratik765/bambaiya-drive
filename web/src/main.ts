@@ -795,6 +795,7 @@ function bootstrapEnvMode(container: HTMLElement, params: URLSearchParams): void
           : driveRuntime.session.onFoot.position;
         const headingRad = activeVehicle ? activeVehicle.getHeadingRad() : 0;
         focusPos.set(bodyPos.x, bodyPos.y, bodyPos.z);
+        driveRuntime.physics.setFocusPosition(bodyPos.x, bodyPos.z);
 
         driveRuntime.map?.update(bodyPos, headingRad, tel.speedKph / 3.6);
 

@@ -548,6 +548,22 @@ class BambaiyaPhysicsWorld implements EnvAwarePhysicsWorldHandle {
   }
 
   private rebuildEnvDeckColliders(): void {
+    // Continuous flat y = 0 safety floor matching flyaroundbkk's flat ground (ADR-0012).
+    // Prevents vehicles from falling through coastal seams or before tile colliders stream in.
+    const floorHalfThickness = 0.5;
+    const floorBody = this.world.createRigidBody(
+      this.rapier.RigidBodyDesc.fixed().setTranslation(0, -floorHalfThickness, 0),
+    );
+    const floorCollider = this.world.createCollider(
+      this.rapier.ColliderDesc.cuboid(15000, floorHalfThickness, 15000)
+        .setFriction(0.95)
+        .setRestitution(0.0),
+      floorBody,
+    );
+    this.groundColliderHandles.add(floorCollider.handle);
+    this.envDeckBodies.push(floorBody);
+    this.broadphaseDirty = true;
+
     const slabHalfThickness = 0.25;
     for (let i = 0; i < this.envDeckOverrides.length; i += 1) {
       const ov = this.envDeckOverrides[i]!;
