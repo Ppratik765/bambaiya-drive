@@ -1,0 +1,151 @@
+{
+  "unmaskedRenderer": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "singleThreeInstance": true,
+  "tiers": {
+    "low": {
+      "frames": 211,
+      "avgFps": 42.1,
+      "p50Ms": 16.7,
+      "p95Ms": 50,
+      "maxMs": 116.7,
+      "hitchesOver50Ms": 9,
+      "calls": 169,
+      "triangles": 448496,
+      "geometries": 644,
+      "textures": 57,
+      "distanceTraveledM": 0,
+      "wrongWayCount": 0,
+      "pedInBuildingCount": 0,
+      "tunnelCount": 0,
+      "flyOffCount": 0
+    },
+    "medium": {
+      "frames": 81,
+      "avgFps": 16.1,
+      "p50Ms": 50,
+      "p95Ms": 83.2,
+      "maxMs": 1166.1,
+      "hitchesOver50Ms": 20,
+      "calls": 205,
+      "triangles": 581556,
+      "geometries": 702,
+      "textures": 65,
+      "distanceTraveledM": 0,
+      "wrongWayCount": 0,
+      "pedInBuildingCount": 0,
+      "tunnelCount": 0,
+      "flyOffCount": 0
+    },
+    "high": {
+      "frames": 74,
+      "avgFps": 14.8,
+      "p50Ms": 50.4,
+      "p95Ms": 149.9,
+      "maxMs": 266.9,
+      "hitchesOver50Ms": 38,
+      "calls": 267,
+      "triangles": 625082,
+      "geometries": 707,
+      "textures": 66,
+      "distanceTraveledM": 0,
+      "wrongWayCount": 0,
+      "pedInBuildingCount": 0,
+      "tunnelCount": 0,
+      "flyOffCount": 0
+    }
+  },
+  "loadTimes": {
+    "localhostColdReadyMs": 19000,
+    "localhostColdWarmupMs": 33417,
+    "localhostCachedReadyMs": 10562,
+    "localhostCachedWarmupMs": 19695
+  },
+  "creditsAndRadio": {
+    "titleCreditsShowsFlyaroundbkk": true,
+    "hasChennaiRelayLabel": true,
+    "noMumbaiRadioCity911": true,
+    "webRadioCount": 8
+  },
+  "memoryCheck": {
+    "first": {
+      "bm": "gateway",
+      "geom": 557,
+      "tex": 43
+    },
+    "last": {
+      "bm": "kemps-flyover",
+      "geom": 690,
+      "tex": 46
+    },
+    "trace": [
+      {
+        "bm": "gateway",
+        "geom": 557,
+        "tex": 43
+      },
+      {
+        "bm": "taj",
+        "geom": 560,
+        "tex": 44
+      },
+      {
+        "bm": "csmt",
+        "geom": 592,
+        "tex": 44
+      },
+      {
+        "bm": "oval-maidan",
+        "geom": 563,
+        "tex": 44
+      },
+      {
+        "bm": "marine-drive-night",
+        "geom": 550,
+        "tex": 44
+      },
+      {
+        "bm": "haji-ali",
+        "geom": 534,
+        "tex": 44
+      },
+      {
+        "bm": "worli-seaface",
+        "geom": 581,
+        "tex": 43
+      },
+      {
+        "bm": "wankhede",
+        "geom": 651,
+        "tex": 46
+      },
+      {
+        "bm": "racecourse",
+        "geom": 553,
+        "tex": 43
+      },
+      {
+        "bm": "kemps-flyover",
+        "geom": 690,
+        "tex": 46
+      }
+    ]
+  },
+  "hitchDrive60s": {
+    "frames": 1997,
+    "avgFps": 33.3,
+    "p50Ms": 33.3,
+    "p95Ms": 50,
+    "maxMs": 100.7,
+    "hitchesOver50Ms": 72,
+    "calls": 379,
+    "triangles": 590000,
+    "geometries": 737,
+    "textures": 62,
+    "distanceTraveledM": 543.0863997139855,
+    "wrongWayCount": 0,
+    "pedInBuildingCount": 0,
+    "tunnelCount": 0,
+    "flyOffCount": 0
+  },
+  "errors": []
+}

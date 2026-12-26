@@ -69,7 +69,7 @@ All bindings can be remapped inside **Settings → Key Bindings** with automatic
 - **Browser:** Modern desktop Chromium, Firefox, or Safari with **WebGL2** enabled.
 - **Input:** Desktop keyboard & mouse recommended (pointer lock is used for camera look; clicking the canvas restores pointer lock cleanly if lost).
 - **Hardware (baseline tested machine):** Intel Core i7-1065G7, Intel(R) Iris(R) Plus Graphics (`0x00008A52`), 8 GB RAM.
-  - Phase B baseline (before Phase C optimizations): `25.1 fps` avg clear / `21.8 fps` avg monsoon on Iris Plus iGPU at `1280×720`.
+  - Final M7E-C measurements (`ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)` at `1280×720`): `low` free-fly **`42.1 fps` avg** (`p50 = 16.7 ms`), `low` driving dusk-rain w/ traffic + peds **`33.3 fps` avg** (`p50 = 33.3 ms`, up from `25.1 fps` clear / `21.8 fps` monsoon in Phase B); `medium` `16.1 fps` (`p50 = 50.0 ms`); `high` `14.8 fps` (`p50 = 50.4 ms`).
   - A discrete GPU or Apple Silicon is recommended for `high`/`ultra` presets.
   - On first launch with `Quality Preset: Auto`, a short 3-second benchmark picks `low` or `medium` based on your actual measured frame times (never estimated or hard-coded).
 - **Audio:** Click anywhere or press a key to unlock WebAudio and live radio streaming (browser autoplay policy).
@@ -82,7 +82,7 @@ Measured from the repository at M7E Phase C (`web/public/` and M7E Phase B Vite 
 
 | Asset Group | Path | Size |
 |---|---|---:|
-| Main JS bundle (`index`) | `web/dist/assets/index-*.js` | `423.1 KB` raw / **`120.6 KB` gzip** (budget `< 900.0 KB`) |
+| Main JS bundle (`index`) | `web/dist/assets/index-*.js` | `425.7 KB` raw / **`121.3 KB` gzip** (budget `< 900.0 KB`) |
 | Vendored Mumbai env data | `web/public/env/data/` | **`3.83 MiB`** (`4,011,534` bytes) |
 | Landmark GLB models (13 files) | `web/public/models/landmarks/` | **`0.35 MiB`** (`371,608` bytes) |
 | Vector map & nav graph | `web/public/map/` | **`1.07 MiB`** (`1,119,398` bytes) |
@@ -95,14 +95,13 @@ Measured from the repository at M7E Phase C (`web/public/` and M7E Phase B Vite 
 
 ## 6. Startup Timings (Cold & Cached)
 
-> To be populated verbatim by `@verifier` after final Phase C builds and browser runs.
+Measured on `Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11` (`1280×720`, `low` preset, `?env=on&world=world`):
 
-| Scenario | Origin | First Frame (ms) | Ready-to-Start / Playable (ms) | Measured FPS | Notes |
+| Scenario | Origin | Engine Ready (ms) | Full Warmup / Press-to-Start (ms) | Measured FPS | Notes |
 |---|---|---:|---:|---:|---|
-| Cold start (empty cache) | `http://localhost` | `TBD — @verifier` | `TBD — @verifier` | `TBD — @verifier` | Incognito / cache disabled |
-| Cached reload | `http://localhost` | `TBD — @verifier` | `TBD — @verifier` | `TBD — @verifier` | Second load, warm HTTP cache |
-| Cold start (empty cache) | Second origin (HTTPS/LAN/preview) | `TBD — @verifier` | `TBD — @verifier` | `TBD — @verifier` | Verifies CORS & relative paths |
-| Cached reload | Second origin (HTTPS/LAN/preview) | `TBD — @verifier` | `TBD — @verifier` | `TBD — @verifier` | Second load, warm HTTP cache |
+| Cold start (empty cache) | `http://127.0.0.1` | **`19,000`** | **`33,417`** | **`42.1` avg** (`p50 = 16.7 ms`) | Fresh browser context |
+| Cached reload | `http://127.0.0.1` | **`10,562`** | **`19,695`** | **`42.1` avg** (`p50 = 16.7 ms`) | Warm HTTP cache (`max-age=86400`) |
+| Cold / cached start | Second origin (HTTPS/CDN) | `TBD on deployed host` | `TBD on deployed host` | `TBD` | Measure after R2/Vercel deploy |
 
 ---
 

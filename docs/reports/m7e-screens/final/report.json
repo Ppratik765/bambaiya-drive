@@ -1,0 +1,215 @@
+{
+  "distDir": "C:\\Users\\ppmak\\Downloads\\bambaiya-drive\\web\\dist",
+  "unmaskedRenderer": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "singleThreeInstance": true,
+  "heroes": [
+    {
+      "id": "gateway",
+      "file": "gateway.png",
+      "bytes": 875565,
+      "calls": 115,
+      "triangles": 182995,
+      "geometries": 578,
+      "textures": 46,
+      "hour": 10.5,
+      "weather": "clear",
+      "errs": 0
+    },
+    {
+      "id": "taj",
+      "file": "taj.png",
+      "bytes": 881601,
+      "calls": 103,
+      "triangles": 192494,
+      "geometries": 560,
+      "textures": 44,
+      "hour": 16.8,
+      "weather": "clear",
+      "errs": 0
+    },
+    {
+      "id": "csmt",
+      "file": "csmt.png",
+      "bytes": 1080534,
+      "calls": 143,
+      "triangles": 451900,
+      "geometries": 644,
+      "textures": 46,
+      "hour": 10.5,
+      "weather": "clear",
+      "errs": 0
+    },
+    {
+      "id": "rajabai-highcourt",
+      "file": "rajabai-highcourt.png",
+      "bytes": 1005063,
+      "calls": 140,
+      "triangles": 393317,
+      "geometries": 632,
+      "textures": 46,
+      "hour": 10,
+      "weather": "clear",
+      "errs": 0
+    },
+    {
+      "id": "flora-fountain",
+      "file": "flora-fountain.png",
+      "bytes": 1154194,
+      "calls": 147,
+      "triangles": 542687,
+      "geometries": 642,
+      "textures": 45,
+      "hour": 10.5,
+      "weather": "clear",
+      "errs": 0
+    },
+    {
+      "id": "oval-maidan",
+      "file": "oval-maidan.png",
+      "bytes": 1016170,
+      "calls": 157,
+      "triangles": 484051,
+      "geometries": 637,
+      "textures": 46,
+      "hour": 11,
+      "weather": "clear",
+      "errs": 0
+    },
+    {
+      "id": "marine-drive-sunset",
+      "file": "marine-drive-sunset.png",
+      "bytes": 873649,
+      "calls": 116,
+      "triangles": 297330,
+      "geometries": 600,
+      "textures": 45,
+      "hour": 18.3,
+      "weather": "clear",
+      "errs": 0
+    },
+    {
+      "id": "marine-drive-night",
+      "file": "marine-drive-night.png",
+      "bytes": 758483,
+      "calls": 118,
+      "triangles": 314294,
+      "geometries": 611,
+      "textures": 46,
+      "hour": 22,
+      "weather": "clear",
+      "errs": 0
+    },
+    {
+      "id": "queens-necklace",
+      "file": "queens-necklace.png",
+      "bytes": 686492,
+      "calls": 123,
+      "triangles": 181146,
+      "geometries": 606,
+      "textures": 44,
+      "hour": 22,
+      "weather": "clear",
+      "errs": 0
+    },
+    {
+      "id": "haji-ali",
+      "file": "haji-ali.png",
+      "bytes": 940264,
+      "calls": 56,
+      "triangles": 93090,
+      "geometries": 533,
+      "textures": 44,
+      "hour": 17.2,
+      "weather": "clear",
+      "errs": 0
+    },
+    {
+      "id": "worli-seaface",
+      "file": "worli-seaface.png",
+      "bytes": 1120307,
+      "calls": 54,
+      "triangles": 54555,
+      "geometries": 581,
+      "textures": 43,
+      "hour": 17.5,
+      "weather": "clear",
+      "errs": 0
+    },
+    {
+      "id": "wankhede",
+      "file": "wankhede.png",
+      "bytes": 1086394,
+      "calls": 135,
+      "triangles": 401152,
+      "geometries": 644,
+      "textures": 46,
+      "hour": 16,
+      "weather": "clear",
+      "errs": 0
+    },
+    {
+      "id": "racecourse",
+      "file": "racecourse.png",
+      "bytes": 607542,
+      "calls": 95,
+      "triangles": 224126,
+      "geometries": 648,
+      "textures": 44,
+      "hour": 10.5,
+      "weather": "clear",
+      "errs": 0
+    },
+    {
+      "id": "kemps-flyover",
+      "file": "kemps-flyover.png",
+      "bytes": 1334663,
+      "calls": 120,
+      "triangles": 333380,
+      "geometries": 641,
+      "textures": 46,
+      "hour": 10.5,
+      "weather": "clear",
+      "errs": 0
+    }
+  ],
+  "taxis": {
+    "chase": {
+      "file": "taxi-chase.png",
+      "bytes": 820280,
+      "headlightsOn": true,
+      "y": 0.7,
+      "activeTraffic": 40,
+      "activePeds": 33
+    },
+    "hood": {
+      "file": "taxi-hood.png",
+      "bytes": 577929,
+      "headlightsOn": true,
+      "y": 0.7,
+      "activeTraffic": 39,
+      "activePeds": 44
+    },
+    "bumper": {
+      "file": "taxi-bumper.png",
+      "bytes": 798278,
+      "headlightsOn": true,
+      "y": 0.7,
+      "activeTraffic": 40,
+      "activePeds": 51
+    }
+  },
+  "fatalErrors": [],
+  "shaderWarnings": [
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (151,1): warning X4000: use of potentially uninitialized variable (f_sun)",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (125,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(125,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (129,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(129,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (138,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(138,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (131,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(131,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (122,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(122,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (132,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(132,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(132,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(132,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (134,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(134,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (149,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(149,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (145,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(145,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value"
+  ],
+  "radioCorsIgnoredCount": 0
+}
