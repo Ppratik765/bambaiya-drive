@@ -64,14 +64,14 @@ vec3 yCoCgToRgb(vec3 c) {
 }
 
 void main() {
-  vec3 current = max(texture(tCurrent, vUv).rgb, vec3(0.0));
+  vec3 current = max(textureLod(tCurrent, vUv, 0.0).rgb, vec3(0.0));
 
   if (uResetHistory != 0) {
     fragColor = vec4(current, 1.0);
     return;
   }
 
-  vec2 vel = texture(tVelocity, vUv).rg;
+  vec2 vel = textureLod(tVelocity, vUv, 0.0).rg;
   vec2 histUv = vUv - vel;
 
   if (histUv.x < 0.0 || histUv.x > 1.0 || histUv.y < 0.0 || histUv.y > 1.0) {
@@ -79,7 +79,7 @@ void main() {
     return;
   }
 
-  vec3 history = max(texture(tHistory, histUv).rgb, vec3(0.0));
+  vec3 history = max(textureLod(tHistory, histUv, 0.0).rgb, vec3(0.0));
 
   // 3x3 neighborhood YCoCg variance clamp
   vec3 m1 = vec3(0.0);
@@ -87,7 +87,7 @@ void main() {
   for (int y = -1; y <= 1; y++) {
     for (int x = -1; x <= 1; x++) {
       vec2 suv = clamp(vUv + vec2(float(x), float(y)) * uTexelSize, vec2(0.001), vec2(0.999));
-      vec3 c = rgbToYCoCg(max(texture(tCurrent, suv).rgb, vec3(0.0)));
+      vec3 c = rgbToYCoCg(max(textureLod(tCurrent, suv, 0.0).rgb, vec3(0.0)));
       m1 += c;
       m2 += c * c;
     }
@@ -154,16 +154,18 @@ uniform sampler2D tAvgLogLuma;
 uniform sampler2D tPrevExposure;
 uniform float uDtSec;
 uniform float uKeyValue;
+uniform float uMinExposure;
+uniform float uMaxExposure;
 uniform int uReset;
 
 void main() {
-  float avgLogL = texture(tAvgLogLuma, vec2(0.5)).r;
+  float avgLogL = textureLod(tAvgLogLuma, vec2(0.5), 0.0).r;
   float avgLuma = clamp(exp(avgLogL), 0.02, 16.0);
-  float targetExp = clamp(uKeyValue / avgLuma, 0.45, 2.8);
+  float targetExp = clamp(uKeyValue / avgLuma, uMinExposure, uMaxExposure);
 
   float finalExp = targetExp;
   if (uReset == 0) {
-    float prevExp = clamp(texture(tPrevExposure, vec2(0.5)).r, 0.2, 4.0);
+    float prevExp = clamp(textureLod(tPrevExposure, vec2(0.5), 0.0).r, uMinExposure, uMaxExposure);
     float rate = targetExp > prevExp ? 1.8 : 2.8;
     float alpha = 1.0 - exp(-uDtSec * rate);
     finalExp = mix(prevExp, targetExp, clamp(alpha, 0.02, 1.0));
@@ -286,10 +288,10 @@ vec3 toneMapAgx(vec3 color) {
   val = clamp(log2(max(val, vec3(1e-6))), -12.47393, 4.026069);
   val = (val - (-12.47393)) / (4.026069 - (-12.47393));
   val = agxDefaultContrastApprox(val);
-  // Subtle punchy look preserving crisp Mumbai highlights
-  val = pow(max(val, vec3(0.0)), vec3(1.12));
   vec3 outCol = agxOut * val;
-  vec3 res = clamp(outCol, vec3(0.0), vec3(1.0));
+  // Convert AgX sigmoid output (display/sRGB-encoded) back to linear before final linearToSrgb()
+  vec3 lin = pow(clamp(outCol, vec3(0.0), vec3(1.0)), vec3(2.2));
+  vec3 res = lin;
   return res;
 }
 
@@ -309,9 +311,9 @@ vec3 linearToSrgb(vec3 c) {
 }
 
 vec3 sampleHdr(vec2 uv) {
-  vec3 col = max(texture(tColor, clamp(uv, vec2(0.001), vec2(0.999))).rgb, vec3(0.0));
+  vec3 col = max(textureLod(tColor, clamp(uv, vec2(0.001), vec2(0.999)), 0.0).rgb, vec3(0.0));
   if (uBloomEnabled != 0) {
-    col += max(texture(tBloom, uv).rgb, vec3(0.0)) * uBloomStrength;
+    col += max(textureLod(tBloom, uv, 0.0).rgb, vec3(0.0)) * uBloomStrength;
   }
   return col;
 }
@@ -323,7 +325,7 @@ vec3 applyToneMap(vec3 hdr, float exposure) {
 }
 
 void main() {
-  float exposure = clamp(texture(tExposure, vec2(0.5)).r, 0.35, 3.0);
+  float exposure = clamp(textureLod(tExposure, vec2(0.5), 0.0).r, 0.35, 1.6);
 
   // Contrast Adaptive Sharpening (CAS) in post-tonemap perceptual space
   vec3 c = applyToneMap(sampleHdr(vUv), exposure);
@@ -479,7 +481,9 @@ export class PostStack {
       tAvgLogLuma: { value: null },
       tPrevExposure: { value: null },
       uDtSec: { value: 0.016 },
-      uKeyValue: { value: 0.42 },
+      uKeyValue: { value: 0.22 },
+      uMinExposure: { value: 0.65 },
+      uMaxExposure: { value: 1.35 },
       uReset: { value: 1 },
     });
 
@@ -580,6 +584,7 @@ export class PostStack {
       readonly taaEnabled: boolean;
       readonly bloomEnabled: boolean;
       readonly nightFactor: number;
+      readonly sunsetFactor?: number;
       readonly dtSec: number;
       readonly outputTarget?: THREE.WebGLRenderTarget | null;
     },
@@ -624,13 +629,24 @@ export class PostStack {
       renderer.render(this.lumaDownScene, this.camera);
     }
 
+    const sunsetFactor = options.sunsetFactor ?? 0;
     const expReadIdx = this.expIdx;
     const expWriteIdx = 1 - expReadIdx;
     const adaptU = this.lumaAdaptMat.uniforms;
     adaptU.tAvgLogLuma!.value = this.lumaTargets[this.lumaTargets.length - 1]!.texture;
     adaptU.tPrevExposure!.value = this.exposureTargets[expReadIdx]!.texture;
     adaptU.uDtSec!.value = Math.min(Math.max(options.dtSec, 0.001), 0.2);
-    adaptU.uKeyValue!.value = THREE.MathUtils.lerp(0.38, 0.26, options.nightFactor);
+    adaptU.uKeyValue!.value = THREE.MathUtils.lerp(
+      THREE.MathUtils.lerp(0.22, 0.2, sunsetFactor),
+      0.09,
+      options.nightFactor,
+    );
+    adaptU.uMinExposure!.value = THREE.MathUtils.lerp(0.65, 0.8, options.nightFactor);
+    adaptU.uMaxExposure!.value = THREE.MathUtils.lerp(
+      THREE.MathUtils.lerp(1.35, 1.15, sunsetFactor),
+      1.2,
+      options.nightFactor,
+    );
     adaptU.uReset!.value = this.expReset ? 1 : 0;
     renderer.setRenderTarget(this.exposureTargets[expWriteIdx]!);
     renderer.render(this.lumaAdaptScene, this.camera);
@@ -685,7 +701,7 @@ export class PostStack {
     compU.tExposure!.value = this.exposureTargets[expWriteIdx]!.texture;
     compU.uBloomEnabled!.value = options.bloomEnabled ? 1 : 0;
     compU.uBloomStrength!.value = THREE.MathUtils.lerp(0.14, 0.28, options.nightFactor);
-    compU.uExposureBias!.value = THREE.MathUtils.lerp(1.05, 1.25, options.nightFactor);
+    compU.uExposureBias!.value = THREE.MathUtils.lerp(1.0, 1.05, options.nightFactor);
     compU.uToneMapper!.value = this.toneMapper === 'agx' ? 0 : 1;
 
     renderer.setRenderTarget(options.outputTarget ?? null);

@@ -63,7 +63,7 @@ float sampleShadowVisibility(vec3 worldPos, float viewDist) {
       cmpZ > 0.0 && cmpZ < 1.0
     ) {
       vec4 rect = uCsmAtlasRects[idx];
-      float mapDepth = texture(tCsmAtlas, rect.xy + localUv * rect.zw).r;
+      float mapDepth = textureLod(tCsmAtlas, rect.xy + localUv * rect.zw, 0.0).r;
       res = (cmpZ - 0.0012 <= mapDepth) ? 1.0 : 0.0;
     }
   }
@@ -71,7 +71,7 @@ float sampleShadowVisibility(vec3 worldPos, float viewDist) {
 }
 
 void main() {
-  float rawDepth = texture(tDepth, vUv).r;
+  float rawDepth = textureLod(tDepth, vUv, 0.0).r;
   vec3 targetPos = reconstructWorldPos(vUv, min(rawDepth, 0.9995), uInvViewProj);
   vec3 rayVec = targetPos - uCameraPos;
   float maxRayDist = min(length(rayVec), 220.0);

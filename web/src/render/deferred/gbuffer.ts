@@ -36,7 +36,10 @@ export function isDeferredGbufferMaterial(material: THREE.Material | THREE.Mater
     }
     return true;
   }
-  const ud = material.userData as { m7rGbuffer?: boolean } | undefined;
+  const ud = material.userData as { m7rGbuffer?: boolean; m7rPass?: string } | undefined;
+  if (ud?.m7rPass === 'forward-transparent' || ud?.m7rGbuffer === false) {
+    return false;
+  }
   if (ud?.m7rGbuffer === true) {
     return true;
   }
