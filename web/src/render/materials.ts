@@ -33,6 +33,8 @@ import {
   ROAD_VERTEX_BODY,
   ROAD_VERTEX_PREAMBLE,
 } from './roadMaterial.ts';
+import { PbrMaterialFactory } from './pbr/index.ts';
+import type { PbrRendererMode, PbrSharedUniforms } from './pbr/index.ts';
 import { RoofPropManager } from './roofProps.ts';
 import {
   createSeaMaterial,
@@ -817,11 +819,12 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
   private loadedGroundAtlas: THREE.Texture | null = null;
   private readonly uGroundAtlas: { value: THREE.Texture };
 
-  private readonly buildingSet: BuildingMaterialSet;
+  private readonly buildingSet: BuildingMaterialSet | null;
+  private readonly pbrFactory: PbrMaterialFactory | null;
   private readonly roofPropManager: RoofPropManager;
   private readonly roadMaterials = new Map<RoadSurfaceKind, THREE.MeshStandardMaterial>();
   private readonly perTileTerrainCleanup = new Map<THREE.MeshStandardMaterial, () => void>();
-  private readonly terrainPlainMaterial: THREE.MeshStandardMaterial;
+  private readonly terrainPlainMaterial: THREE.MeshStandardMaterial | null;
   private readonly waterMaterial: THREE.ShaderMaterial;
   private readonly treeMaterial: THREE.MeshStandardMaterial;
   private readonly lampMaterial: THREE.MeshStandardMaterial;
@@ -837,39 +840,88 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
   private readonly scratchBucketCounts = new Map<number, number>();
   private readonly scratchBucketIndices = new Map<number, number>();
 
-  constructor(options?: { readonly loadGroundAtlas?: boolean }) {
+  constructor(options?: {
+    readonly loadGroundAtlas?: boolean;
+    readonly usePbr?: boolean;
+    readonly pbrMode?: PbrRendererMode;
+    readonly sharedDeferredUniforms?: Partial<PbrSharedUniforms>;
+  }) {
+    const usePbr = options?.usePbr === true;
+    const sharedU = options?.sharedDeferredUniforms;
+    if (sharedU?.uTimeSec) this.uTimeSec = sharedU.uTimeSec;
+    if (sharedU?.uNightFactor) this.uNightFactor = sharedU.uNightFactor;
+    if (sharedU?.uWetness) this.uWetness = sharedU.uWetness;
+    if (sharedU?.uDebugColorMode) this.uDebugColorMode = sharedU.uDebugColorMode;
+
     this.fallbackGroundAtlas = createFallbackGroundAtlasTexture();
     this.uGroundAtlas = { value: this.fallbackGroundAtlas };
 
-    if (options?.loadGroundAtlas !== false) {
-      const tex = loadGroundAtlasTexture(undefined, (loaded) => {
-        this.loadedGroundAtlas = loaded;
-        this.uGroundAtlas.value = loaded;
-        this.uHasGroundAtlas.value = 1.0;
+    if (usePbr) {
+      this.pbrFactory = new PbrMaterialFactory({
+        mode: options?.pbrMode ?? 'forward',
+        sharedUniforms: {
+          uPrevViewProj: sharedU?.uPrevViewProj,
+          uJitterOffset: sharedU?.uJitterOffset,
+          uTimeSec: this.uTimeSec,
+          uNightFactor: this.uNightFactor,
+          uWetness: this.uWetness,
+          uDebugColorMode: this.uDebugColorMode,
+          uSunDir: this.uSunDir,
+          uSunColor: this.uSunColor,
+          uMoonDir: this.uMoonDir,
+          uSkyHorizonColor: this.uSkyHorizonColor,
+          uSkyZenithColor: this.uSkyZenithColor,
+          uFogColor: this.uFogColor,
+          uFogDensity: this.uFogDensity,
+        },
       });
-      if (tex) {
-        this.loadedGroundAtlas = tex;
+      this.buildingSet = null;
+      this.terrainPlainMaterial = null;
+      this.waterMaterial = this.pbrFactory.getWaterMaterial();
+    } else {
+      this.pbrFactory = null;
+      if (options?.loadGroundAtlas !== false) {
+        const tex = loadGroundAtlasTexture(undefined, (loaded) => {
+          this.loadedGroundAtlas = loaded;
+          this.uGroundAtlas.value = loaded;
+          this.uHasGroundAtlas.value = 1.0;
+        });
+        if (tex) {
+          this.loadedGroundAtlas = tex;
+        }
       }
-    }
 
-    this.terrainPlainMaterial = createTerrainStandardMaterial(null, {
-      uWetness: this.uWetness,
-      uHasGroundAtlas: this.uHasGroundAtlas,
-      uHasMacroMap: { value: 0.0 },
-      uGroundAtlas: this.uGroundAtlas,
-    });
-    this.waterMaterial = createSeaMaterial({
-      uTimeSec: this.uTimeSec,
-      uWetness: this.uWetness,
-      uNightFactor: this.uNightFactor,
-      uSunDir: this.uSunDir,
-      uSunColor: this.uSunColor,
-      uMoonDir: this.uMoonDir,
-      uSkyHorizonColor: this.uSkyHorizonColor,
-      uSkyZenithColor: this.uSkyZenithColor,
-      uFogColor: this.uFogColor,
-      uFogDensity: this.uFogDensity,
-    });
+      this.terrainPlainMaterial = createTerrainStandardMaterial(null, {
+        uWetness: this.uWetness,
+        uHasGroundAtlas: this.uHasGroundAtlas,
+        uHasMacroMap: { value: 0.0 },
+        uGroundAtlas: this.uGroundAtlas,
+      });
+      this.waterMaterial = createSeaMaterial({
+        uTimeSec: this.uTimeSec,
+        uWetness: this.uWetness,
+        uNightFactor: this.uNightFactor,
+        uSunDir: this.uSunDir,
+        uSunColor: this.uSunColor,
+        uMoonDir: this.uMoonDir,
+        uSkyHorizonColor: this.uSkyHorizonColor,
+        uSkyZenithColor: this.uSkyZenithColor,
+        uFogColor: this.uFogColor,
+        uFogDensity: this.uFogDensity,
+      });
+      this.buildingSet = createBuildingMaterialSet({
+        sharedUniforms: {
+          uTimeSec: this.uTimeSec,
+          uNightFactor: this.uNightFactor,
+          uWetness: this.uWetness,
+          uDebugColorMode: this.uDebugColorMode,
+          uSunDir: this.uSunDir,
+          uSunColor: this.uSunColor,
+          uSkyHorizonColor: this.uSkyHorizonColor,
+          uSkyZenithColor: this.uSkyZenithColor,
+        },
+      });
+    }
     this.lampGlowGeometry = createMarineDriveGlowGeometry();
     this.lampGlowMaterial = createMarineDriveGlowMaterial(this.uNightFactor, this.uWetness);
 
@@ -927,18 +979,6 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
         );
     };
 
-    this.buildingSet = createBuildingMaterialSet({
-      sharedUniforms: {
-        uTimeSec: this.uTimeSec,
-        uNightFactor: this.uNightFactor,
-        uWetness: this.uWetness,
-        uDebugColorMode: this.uDebugColorMode,
-        uSunDir: this.uSunDir,
-        uSunColor: this.uSunColor,
-        uSkyHorizonColor: this.uSkyHorizonColor,
-        uSkyZenithColor: this.uSkyZenithColor,
-      },
-    });
     this.roofPropManager = new RoofPropManager({
       uTimeSec: this.uTimeSec,
       uNightFactor: this.uNightFactor,
@@ -950,9 +990,24 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
     this.propGeometries = createPropGeometries();
   }
 
+  setPbrMode(mode: PbrRendererMode): void {
+    this.pbrFactory?.setMode(mode);
+  }
+
+  setEnvironmentProbe(tex: THREE.Texture | null): void {
+    this.pbrFactory?.setEnvironmentProbe(tex);
+  }
+
+  getPbrFactory(): PbrMaterialFactory | null {
+    return this.pbrFactory;
+  }
+
   getTerrainMaterial(macroTexture: THREE.Texture | null): THREE.Material {
+    if (this.pbrFactory) {
+      return this.pbrFactory.getTerrainMaterial(macroTexture);
+    }
     if (!macroTexture) {
-      return this.terrainPlainMaterial;
+      return this.terrainPlainMaterial!;
     }
     const mat = createTerrainStandardMaterial(macroTexture, {
       uWetness: this.uWetness,
@@ -972,16 +1027,25 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
     return mat;
   }
 
-  getBuildingMaterial(group: BuildingMaterialGroup, _lod: 'l0' | 'l1' | 'l2'): THREE.Material {
-    return this.buildingSet.getMaterial(group);
+  getBuildingMaterial(group: BuildingMaterialGroup, lod: 'l0' | 'l1' | 'l2'): THREE.Material {
+    if (this.pbrFactory) {
+      return this.pbrFactory.getBuildingMaterial(group, lod);
+    }
+    return this.buildingSet!.getMaterial(group);
   }
 
   getSharedTextureBytes(): number {
+    if (this.pbrFactory) {
+      return this.pbrFactory.getEstimatedTextureBytes();
+    }
     const groundAtlasBytes = this.loadedGroundAtlas ? Math.round(1024 * 512 * 4 * 1.33) : 0;
-    return groundAtlasBytes + this.buildingSet.getEstimatedTextureBytes();
+    return groundAtlasBytes + (this.buildingSet?.getEstimatedTextureBytes() ?? 0);
   }
 
   getRoadMaterial(surface: RoadSurfaceKind): THREE.Material {
+    if (this.pbrFactory) {
+      return this.pbrFactory.getRoadMaterial(surface);
+    }
     const existing = this.roadMaterials.get(surface);
     if (existing) {
       return existing;
@@ -1002,6 +1066,9 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
    * Create the large Arabian Sea / harbour plane at sea level covering the visible slice.
    */
   createSeaPlane(sizeM = 28000): THREE.Mesh {
+    if (this.pbrFactory) {
+      return this.pbrFactory.createSeaPlane(sizeM);
+    }
     return createSeaPlaneMesh(this.waterMaterial, sizeM);
   }
 
@@ -1272,7 +1339,8 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
    * Dispose all shared factory geometries and materials on teardown.
    */
   disposeShared(): void {
-    this.buildingSet.dispose();
+    this.buildingSet?.dispose();
+    this.pbrFactory?.dispose();
     this.roofPropManager.dispose();
 
     for (const mat of this.roadMaterials.values()) {
@@ -1286,11 +1354,13 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
     }
     this.perTileTerrainCleanup.clear();
 
-    this.terrainPlainMaterial.dispose();
+    this.terrainPlainMaterial?.dispose();
     this.fallbackGroundAtlas.dispose();
     this.loadedGroundAtlas?.dispose();
     this.loadedGroundAtlas = null;
-    this.waterMaterial.dispose();
+    if (!this.pbrFactory) {
+      this.waterMaterial.dispose();
+    }
     this.treeMaterial.dispose();
     this.lampMaterial.dispose();
     this.lampGlowMaterial.dispose();

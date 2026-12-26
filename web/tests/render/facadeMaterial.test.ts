@@ -392,6 +392,7 @@ describe('Facade & roof prop headless WebGL2 compilation', () => {
         server: {
           middlewareMode: true,
           hmr: false,
+          ws: false,
           watch: null,
         },
         appType: 'custom',
@@ -403,7 +404,7 @@ describe('Facade & roof prop headless WebGL2 compilation', () => {
             .transformIndexHtml(req.url, FACADE_SHADER_TEST_HTML)
             .then((html) => {
               res.writeHead(200, { 'Content-Type': 'text/html' });
-              res.end(html);
+              res.end(html.replace(/<script[^>]*\/@vite\/client[^>]*><\/script>\s*/i, ''));
             })
             .catch((err: unknown) => {
               res.statusCode = 500;

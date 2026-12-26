@@ -453,6 +453,7 @@ describe('PBR texture-array headless WebGL2 MRT & forward compilation', () => {
         server: {
           middlewareMode: true,
           hmr: false,
+          ws: false,
           watch: null,
         },
         appType: 'custom',
@@ -464,7 +465,7 @@ describe('PBR texture-array headless WebGL2 MRT & forward compilation', () => {
             .transformIndexHtml(req.url, PBR_WEBGL2_TEST_HTML)
             .then((html) => {
               res.writeHead(200, { 'Content-Type': 'text/html' });
-              res.end(html);
+              res.end(html.replace(/<script[^>]*\/@vite\/client[^>]*><\/script>\s*/i, ''));
             })
             .catch((err: unknown) => {
               res.statusCode = 500;

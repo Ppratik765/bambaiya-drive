@@ -209,7 +209,19 @@ export function createWorldScene(
   sky.skyMesh.userData.m7rPass = 'forward-transparent';
   sky.attachToScene(scene);
 
-  const materials = new MumbaiMaterialFactory();
+  let currentPreset = initialPreset;
+  let timeOfDay = 10.5;
+  let debugColorMode: DebugColorMode = 'normal';
+  let elapsedSec = 0;
+
+  applyPresetToRenderer(renderer, camera, sky.sunLight, currentPreset);
+  const deferred = new DeferredPipeline(renderer, currentPreset, width, height);
+
+  const materials = new MumbaiMaterialFactory({
+    usePbr: true,
+    pbrMode: currentPreset.rendererMode,
+    sharedDeferredUniforms: deferred.getSharedUniforms(),
+  });
   const seaMesh = materials.createSeaPlane(28000);
   seaMesh.userData.m7rPass = 'forward-transparent';
   scene.add(seaMesh);
@@ -219,13 +231,6 @@ export function createWorldScene(
   rainMesh.userData.m7rPass = 'forward-transparent';
   scene.add(rainMesh);
 
-  let currentPreset = initialPreset;
-  let timeOfDay = 10.5;
-  let debugColorMode: DebugColorMode = 'normal';
-  let elapsedSec = 0;
-
-  applyPresetToRenderer(renderer, camera, sky.sunLight, currentPreset);
-  const deferred = new DeferredPipeline(renderer, currentPreset, width, height);
   const forwardFallbackPreset =
     currentPreset.rendererMode === 'deferred' ? getQualityPreset('low') : currentPreset;
   const postFx = createPostFxPipeline(renderer, forwardFallbackPreset, width, height);
@@ -296,7 +301,22 @@ export function createWorldScene(
   materials.update(0, timeOfDay, initialWeather, debugColorMode, initialSky);
   postFx.setNightFactor(initialSky.nightFactor);
   syncDeferredCtx(0.016, initialSky, initialWeather);
+  materials.setEnvironmentProbe(deferred.getProbeTexture());
   renderer.toneMappingExposure = 1.05 + initialSky.nightFactor * 0.28;
+
+  const syncWorldPassTags = (): void => {
+    worldRoot.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      const rawMat = obj.material as THREE.Material | THREE.Material[];
+      const mat: THREE.Material | undefined = Array.isArray(rawMat) ? rawMat[0] : rawMat;
+      const isGbuffer =
+        currentPreset.rendererMode === 'deferred' &&
+        mat !== undefined &&
+        ((mat as THREE.ShaderMaterial).glslVersion === THREE.GLSL3 ||
+          mat.userData.m7rGbuffer === true);
+      obj.userData.m7rPass = isGbuffer ? 'gbuffer' : 'forward-transparent';
+    });
+  };
 
   const applyCurrentPreset = (): void => {
     applyPresetToRenderer(renderer, camera, sky.sunLight, currentPreset);
@@ -305,6 +325,9 @@ export function createWorldScene(
     const dpr = renderer.getPixelRatio();
     deferred.setPreset(currentPreset);
     deferred.resize(rw, rh, dpr);
+    materials.setPbrMode(currentPreset.rendererMode);
+    materials.setEnvironmentProbe(deferred.getProbeTexture());
+    syncWorldPassTags();
     // Keep legacy forward postFx strictly disabled when deferred pipeline is active
     postFx.setPreset(
       currentPreset.rendererMode === 'deferred' ? getQualityPreset('low') : currentPreset,
@@ -349,6 +372,7 @@ export function createWorldScene(
     materials.update(elapsedSec, timeOfDay, weatherState, debugColorMode, skyState);
     postFx.setNightFactor(skyState.nightFactor);
     syncDeferredCtx(dt > 0 ? dt : 0.016, skyState, weatherState);
+    materials.setEnvironmentProbe(deferred.getProbeTexture());
     renderer.toneMappingExposure = 1.05 + skyState.nightFactor * 0.28;
     seaMesh.position.set(camera.position.x, -0.05, camera.position.z);
   };

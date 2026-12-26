@@ -1184,6 +1184,10 @@ export class TileManager implements TileLifecycleEvents {
           );
           const mesh = new THREE.Mesh(geom, mat);
           mesh.name = prim.nodeName;
+          const isDeferredGbuffer =
+            (mat as THREE.ShaderMaterial).glslVersion === THREE.GLSL3 ||
+            mat.userData.m7rGbuffer === true;
+          mesh.userData.m7rPass = isDeferredGbuffer ? 'gbuffer' : 'forward-transparent';
           geometries.push(geom);
           estimatedBytes += estimateGeometryBytes(geom);
           group.add(mesh);

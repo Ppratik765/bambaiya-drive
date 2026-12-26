@@ -12,7 +12,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run --maxWorkers=3"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",
