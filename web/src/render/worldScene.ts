@@ -10,6 +10,7 @@ import type {
 import { WeatherController } from '../weather/index.ts';
 import {
   DeferredPipeline,
+  isDeferredGbufferMaterial,
   type DeferredFrameContext,
   type ToneMapperMode,
 } from './deferred/index.ts';
@@ -308,12 +309,8 @@ export function createWorldScene(
     worldRoot.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return;
       const rawMat = obj.material as THREE.Material | THREE.Material[];
-      const mat: THREE.Material | undefined = Array.isArray(rawMat) ? rawMat[0] : rawMat;
       const isGbuffer =
-        currentPreset.rendererMode === 'deferred' &&
-        mat !== undefined &&
-        ((mat as THREE.ShaderMaterial).glslVersion === THREE.GLSL3 ||
-          mat.userData.m7rGbuffer === true);
+        currentPreset.rendererMode === 'deferred' && isDeferredGbufferMaterial(rawMat);
       obj.userData.m7rPass = isGbuffer ? 'gbuffer' : 'forward-transparent';
     });
   };

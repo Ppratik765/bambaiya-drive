@@ -21,6 +21,7 @@ import type {
   TileMaterialFactory,
   TileStreamStats,
 } from '../core/worldInterfaces.ts';
+import { isDeferredGbufferMaterial } from '../render/deferred/gbuffer.ts';
 import {
   parseBdinBuffer,
   parseGlbBuffer,
@@ -1184,10 +1185,9 @@ export class TileManager implements TileLifecycleEvents {
           );
           const mesh = new THREE.Mesh(geom, mat);
           mesh.name = prim.nodeName;
-          const isDeferredGbuffer =
-            (mat as THREE.ShaderMaterial).glslVersion === THREE.GLSL3 ||
-            mat.userData.m7rGbuffer === true;
-          mesh.userData.m7rPass = isDeferredGbuffer ? 'gbuffer' : 'forward-transparent';
+          mesh.userData.m7rPass = isDeferredGbufferMaterial(mat)
+            ? 'gbuffer'
+            : 'forward-transparent';
           geometries.push(geom);
           estimatedBytes += estimateGeometryBytes(geom);
           group.add(mesh);
