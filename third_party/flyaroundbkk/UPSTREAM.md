@@ -61,3 +61,10 @@ Patched in Milestone M7E Phase B for Mumbai localization, custom GLB landmark cl
   - Cleaned all Thai Unicode (`U+0E00..U+0E7F`), Thai Google Fonts URLs, and Thai font names across 48 Bangkok-only files under `js/hero/**` (including `js/hero/README.md`) and `js/lm/**` while keeping all exports and JS syntax intact (`node --check` passed on all modified files):
     - `js/hero/`: `auto.js`, `central/mall.js`, `chidlom/centre.js`, `chidlom/north.js`, `chidlom/ploenchit.js`, `erawan/amarin.js`, `gaysorn/bigc.js`, `gaysorn/foot.js`, `gaysorn/north.js`, `gaysorn/village.js`, `ground.js`, `mbk/arts.js`, `mbk/front.js`, `mbk/infill.js`, `mbk/lanes.js`, `mbk/north.js`, `mbk/stadium.js`, `paragon/front.js`, `paragon/posters.js`, `pathum/hospital.js`, `pathum/north.js`, `pathum/police.js`, `pathum/temple.js`, `README.md`, `sign.js`, `square/brands.js`, `square/marks.js`, `square/one.js`, `square/rows.js`
     - `js/lm/`: `aphiwat/mat.js`, `asok/cowboy.js`, `asok/station.js`, `asok/street.js`, `chatuchak/signs.js`, `elephant/foot.js`, `elephant/station.js`, `lumphini/names.js`, `pho/tatien.js`, `river/asiatique.js`, `river/churches.js`, `river/iconsiam.js`, `silom/baiyoke.js`, `stadium/blocks.js`, `stadium/field.js`, `yaowarat/glyphs.js`, `yaowarat/named.js`, `yaowarat/street.js`, `yaowarat/words.js`
+
+Patched in Milestone M7E Phase C for hood-camera near plane override and accessibility reduced-lightning toggle:
+
+- `js/engine.js`:
+  - `frame()`: `camera.near = Math.max(camera.userData.minNear ?? 0.5, Math.min(30, Math.min(e.y, dist) * 0.06));` so hood camera can lower near clipping to `0.2` via `EnvRenderer.setMinNear()`.
+- `js/mod/weather.js`:
+  - Added `setReducedLightning(enabled)` export; when enabled, suppresses storm/rain bolt strikes and caps `G.uFlash.value` at `0.15` with `setGlow(0)`.

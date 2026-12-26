@@ -191,21 +191,110 @@ describe('Landmark Meshopt GLB pack & LandmarkManager', () => {
     expect(mgr.getStats().loadedCount).toBe(11);
     expect(actorsRoot.children.includes(mgr.group)).toBe(true);
 
-    // Dusk/night glow: architectural landmarks glow gently; respectful sites stay softer
+    // Dusk/night glow: fixed Taj over-bloom by NOT adding baseEmissiveIntensity (1.0)
     mgr.setNightFactor(1);
     const gwMat = loadedMats.get('/models/landmarks/gateway-of-india.glb')!;
+    const tajMat = loadedMats.get('/models/landmarks/taj-mahal-palace.glb')!;
     const hajiMat = loadedMats.get('/models/landmarks/haji-ali-dargah.glb')!;
-    expect(gwMat.emissiveIntensity).toBeCloseTo(0.28, 3);
-    expect(hajiMat.emissiveIntensity).toBeCloseTo(0.08, 3);
+    expect(gwMat.emissiveIntensity).toBeCloseTo(0.045, 4);
+    expect(tajMat.emissiveIntensity).toBeCloseTo(0.045, 4);
+    expect(hajiMat.emissiveIntensity).toBeCloseTo(0.015, 4);
     expect(hajiMat.emissiveIntensity).toBeLessThan(gwMat.emissiveIntensity);
 
     // Daylight restores original emissive intensity cleanly
     mgr.setNightFactor(0);
     expect(gwMat.emissiveIntensity).toBeCloseTo(0, 5);
+    expect(tajMat.emissiveIntensity).toBeCloseTo(0, 5);
     expect(hajiMat.emissiveIntensity).toBeCloseTo(0, 5);
 
     mgr.dispose();
     expect(actorsRoot.children.length).toBe(0);
+  });
+
+  it('caps night emissive on materials that start with Three.js default emissiveIntensity = 1.0', async () => {
+    const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8')) as LandmarkManifest;
+    const actorsRoot = new THREE.Group();
+    const loadedMats = new Map<string, THREE.MeshStandardMaterial>();
+
+    const mockLoader = {
+      load: (url: string, onLoad: (gltf: { scene: THREE.Group }) => void) => {
+        const g = new THREE.Group();
+        const geo = new THREE.BoxGeometry(1, 1, 1);
+        const mat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+        // Default MeshStandardMaterial has emissive = 0x000000 and emissiveIntensity = 1.0
+        loadedMats.set(url, mat);
+        g.add(new THREE.Mesh(geo, mat));
+        onLoad({ scene: g });
+      },
+    } as unknown as GLTFLoader;
+
+    const mgr = new LandmarkManager({
+      scene: actorsRoot,
+      envMode: true,
+      drawRadiusM: 20000,
+      unloadRadiusM: 25000,
+      loader: mockLoader,
+    });
+
+    await mgr.loadManifest(manifest);
+    mgr.update({ x: 0, z: 0 });
+    mgr.setNightFactor(1);
+
+    const tajMat = loadedMats.get('/models/landmarks/taj-mahal-palace.glb')!;
+    const hajiMat = loadedMats.get('/models/landmarks/haji-ali-dargah.glb')!;
+    const gwMat = loadedMats.get('/models/landmarks/gateway-of-india.glb')!;
+    expect(tajMat.emissiveIntensity).toBeCloseTo(0.045, 4);
+    expect(hajiMat.emissiveIntensity).toBeCloseTo(0.015, 4);
+    // Heritage stone albedo lift brightens Gateway shaded faces while Haji Ali stays crisp white
+    expect(gwMat.color.r).toBeGreaterThan(1.0);
+    expect(hajiMat.color.r).toBeCloseTo(1.0, 5);
+
+    mgr.setNightFactor(0);
+    expect(tajMat.emissiveIntensity).toBeCloseTo(1.0, 5);
+    expect(tajMat.emissive.r).toBeCloseTo(0, 5);
+    mgr.dispose();
+  });
+
+  it('trims the duplicate east causeway stub from haji-ali-dargah.glb while keeping Dargah sanctuary intact', async () => {
+    await MeshoptDecoder.ready;
+    const { trimHajiAliStubCauseway } = await import('../../src/world/landmarkLoader.ts');
+    const glbPath = path.join(LANDMARKS_DIR, 'haji-ali-dargah.glb');
+    const buf = fs.readFileSync(glbPath);
+    const arrayBuf = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    const gltf = await new Promise<{ scene: THREE.Group }>((resolve, reject) => {
+      loader.parse(arrayBuf, '', resolve, reject);
+    });
+
+    const removed = trimHajiAliStubCauseway(gltf.scene);
+    expect(removed).toBeGreaterThanOrEqual(24);
+    expect(removed).toBeLessThanOrEqual(48);
+
+    // Remaining *indexed* rendered vertices must stay within islet plinth + sanctuary + minarets (x <= 33)
+    gltf.scene.updateMatrixWorld(true);
+    const invRoot = new THREE.Matrix4().copy(gltf.scene.matrixWorld).invert();
+    const relMat = new THREE.Matrix4();
+    const v = new THREE.Vector3();
+    let maxIndexedX = -Infinity;
+    let maxIndexedY = -Infinity;
+    gltf.scene.traverse((obj) => {
+      const mesh = obj as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      relMat.multiplyMatrices(invRoot, mesh.matrixWorld);
+      const pos = mesh.geometry.getAttribute('position');
+      const idx = mesh.geometry.getIndex()!;
+      for (let i = 0; i < idx.count; i += 1) {
+        v.fromBufferAttribute(pos, idx.getX(i)).applyMatrix4(relMat);
+        maxIndexedX = Math.max(maxIndexedX, v.x);
+        maxIndexedY = Math.max(maxIndexedY, v.y);
+      }
+      mesh.geometry.dispose();
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const m of mats) m?.dispose();
+    });
+    expect(maxIndexedX).toBeLessThanOrEqual(33.1);
+    expect(maxIndexedY).toBeGreaterThan(25); // dome + finial preserved
   });
 });
 

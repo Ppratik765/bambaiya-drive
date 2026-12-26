@@ -72,17 +72,18 @@ describe('env weather & quality mappings', () => {
     expect(mapWeatherKind('mist')).toBe('haze');
   });
 
-  it('sets low tier to the exact verified ?lite budget', () => {
+  it('sets low tier to the Phase C sharp iGPU budget', () => {
     const low = getQualityConfig('low');
     expect(low).toEqual({
-      near: 1100,
-      mid: 2200,
-      load: 1500,
-      trees: 700,
-      shadow: 1024,
-      tier: 1,
+      near: 950,
+      mid: 1900,
+      load: 1400,
+      trees: 600,
+      shadow: 512,
+      tier: 0,
       mirror: false,
-      scale: 0.75,
+      scale: 0.66,
+      taa: false,
     });
     expect(getQualityConfig('ultra').near).toBeGreaterThan(getQualityConfig('high').near);
     expect(getQualityConfig('high').near).toBeGreaterThan(getQualityConfig('medium').near);
