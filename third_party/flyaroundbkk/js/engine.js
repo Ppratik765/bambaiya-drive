@@ -1336,7 +1336,7 @@ export function stream(eye, focus) {
     w.did = (w.did || 0) + 1;
     busy++;
     files.set(k, {});
-    w.postMessage({ id: k, url: new URL('data/t' + k + '.png', document.baseURI).href });
+    w.postMessage({ id: k, url: new URL('../data/t' + k + '.png', import.meta.url).href });
   }
   handOut();
   dismiss();
@@ -1392,7 +1392,7 @@ function plans() {
   for (const [k, L] of lack)
     ask({
       id: k,
-      url: new URL('data/t' + k + '.png', document.baseURI).href,
+      url: new URL('../data/t' + k + '.png', import.meta.url).href,
       only: L.map((c) => (c.cx & 3) + (c.cy & 3) * 4),
     }).then(({ plans: P, err }) => {
       if (err) return console.error('plan', k, err);
@@ -1417,7 +1417,7 @@ function hand() {
     w = null;
   }
   if (w || workers.length >= most) return w;
-  w = new Worker(new URL('js/worker.js', document.baseURI), { type: 'module' });
+  w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
   w.onmessage = onTile;
   w.onerror = (e) => console.error('worker', e.message);
   workers.push(w);
@@ -1511,10 +1511,12 @@ export const loadPhoto = (u, crop, size, w = hand()) =>
           t.needsUpdate = true;
           ok(t);
         };
-        w.postMessage({ photo: true, id: u, url: new URL(u, document.baseURI).href, crop, size, format: packs });
+        const resolved = u.startsWith('data/') ? new URL('../' + u, import.meta.url).href : new URL(u, import.meta.url).href;
+        w.postMessage({ photo: true, id: u, url: resolved, crop, size, format: packs });
       });
 const loadTex = async (u, crop, size) => {
-  const r = await fetch(u);
+  const url = u.startsWith('data/') ? new URL('../' + u, import.meta.url).href : u;
+  const r = await fetch(url);
   if (!r.ok) throw new Error(u + ' ' + r.status);
   const b = await r.blob();
   stat.bytes += b.size;
@@ -1899,7 +1901,7 @@ export async function init(canvas, small) {
   for (const k in P) P[k].name = k;
   P.plain.last = true;
   initLights();
-  index = await (await fetch('data/index.json')).json();
+  index = await (await fetch(new URL('../data/index.json', import.meta.url).href)).json();
   for (const k of index.photo || []) photos.add(k);
   for (const k of index.syn || []) {
     photos.add(k);

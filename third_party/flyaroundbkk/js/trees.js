@@ -57,8 +57,11 @@ export function initTrees(engine, small) {
   };
   U.tShotA.value = shots.a.texture;
   U.tShotB.value = shots.b.texture;
-  const w = new Worker(new URL('js/grow.js', document.baseURI), { type: 'module', name: 'grow' }),
-    ready = Promise.all([E.loadTex('data/trees2.webp').then((t) => (U.tLeaf.value = t)), studio()]);
+  const w = new Worker(new URL('./grow.js', import.meta.url), { type: 'module', name: 'grow' }),
+    ready = Promise.all([
+      E.loadTex(new URL('../data/trees2.webp', import.meta.url).href).then((t) => (U.tLeaf.value = t)),
+      studio(),
+    ]);
   w.onmessage = async (e) => {
     const g = e.data;
     if (g.err) {

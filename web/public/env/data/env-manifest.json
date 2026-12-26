@@ -1,0 +1,94 @@
+{
+  "buildings_total": 51204,
+  "city_origin": [
+    271500.0,
+    2096000.0
+  ],
+  "files": {
+    "g0.webp": {
+      "bytes": 651788,
+      "sha256": "9bd98d346b1790f56dc2cdfec1c5f457f6c6b21ea66c518cde935f458b42d7aa"
+    },
+    "g0s.webp": {
+      "bytes": 46518,
+      "sha256": "989e04422d37730ea1168bec4b97b029eb51770affe697e75ccffe511add53a9"
+    },
+    "g1.webp": {
+      "bytes": 190856,
+      "sha256": "98e48a56510289a41177467300f8ab85150eef243d0711b7eb206519e206a398"
+    },
+    "g1s.webp": {
+      "bytes": 38690,
+      "sha256": "37119281b486e798978c17c40cc8e8957723351d93f95ef966b3cfcff5eb7425"
+    },
+    "index.json": {
+      "bytes": 9948,
+      "sha256": "b2bdee8095894217907d821ff2ff7a6e8e4ce4a7d4ae5b177e704b0cf86a0525"
+    },
+    "major.png": {
+      "bytes": 46367,
+      "sha256": "e2738a6730b85fce8fb21ff61c462efae8182ce6b91e1f80f0ef024e5fec593c"
+    },
+    "places.json": {
+      "bytes": 92949,
+      "sha256": "09f950320fa7fdc9fef8a3cd0c221e12fbe0a76efe55d89b558980e707274064"
+    },
+    "river.json": {
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "sky.png": {
+      "bytes": 20537,
+      "sha256": "ce87f97e3446862f73946dedd4289305672ed3d6e78589ae3668e33825f2cbc6"
+    },
+    "t0_0.png": {
+      "bytes": 24483,
+      "sha256": "3c6c316066f75e218fcc945ad0abb811b5f080dc90ed2a24b912d18d99efd780"
+    },
+    "t0_1.png": {
+      "bytes": 116619,
+      "sha256": "ba065fbe815e4cae4296c8ad27eed9323147a3e16fe20d09ff9521613aae8d66"
+    },
+    "t0_2.png": {
+      "bytes": 19342,
+      "sha256": "9a7e5f21f09d35d11ed62cb98c42174ae5f6c92325f6362a17a9b6d4783665c2"
+    },
+    "t1_0.png": {
+      "bytes": 181217,
+      "sha256": "0349cb6826b56885630bee1c2f245f9d23797dc4c595afbca1387890ca5cbb11"
+    },
+    "t1_1.png": {
+      "bytes": 490166,
+      "sha256": "fc92d4a3efd7bb43666c089dcc34ee546faa780f8a31b5223111e4976dcc6d1b"
+    },
+    "t1_2.png": {
+      "bytes": 841263,
+      "sha256": "ef71f678b54008468a754b530f44f5c1700bbcb4139087b300d02bcfbd2267e1"
+    },
+    "t2_1.png": {
+      "bytes": 1207,
+      "sha256": "9fa0481285ad451f75645844b0c49dfc483a9172e442345208211a07827115f8"
+    },
+    "t2_2.png": {
+      "bytes": 274089,
+      "sha256": "86ff837785265eb238dfc40a66cecb92cb6861970601ea038232013eca9ce35b"
+    },
+    "trees2.webp": {
+      "bytes": 807890,
+      "sha256": "1f2d8367739ae0fb659ace2ca2ce6f343cb6b06312d0dfc5d1d6b1b63e92e63f"
+    },
+    "water.png": {
+      "bytes": 127494,
+      "sha256": "54c067dc749b17692be8b75768003d224ee32b24b1535c1cea4edcc2adaaeb38"
+    },
+    "watercut.png": {
+      "bytes": 27141,
+      "sha256": "162bb6bfced6abd6d8629513efc9368074e8b22896e64296572a983b0a83c797"
+    }
+  },
+  "places_total_after": 2162,
+  "places_total_before": 2266,
+  "redact_zones": 26,
+  "redacted_buildings_anonymized": 1186,
+  "redacted_places_removed": 104
+}

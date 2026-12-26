@@ -1,0 +1,79 @@
+{
+  "mumbai_origin_utm": [
+    271503.015,
+    2097254.31
+  ],
+  "env_origin_utm": [
+    271500.0,
+    2096000.0
+  ],
+  "gateway": {
+    "landmark_utm": [
+      271938.644,
+      2093590.861
+    ],
+    "place_name": "Gateway of India",
+    "place_utm": [
+      271938.0,
+      2093591.0
+    ],
+    "delta_m": 0.659
+  },
+  "routes": [
+    {
+      "route": "gateway-colaba",
+      "label": "Gateway -> Colaba",
+      "samples": 3429,
+      "rg_edges": 1002,
+      "env_roads": 497,
+      "median_m": 0.749,
+      "mean_m": 0.946,
+      "p90_m": 1.75,
+      "png": "docs\\reports\\m7e-screens\\alignment\\gateway-colaba.png"
+    },
+    {
+      "route": "marine-drive",
+      "label": "Marine Drive",
+      "samples": 6700,
+      "rg_edges": 2017,
+      "env_roads": 892,
+      "median_m": 0.747,
+      "mean_m": 1.117,
+      "p90_m": 2.855,
+      "png": "docs\\reports\\m7e-screens\\alignment\\marine-drive.png"
+    },
+    {
+      "route": "csmt-flora-fountain",
+      "label": "CSMT -> Flora Fountain",
+      "samples": 4278,
+      "rg_edges": 1227,
+      "env_roads": 654,
+      "median_m": 0.75,
+      "mean_m": 1.167,
+      "p90_m": 2.25,
+      "png": "docs\\reports\\m7e-screens\\alignment\\csmt-flora-fountain.png"
+    },
+    {
+      "route": "kemps-corner-pedder-rd",
+      "label": "Kemps Corner -> Pedder Rd",
+      "samples": 7730,
+      "rg_edges": 2456,
+      "env_roads": 1294,
+      "median_m": 1.114,
+      "mean_m": 1.09,
+      "p90_m": 1.999,
+      "png": "docs\\reports\\m7e-screens\\alignment\\kemps-corner-pedder-rd.png"
+    },
+    {
+      "route": "worli-sea-face",
+      "label": "Worli Sea Face",
+      "samples": 7668,
+      "rg_edges": 2313,
+      "env_roads": 1026,
+      "median_m": 1.5,
+      "mean_m": 10.532,
+      "p90_m": 5.997,
+      "png": "docs\\reports\\m7e-screens\\alignment\\worli-sea-face.png"
+    }
+  ]
+}
