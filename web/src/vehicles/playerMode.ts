@@ -10,6 +10,8 @@ import { createTaxiModel } from './taxiModel.ts';
 import { VehicleController } from './vehicleController.ts';
 import { VEHICLE_PROFILES } from './vehicleProfiles.ts';
 
+export const VEHICLE_GROUND_CLEARANCE_M = 0.72;
+
 export interface KerbExitPose {
   readonly x: number;
   readonly y: number;
@@ -34,7 +36,7 @@ export function computeLeftKerbExitPose(
   const worldX = taxiPos.x + lx * c + lz * s;
   const worldZ = taxiPos.z - lx * s + lz * c;
   const hit = physics?.raycastGround(worldX, worldZ, taxiPos.y + 4.0) ?? null;
-  const worldY = hit ? hit.y : Math.max(0, taxiPos.y - 0.72);
+  const worldY = hit ? hit.y : Math.max(0, taxiPos.y - VEHICLE_GROUND_CLEARANCE_M);
   return { x: worldX, y: worldY, z: worldZ, yawRad: taxiYawRad };
 }
 
@@ -368,7 +370,7 @@ export class PlayerSessionController {
     this.physics.setFocusPosition(x, z);
     const groundHit = this.physics.raycastGround(x, z, 200);
     if (this.mode === 'driving' && this.activeVehicle) {
-      const y = groundHit ? groundHit.y + 0.78 : 1.5;
+      const y = groundHit ? groundHit.y + VEHICLE_GROUND_CLEARANCE_M : VEHICLE_GROUND_CLEARANCE_M;
       const body = this.activeVehicle.chassis.body;
       body.setTranslation({ x, y, z }, true);
       const halfYaw = headingRad * 0.5;
@@ -378,7 +380,7 @@ export class PlayerSessionController {
       this.activeVehicle.model.root.position.set(x, y, z);
       this.activeVehicle.model.root.rotation.set(0, headingRad, 0);
     } else {
-      const y = groundHit ? groundHit.y : 0.2;
+      const y = groundHit ? groundHit.y : 0;
       this.onFoot.setPose(x, y, z, headingRad);
     }
   }
@@ -403,8 +405,14 @@ export class PlayerSessionController {
       this.activeVehicle = null;
     }
     const profile = VEHICLE_PROFILES.taxi;
-    const groundHit = this.physics.raycastGround(x, z, Math.max(y + 4, 80));
-    const spawnY = groundHit ? groundHit.y + 0.72 : Math.max(y, 0.75);
+    const isEnvFlat = Boolean(
+      (this.physics as { isEnvFlatMode?: () => boolean }).isEnvFlatMode?.(),
+    );
+    const fromY = isEnvFlat ? Math.max(y + 3.5, 4.0) : Math.max(y + 4, 80);
+    const groundHit = this.physics.raycastGround(x, z, fromY);
+    const spawnY = groundHit
+      ? groundHit.y + VEHICLE_GROUND_CLEARANCE_M
+      : Math.max(y, VEHICLE_GROUND_CLEARANCE_M);
 
     const chassis = this.physics.createVehicleChassis({ x, y: spawnY, z }, headingRad, profile);
     const model = createTaxiModel(this.parkedTaxis.shared, profile);

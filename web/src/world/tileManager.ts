@@ -354,6 +354,7 @@ interface TileRuntimeState {
   readonly root: THREE.Group;
   activeLod: TileLodLevel | null;
   activeResources: OwnedLodResources | null;
+  hasVisuals: boolean;
   fetchingLod: TileLodLevel | null;
   abortController: AbortController | null;
   inUploadQueue: boolean;
@@ -565,6 +566,7 @@ export class TileManager implements TileLifecycleEvents {
   private initPromise: Promise<void> | null = null;
   private initStartMs = 0;
   private firstTileMs: number | null = null;
+  private visualsEnabled = true;
   private disposed = false;
 
   // Headless fallback shared material (never disposed on tile eviction; disposed only in TileManager.dispose)
@@ -677,6 +679,68 @@ export class TileManager implements TileLifecycleEvents {
     }
   }
 
+  /**
+   * Toggle visual mesh/texture/instance uploads. When disabled (env mode active),
+   * `tilesRoot.visible` stays `false` and only `collider_glb` payloads are fetched and
+   * emitted via `tileLoaded` / `tileEvicted` events for Rapier physics.
+   */
+  setVisualsEnabled(enabled: boolean): void {
+    if (this.visualsEnabled === enabled) {
+      return;
+    }
+    this.visualsEnabled = enabled;
+    this.tilesRoot.visible = enabled;
+
+    // Abort in-flight fetches so stale payloads matching the previous mode cannot commit.
+    for (let i = 0; i < this.allTiles.length; i += 1) {
+      const tile = this.allTiles[i]!;
+      if (tile.abortController !== null) {
+        tile.abortController.abort();
+        tile.abortController = null;
+        tile.fetchingLod = null;
+        this.loadingCount = Math.max(0, this.loadingCount - 1);
+      }
+    }
+    for (let i = 0; i < this.uploadQueue.length; i += 1) {
+      const job = this.uploadQueue[i]!;
+      job.cancelled = true;
+    }
+
+    if (!enabled) {
+      // Drop visual GPU buffers while keeping active collider lifecycle entries alive.
+      for (let i = 0; i < this.loadedIndices.length; i += 1) {
+        const tile = this.allTiles[this.loadedIndices[i]!]!;
+        if (tile.activeResources) {
+          this.gpuEstimatedBytes = Math.max(
+            0,
+            this.gpuEstimatedBytes - tile.activeResources.estimatedBytes,
+          );
+          this.gpuTextureBytes = Math.max(
+            0,
+            this.gpuTextureBytes - tile.activeResources.textureBytes,
+          );
+          tile.root.remove(tile.activeResources.group);
+          disposeLodResources(tile.activeResources);
+          tile.activeResources = null;
+        }
+        tile.root.visible = false;
+        tile.hasVisuals = false;
+      }
+    } else {
+      // Force reload of visual layers for any tiles streamed while visuals were disabled.
+      for (let i = 0; i < this.loadedIndices.length; i += 1) {
+        const tile = this.allTiles[this.loadedIndices[i]!]!;
+        if (!tile.hasVisuals) {
+          tile.activeLod = null;
+        }
+      }
+    }
+  }
+
+  isVisualsEnabled(): boolean {
+    return this.visualsEnabled;
+  }
+
   getManifest(): TileManifest | null {
     return this.manifest;
   }
@@ -743,12 +807,16 @@ export class TileManager implements TileLifecycleEvents {
       const inRange = distToBox <= drawDistanceM;
       tile.inRange = inRange;
 
-      if (tile.activeResources !== null) {
+      if (tile.activeLod !== null) {
         if (inRange) {
           tile.lastUsedFrame = this.frameCounter;
-          this.tempBox.min.set(bounds.min_x - offsetX, -100, bounds.min_z - offsetZ);
-          this.tempBox.max.set(bounds.max_x - offsetX, 500, bounds.max_z - offsetZ);
-          tile.root.visible = this.frustum.intersectsBox(this.tempBox);
+          if (this.visualsEnabled && tile.activeResources !== null) {
+            this.tempBox.min.set(bounds.min_x - offsetX, -100, bounds.min_z - offsetZ);
+            this.tempBox.max.set(bounds.max_x - offsetX, 500, bounds.max_z - offsetZ);
+            tile.root.visible = this.frustum.intersectsBox(this.tempBox);
+          } else {
+            tile.root.visible = false;
+          }
         } else {
           tile.root.visible = false;
         }
@@ -770,7 +838,11 @@ export class TileManager implements TileLifecycleEvents {
         selectTileLod(distToCenter, tile.activeLod, thresholds),
       );
 
-      if (tile.activeLod === desiredLod && tile.abortController === null) {
+      if (
+        tile.activeLod === desiredLod &&
+        tile.abortController === null &&
+        (!this.visualsEnabled || tile.hasVisuals)
+      ) {
         continue;
       }
 
@@ -910,6 +982,7 @@ export class TileManager implements TileLifecycleEvents {
         root,
         activeLod: null,
         activeResources: null,
+        hasVisuals: false,
         fetchingLod: null,
         abortController: null,
         inUploadQueue: false,
@@ -945,6 +1018,8 @@ export class TileManager implements TileLifecycleEvents {
     const tx = tile.entry.tx;
     const tz = tile.entry.tz;
 
+    const visualsAtStart = this.visualsEnabled;
+
     let macroTexture: THREE.Texture | null = null;
     const glbLayers: Array<{ fileKind: TileFileKind; decoded: DecodedGlbResult }> = [];
     const instances: Array<{ fileKind: TileFileKind; data: InstanceBufferData }> = [];
@@ -956,6 +1031,9 @@ export class TileManager implements TileLifecycleEvents {
           return;
         }
         if (file.kind === 'roadgraph_json') {
+          return;
+        }
+        if (!visualsAtStart && file.kind !== 'collider_glb') {
           return;
         }
 
@@ -989,14 +1067,19 @@ export class TileManager implements TileLifecycleEvents {
         if (decoded.result.colliderData) {
           colliderData = decoded.result.colliderData;
         }
-        if (file.kind !== 'collider_glb') {
+        if (file.kind !== 'collider_glb' && visualsAtStart) {
           glbLayers.push({ fileKind: file.kind, decoded: decoded.result });
         }
       });
 
       await Promise.all(tasks);
 
-      if (signal.aborted || this.disposed || tile.abortController !== controller) {
+      if (
+        signal.aborted ||
+        this.disposed ||
+        tile.abortController !== controller ||
+        visualsAtStart !== this.visualsEnabled
+      ) {
         if (macroTexture) {
           disposeTexture(macroTexture);
         }
@@ -1167,6 +1250,16 @@ export class TileManager implements TileLifecycleEvents {
     const tileCenter = { x: tile.centerX, z: tile.centerZ };
     const steps: Array<() => void> = [];
 
+    if (!this.visualsEnabled) {
+      return {
+        payload,
+        lodResources,
+        steps,
+        cursor: 0,
+        cancelled: false,
+      };
+    }
+
     for (const layer of payload.glbLayers) {
       for (const prim of layer.decoded.primitives) {
         if (
@@ -1269,18 +1362,26 @@ export class TileManager implements TileLifecycleEvents {
         );
         tile.root.remove(tile.activeResources.group);
         disposeLodResources(tile.activeResources);
-      } else {
+        tile.activeResources = null;
+      }
+      if (!this.loadedIndices.includes(tile.index)) {
         this.loadedTileCount += 1;
         this.loadedIndices.push(tile.index);
         this.tilesRoot.add(tile.root);
       }
 
-      tile.activeResources = job.lodResources;
+      const hasVisuals = this.visualsEnabled && job.steps.length > 0;
+      if (hasVisuals) {
+        tile.activeResources = job.lodResources;
+        tile.root.add(job.lodResources.group);
+        this.gpuEstimatedBytes += job.lodResources.estimatedBytes;
+        this.gpuTextureBytes += job.lodResources.textureBytes;
+      } else {
+        disposeLodResources(job.lodResources);
+      }
+      tile.hasVisuals = hasVisuals;
       tile.activeLod = job.payload.lod;
       tile.lastUsedFrame = this.frameCounter;
-      tile.root.add(job.lodResources.group);
-      this.gpuEstimatedBytes += job.lodResources.estimatedBytes;
-      this.gpuTextureBytes += job.lodResources.textureBytes;
 
       if (this.firstTileMs === null) {
         this.firstTileMs = performance.now() - this.initStartMs;
@@ -1355,6 +1456,7 @@ export class TileManager implements TileLifecycleEvents {
         victim.activeResources = null;
       }
       victim.activeLod = null;
+      victim.hasVisuals = false;
       this.tilesRoot.remove(victim.root);
       this.loadedTileCount = Math.max(0, this.loadedTileCount - 1);
       this.evictedCount += 1;
