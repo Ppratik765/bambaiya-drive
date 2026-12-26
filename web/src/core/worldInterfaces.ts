@@ -3,6 +3,8 @@ import type * as THREE from 'three';
 
 export type QualityPresetName = 'low' | 'medium' | 'high' | 'ultra';
 
+export type RendererMode = 'forward' | 'deferred';
+
 export interface QualityPreset {
   readonly name: QualityPresetName;
   readonly renderScale: number;
@@ -11,6 +13,14 @@ export interface QualityPreset {
   readonly shadowCascades: number;
   readonly trafficDensity: number;
   readonly reflections: boolean;
+  readonly rendererMode: RendererMode;
+  readonly gpuMemoryBudgetMb: number;
+  readonly textureBudgetMb: number;
+  readonly gtaoEnabled: boolean;
+  readonly taaEnabled: boolean;
+  readonly volumetricsEnabled: boolean;
+  readonly bloomEnabled: boolean;
+  readonly pbrTextureResolution: 512 | 1024 | 2048;
 }
 
 export type DebugColorMode = 'normal' | 'archetype' | 'height_source';

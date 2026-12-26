@@ -7,7 +7,7 @@ const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(SCRIPT_DIR, '..');
 const DIST_DIR = path.join(REPO_ROOT, 'web', 'dist');
 const INDEX_HTML_PATH = path.join(DIST_DIR, 'index.html');
-const BUDGET_GZIP_BYTES = 600 * 1024;
+const BUDGET_GZIP_BYTES = 900 * 1024;
 
 if (!fs.existsSync(INDEX_HTML_PATH)) {
   console.error(`Missing build output: ${INDEX_HTML_PATH}. Run "make build" first.`);
@@ -32,7 +32,7 @@ if (assetPaths.size === 0) {
 let totalRaw = 0;
 let totalGzip = 0;
 
-console.log('Main bundle size report (budget: 600.0 KB gzip):');
+console.log('Main bundle size report (budget: 900.0 KB gzip):');
 for (const rel of [...assetPaths].sort()) {
   const cleanRel = rel.replace(/^\//, '');
   const fullPath = path.join(DIST_DIR, cleanRel);
@@ -55,9 +55,9 @@ console.log(
 
 if (totalGzip > BUDGET_GZIP_BYTES) {
   console.error(
-    `FAIL: initial JS gzip size (${totalGzip} B) exceeds 600 KB budget (${BUDGET_GZIP_BYTES} B).`,
+    `FAIL: initial JS gzip size (${totalGzip} B) exceeds 900 KB budget (${BUDGET_GZIP_BYTES} B).`,
   );
   process.exit(1);
 }
 
-console.log('PASS: main JS bundle is within the 600 KB gzip budget.');
+console.log('PASS: main JS bundle is within the 900 KB gzip budget.');

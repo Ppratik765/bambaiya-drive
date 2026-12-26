@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import type { TileEntry, TileManifest } from '../../src/contracts/types.ts';
+import { getQualityPreset } from '../../src/core/cityConfig.ts';
 import type { InstanceBufferData, TileMaterialFactory } from '../../src/core/worldInterfaces.ts';
 import type { DecodedGlbResult } from '../../src/world/tileBinaryDecoders.ts';
 import {
@@ -249,15 +250,7 @@ describe('TileManager streaming lifecycle', () => {
     const manager = new TileManager({
       baseUrl: '/world',
       manifest,
-      qualityPreset: {
-        name: 'medium',
-        renderScale: 1,
-        drawDistanceM: 1200,
-        shadowDistanceM: 160,
-        shadowCascades: 2,
-        trafficDensity: 0.7,
-        reflections: true,
-      },
+      qualityPreset: getQualityPreset('medium'),
       maxConcurrentFetches: 1,
       cacheStorage: null,
       decoder: makeMockDecoder(),
@@ -300,15 +293,7 @@ describe('TileManager streaming lifecycle', () => {
     const manager = new TileManager({
       baseUrl: '/world',
       manifest,
-      qualityPreset: {
-        name: 'low',
-        renderScale: 0.75,
-        drawDistanceM: 600,
-        shadowDistanceM: 80,
-        shadowCascades: 1,
-        trafficDensity: 0.35,
-        reflections: false,
-      },
+      qualityPreset: getQualityPreset('low'),
       cacheStorage: null,
       decoder: makeMockDecoder(),
       macroTextureLoader: () => Promise.resolve(null),
@@ -408,15 +393,7 @@ describe('TileManager streaming lifecycle', () => {
       baseUrl: '/world',
       manifest,
       materialFactory: mockFactory,
-      qualityPreset: {
-        name: 'low',
-        renderScale: 0.75,
-        drawDistanceM: 300,
-        shadowDistanceM: 80,
-        shadowCascades: 1,
-        trafficDensity: 0.35,
-        reflections: false,
-      },
+      qualityPreset: { ...getQualityPreset('low'), drawDistanceM: 300 },
       maxLoadedTiles: 4,
       gpuBudgetMb: 64,
       cacheStorage: null,
@@ -489,15 +466,7 @@ describe('TileManager streaming lifecycle', () => {
     const manager = new TileManager({
       baseUrl: '/world',
       manifest,
-      qualityPreset: {
-        name: 'high',
-        renderScale: 1,
-        drawDistanceM: 1800,
-        shadowDistanceM: 240,
-        shadowCascades: 3,
-        trafficDensity: 1,
-        reflections: true,
-      },
+      qualityPreset: getQualityPreset('high'),
       uploadBudgetMs: 0.01, // force time-slicing across multiple frames
       cacheStorage: null,
       decoder: makeMockDecoder(),
