@@ -11,6 +11,16 @@ import type {
   VehicleProfile,
 } from '../core/worldInterfaces.ts';
 import { initPhysics, type RapierModule } from './index.ts';
+import {
+  flattenGroundPositionsForEnv,
+  groundBuildingPositionsForEnv,
+  type BridgeDeckOverride,
+} from './envGroundAlign.ts';
+
+export interface EnvAwarePhysicsWorldHandle extends PhysicsWorldHandle {
+  setEnvFlatMode(enabled: boolean, deckOverrides?: readonly BridgeDeckOverride[]): void;
+  isEnvFlatMode(): boolean;
+}
 
 export const DEFAULT_FIXED_DT_SEC = 1 / 60;
 export const DEFAULT_MAX_FRAME_DT_SEC = 0.1;
@@ -190,7 +200,7 @@ function slerpQuatInto(
   outQuat.set(s0 * ax + s1 * tx, s0 * ay + s1 * ty, s0 * az + s1 * tz, s0 * aw + s1 * tw);
 }
 
-class BambaiyaPhysicsWorld implements PhysicsWorldHandle {
+class BambaiyaPhysicsWorld implements EnvAwarePhysicsWorldHandle {
   private readonly rapier: RapierModule;
   private readonly world: RAPIER.World;
   private readonly fixedDtSec: number;
@@ -201,6 +211,7 @@ class BambaiyaPhysicsWorld implements PhysicsWorldHandle {
   private readonly tileSizeM: number;
 
   private readonly groundColliderHandles = new Set<number>();
+  private readonly envDeckBodies: RAPIER.RigidBody[] = [];
   private readonly tiles = new Map<string, TileColliderRecord>();
   private readonly activeTileRecords: TileColliderRecord[] = [];
   private readonly candidateRecords: TileColliderRecord[] = [];
@@ -236,6 +247,8 @@ class BambaiyaPhysicsWorld implements PhysicsWorldHandle {
   private focusTz = 0;
   private collidersDirty = false;
   private broadphaseDirty = false;
+  private envFlatMode = false;
+  private envDeckOverrides: readonly BridgeDeckOverride[] = [];
   private disposed = false;
 
   constructor(rapier: RapierModule, options: PhysicsWorldOptions = {}) {
@@ -492,6 +505,75 @@ class BambaiyaPhysicsWorld implements PhysicsWorldHandle {
     };
   }
 
+  setEnvFlatMode(enabled: boolean, deckOverrides?: readonly BridgeDeckOverride[]): void {
+    if (this.disposed) {
+      return;
+    }
+    const nextOverrides = enabled ? (deckOverrides ?? this.envDeckOverrides) : [];
+    const changed = this.envFlatMode !== enabled || this.envDeckOverrides !== nextOverrides;
+    this.envFlatMode = enabled;
+    this.envDeckOverrides = nextOverrides;
+    if (!changed) {
+      return;
+    }
+
+    this.clearEnvDeckColliders();
+
+    for (let i = this.activeTileRecords.length - 1; i >= 0; i -= 1) {
+      this.deactivateRecord(this.activeTileRecords[i]!);
+    }
+    if (this.envFlatMode) {
+      this.rebuildEnvDeckColliders();
+    }
+    this.collidersDirty = true;
+    this.reconcileTileColliders();
+  }
+
+  isEnvFlatMode(): boolean {
+    return this.envFlatMode;
+  }
+
+  private clearEnvDeckColliders(): void {
+    for (let i = 0; i < this.envDeckBodies.length; i += 1) {
+      const body = this.envDeckBodies[i]!;
+      if (body.isValid()) {
+        for (let c = 0; c < body.numColliders(); c += 1) {
+          this.groundColliderHandles.delete(body.collider(c).handle);
+        }
+        this.world.removeRigidBody(body);
+        this.broadphaseDirty = true;
+      }
+    }
+    this.envDeckBodies.length = 0;
+  }
+
+  private rebuildEnvDeckColliders(): void {
+    const slabHalfThickness = 0.25;
+    for (let i = 0; i < this.envDeckOverrides.length; i += 1) {
+      const ov = this.envDeckOverrides[i]!;
+      if (ov.spawnDeckSlab === false) {
+        continue;
+      }
+      const hx = Math.max(0.5, (ov.maxX - ov.minX) * 0.5);
+      const hz = Math.max(0.5, (ov.maxZ - ov.minZ) * 0.5);
+      const cx = (ov.minX + ov.maxX) * 0.5;
+      const cz = (ov.minZ + ov.maxZ) * 0.5;
+      const bodyDesc = this.rapier.RigidBodyDesc.fixed().setTranslation(
+        cx,
+        ov.targetY - slabHalfThickness,
+        cz,
+      );
+      const body = this.world.createRigidBody(bodyDesc);
+      const desc = this.rapier.ColliderDesc.cuboid(hx, slabHalfThickness, hz)
+        .setFriction(0.9)
+        .setRestitution(0.0);
+      const collider = this.world.createCollider(desc, body);
+      this.groundColliderHandles.add(collider.handle);
+      this.envDeckBodies.push(body);
+      this.broadphaseDirty = true;
+    }
+  }
+
   getStats(): PhysicsStats {
     return {
       activeTileColliders: this.activeTileColliderCount,
@@ -514,6 +596,7 @@ class BambaiyaPhysicsWorld implements PhysicsWorldHandle {
     this.vehicleHandles.clear();
     this.fixedStepCallbacks.clear();
     this.groundColliderHandles.clear();
+    this.envDeckBodies.length = 0;
     this.activeTileRecords.length = 0;
     this.candidateRecords.length = 0;
     this.tiles.clear();
@@ -571,8 +654,19 @@ class BambaiyaPhysicsWorld implements PhysicsWorldHandle {
   }
 
   private activateRecord(rec: TileColliderRecord): void {
-    const groundMesh = sanitizeTrimesh(rec.data.groundPositions, rec.data.groundIndices);
-    const buildingMesh = sanitizeTrimesh(rec.data.buildingPositions, rec.data.buildingIndices);
+    const rawGround = this.envFlatMode
+      ? flattenGroundPositionsForEnv(
+          rec.data.groundPositions,
+          rec.data.centerX,
+          rec.data.centerZ,
+          this.envDeckOverrides,
+        )
+      : rec.data.groundPositions;
+    const rawBuildings = this.envFlatMode
+      ? groundBuildingPositionsForEnv(rec.data.buildingPositions, rec.data.groundPositions)
+      : rec.data.buildingPositions;
+    const groundMesh = sanitizeTrimesh(rawGround, rec.data.groundIndices);
+    const buildingMesh = sanitizeTrimesh(rawBuildings, rec.data.buildingIndices);
     if (!groundMesh && !buildingMesh) {
       return;
     }
@@ -664,7 +758,7 @@ class BambaiyaPhysicsWorld implements PhysicsWorldHandle {
  */
 export async function createPhysicsWorld(
   options?: PhysicsWorldOptions,
-): Promise<PhysicsWorldHandle> {
+): Promise<EnvAwarePhysicsWorldHandle> {
   const rapier = await initPhysics();
   return new BambaiyaPhysicsWorld(rapier, options);
 }

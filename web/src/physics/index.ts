@@ -28,5 +28,14 @@ export {
   DEFAULT_NUM_SOLVER_ITERATIONS,
   DEFAULT_PHYSICS_RADIUS_TILES,
   sanitizeTrimesh,
+  type EnvAwarePhysicsWorldHandle,
   type PhysicsWorldOptions,
 } from './physicsWorld.ts';
+export {
+  flattenGroundPositionsForEnv,
+  groundBuildingPositionsForEnv,
+  matchBridgeDeckOverride,
+  MUMBAI_ENV_DECK_OVERRIDES,
+  quantizeDeckHeightRh,
+  type BridgeDeckOverride,
+} from './envGroundAlign.ts';

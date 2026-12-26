@@ -87,7 +87,7 @@ export class ParkedTaxiManager {
 
     for (const pose of list) {
       const model = createTaxiModel(this.shared, VEHICLE_PROFILES.taxi);
-      const y = 0.75;
+      const y = 0.72;
       model.root.position.set(pose.x, y, pose.z);
       model.root.rotation.set(0, pose.headingRad, 0);
       parentGroup.add(model.root);
@@ -115,7 +115,9 @@ export class ParkedTaxiManager {
       if (!entry.visible || entry.snappedToGround) {
         continue;
       }
-      const hit = physics.raycastGround(entry.x, entry.z, 120);
+      const isEnvFlat = Boolean((physics as { isEnvFlatMode?: () => boolean }).isEnvFlatMode?.());
+      const fromY = isEnvFlat ? Math.max(entry.y + 3.5, 4.0) : 120;
+      const hit = physics.raycastGround(entry.x, entry.z, fromY);
       if (hit) {
         entry.y = hit.y + 0.72;
         entry.snappedToGround = true;
