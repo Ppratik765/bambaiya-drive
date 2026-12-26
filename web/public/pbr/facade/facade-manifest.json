@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "resolution": 512,
+  "layers": [
+    {
+      "name": "art_deco",
+      "index": 0,
+      "sourceId": "painted_plaster_wall",
+      "albedo": "art_deco_albedo.webp",
+      "normal": "art_deco_normal.webp",
+      "ormh": "art_deco_ormh.webp",
+      "mask": "art_deco_mask.webp",
+      "defaultRoughness": 0.8,
+      "defaultMetalness": 0.03
+    },
+    {
+      "name": "victorian_gothic",
+      "index": 1,
+      "sourceId": "old_sandstone_02",
+      "albedo": "victorian_gothic_albedo.webp",
+      "normal": "victorian_gothic_normal.webp",
+      "ormh": "victorian_gothic_ormh.webp",
+      "mask": "victorian_gothic_mask.webp",
+      "defaultRoughness": 0.86,
+      "defaultMetalness": 0.03
+    },
+    {
+      "name": "chawl",
+      "index": 2,
+      "sourceId": "damaged_plaster",
+      "albedo": "chawl_albedo.webp",
+      "normal": "chawl_normal.webp",
+      "ormh": "chawl_ormh.webp",
+      "mask": "chawl_mask.webp",
+      "defaultRoughness": 0.88,
+      "defaultMetalness": 0.02
+    },
+    {
+      "name": "midrise_concrete",
+      "index": 3,
+      "sourceId": "grey_plaster_02",
+      "albedo": "midrise_concrete_albedo.webp",
+      "normal": "midrise_concrete_normal.webp",
+      "ormh": "midrise_concrete_ormh.webp",
+      "mask": "midrise_concrete_mask.webp",
+      "defaultRoughness": 0.84,
+      "defaultMetalness": 0.03
+    },
+    {
+      "name": "highrise_glass",
+      "index": 4,
+      "sourceId": "concrete_slab_wall_02",
+      "albedo": "highrise_glass_albedo.webp",
+      "normal": "highrise_glass_normal.webp",
+      "ormh": "highrise_glass_ormh.webp",
+      "mask": "highrise_glass_mask.webp",
+      "defaultRoughness": 0.14,
+      "defaultMetalness": 0.42
+    },
+    {
+      "name": "informal",
+      "index": 5,
+      "sourceId": "brick_wall_003",
+      "albedo": "informal_albedo.webp",
+      "normal": "informal_normal.webp",
+      "ormh": "informal_ormh.webp",
+      "mask": "informal_mask.webp",
+      "defaultRoughness": 0.92,
+      "defaultMetalness": 0.02
+    },
+    {
+      "name": "industrial",
+      "index": 6,
+      "sourceId": "concrete_floor_damaged_01",
+      "albedo": "industrial_albedo.webp",
+      "normal": "industrial_normal.webp",
+      "ormh": "industrial_ormh.webp",
+      "mask": "industrial_mask.webp",
+      "defaultRoughness": 0.88,
+      "defaultMetalness": 0.08
+    },
+    {
+      "name": "heritage_landmark",
+      "index": 7,
+      "sourceId": "large_sandstone_blocks_01",
+      "albedo": "heritage_landmark_albedo.webp",
+      "normal": "heritage_landmark_normal.webp",
+      "ormh": "heritage_landmark_ormh.webp",
+      "mask": "heritage_landmark_mask.webp",
+      "defaultRoughness": 0.84,
+      "defaultMetalness": 0.03
+    },
+    {
+      "name": "religious",
+      "index": 8,
+      "sourceId": "marble_01",
+      "albedo": "religious_albedo.webp",
+      "normal": "religious_normal.webp",
+      "ormh": "religious_ormh.webp",
+      "mask": "religious_mask.webp",
+      "defaultRoughness": 0.62,
+      "defaultMetalness": 0.04
+    },
+    {
+      "name": "generic",
+      "index": 9,
+      "sourceId": "beige_wall_001",
+      "albedo": "generic_albedo.webp",
+      "normal": "generic_normal.webp",
+      "ormh": "generic_ormh.webp",
+      "mask": "generic_mask.webp",
+      "defaultRoughness": 0.84,
+      "defaultMetalness": 0.02
+    },
+    {
+      "name": "shopfront_std",
+      "index": 10,
+      "sourceId": "grey_plaster",
+      "albedo": "shopfront_std_albedo.webp",
+      "normal": "shopfront_std_normal.webp",
+      "ormh": "shopfront_std_ormh.webp",
+      "mask": "shopfront_std_mask.webp",
+      "defaultRoughness": 0.84,
+      "defaultMetalness": 0.08
+    },
+    {
+      "name": "shopfront_deco",
+      "index": 11,
+      "sourceId": "old_sandstone_02",
+      "albedo": "shopfront_deco_albedo.webp",
+      "normal": "shopfront_deco_normal.webp",
+      "ormh": "shopfront_deco_ormh.webp",
+      "mask": "shopfront_deco_mask.webp",
+      "defaultRoughness": 0.82,
+      "defaultMetalness": 0.06
+    },
+    {
+      "name": "deco_parapet",
+      "index": 12,
+      "sourceId": "painted_plaster_wall",
+      "albedo": "deco_parapet_albedo.webp",
+      "normal": "deco_parapet_normal.webp",
+      "ormh": "deco_parapet_ormh.webp",
+      "mask": "deco_parapet_mask.webp",
+      "defaultRoughness": 0.8,
+      "defaultMetalness": 0.03
+    },
+    {
+      "name": "flat_roof",
+      "index": 13,
+      "sourceId": "dirty_concrete",
+      "albedo": "flat_roof_albedo.webp",
+      "normal": "flat_roof_normal.webp",
+      "ormh": "flat_roof_ormh.webp",
+      "mask": "flat_roof_mask.webp",
+      "defaultRoughness": 0.9,
+      "defaultMetalness": 0.02
+    },
+    {
+      "name": "mangalore_tile",
+      "index": 14,
+      "sourceId": "clay_roof_tiles_02",
+      "albedo": "mangalore_tile_albedo.webp",
+      "normal": "mangalore_tile_normal.webp",
+      "ormh": "mangalore_tile_ormh.webp",
+      "mask": "mangalore_tile_mask.webp",
+      "defaultRoughness": 0.8,
+      "defaultMetalness": 0.02
+    },
+    {
+      "name": "corrugated_roof",
+      "index": 15,
+      "sourceId": "corrugated_iron_02",
+      "albedo": "corrugated_roof_albedo.webp",
+      "normal": "corrugated_roof_normal.webp",
+      "ormh": "corrugated_roof_ormh.webp",
+      "mask": "corrugated_roof_mask.webp",
+      "defaultRoughness": 0.48,
+      "defaultMetalness": 0.64
+    }
+  ]
+}

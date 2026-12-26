@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "resolution": 512,
+  "layers": [
+    {
+      "name": "built_up",
+      "index": 0,
+      "sourceId": "concrete_floor_worn_001",
+      "albedo": "built_up_albedo.webp",
+      "normal": "built_up_normal.webp",
+      "ormh": "built_up_ormh.webp",
+      "defaultRoughness": 0.88,
+      "defaultMetalness": 0.02
+    },
+    {
+      "name": "park_grass",
+      "index": 1,
+      "sourceId": "leafy_grass",
+      "albedo": "park_grass_albedo.webp",
+      "normal": "park_grass_normal.webp",
+      "ormh": "park_grass_ormh.webp",
+      "defaultRoughness": 0.88,
+      "defaultMetalness": 0.01
+    },
+    {
+      "name": "maidan_turf",
+      "index": 2,
+      "sourceId": "sparse_grass",
+      "albedo": "maidan_turf_albedo.webp",
+      "normal": "maidan_turf_normal.webp",
+      "ormh": "maidan_turf_ormh.webp",
+      "defaultRoughness": 0.86,
+      "defaultMetalness": 0.01
+    },
+    {
+      "name": "beach_sand",
+      "index": 3,
+      "sourceId": "coast_sand_01",
+      "albedo": "beach_sand_albedo.webp",
+      "normal": "beach_sand_normal.webp",
+      "ormh": "beach_sand_ormh.webp",
+      "defaultRoughness": 0.92,
+      "defaultMetalness": 0.01
+    },
+    {
+      "name": "wet_sand",
+      "index": 4,
+      "sourceId": "damp_beach_sand_02",
+      "albedo": "wet_sand_albedo.webp",
+      "normal": "wet_sand_normal.webp",
+      "ormh": "wet_sand_ormh.webp",
+      "defaultRoughness": 0.28,
+      "defaultMetalness": 0.02
+    },
+    {
+      "name": "plaza_paved",
+      "index": 5,
+      "sourceId": "precast_stone_paving",
+      "albedo": "plaza_paved_albedo.webp",
+      "normal": "plaza_paved_normal.webp",
+      "ormh": "plaza_paved_ormh.webp",
+      "defaultRoughness": 0.82,
+      "defaultMetalness": 0.02
+    },
+    {
+      "name": "rail_ballast",
+      "index": 6,
+      "sourceId": "gravel",
+      "albedo": "rail_ballast_albedo.webp",
+      "normal": "rail_ballast_normal.webp",
+      "ormh": "rail_ballast_ormh.webp",
+      "defaultRoughness": 0.94,
+      "defaultMetalness": 0.02
+    },
+    {
+      "name": "industrial_dirt",
+      "index": 7,
+      "sourceId": "dirt_floor",
+      "albedo": "industrial_dirt_albedo.webp",
+      "normal": "industrial_dirt_normal.webp",
+      "ormh": "industrial_dirt_ormh.webp",
+      "defaultRoughness": 0.94,
+      "defaultMetalness": 0.01
+    },
+    {
+      "name": "asphalt",
+      "index": 8,
+      "sourceId": "asphalt_02",
+      "albedo": "asphalt_albedo.webp",
+      "normal": "asphalt_normal.webp",
+      "ormh": "asphalt_ormh.webp",
+      "defaultRoughness": 0.76,
+      "defaultMetalness": 0.03
+    },
+    {
+      "name": "concrete_road",
+      "index": 9,
+      "sourceId": "concrete_floor_02",
+      "albedo": "concrete_road_albedo.webp",
+      "normal": "concrete_road_normal.webp",
+      "ormh": "concrete_road_ormh.webp",
+      "defaultRoughness": 0.84,
+      "defaultMetalness": 0.02
+    },
+    {
+      "name": "sidewalk_paver",
+      "index": 10,
+      "sourceId": "hexagonal_concrete_paving",
+      "albedo": "sidewalk_paver_albedo.webp",
+      "normal": "sidewalk_paver_normal.webp",
+      "ormh": "sidewalk_paver_ormh.webp",
+      "defaultRoughness": 0.82,
+      "defaultMetalness": 0.02
+    },
+    {
+      "name": "kerb_stone",
+      "index": 11,
+      "sourceId": "concrete_slab_wall",
+      "albedo": "kerb_stone_albedo.webp",
+      "normal": "kerb_stone_normal.webp",
+      "ormh": "kerb_stone_ormh.webp",
+      "defaultRoughness": 0.86,
+      "defaultMetalness": 0.02
+    }
+  ]
+}

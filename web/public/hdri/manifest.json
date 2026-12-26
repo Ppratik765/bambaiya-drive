@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "hdris": [
+    {
+      "slot": "clear",
+      "sourceId": "kloofendal_43d_clear_puresky",
+      "file": "clear.hdr",
+      "width": 1024,
+      "height": 512,
+      "bytes": 1197698
+    },
+    {
+      "slot": "hazy",
+      "sourceId": "kloofendal_28d_misty_puresky",
+      "file": "hazy.hdr",
+      "width": 1024,
+      "height": 512,
+      "bytes": 1246913
+    },
+    {
+      "slot": "sunset",
+      "sourceId": "qwantani_sunset_puresky",
+      "file": "sunset.hdr",
+      "width": 1024,
+      "height": 512,
+      "bytes": 1077749
+    },
+    {
+      "slot": "monsoon",
+      "sourceId": "kloofendal_overcast_puresky",
+      "file": "monsoon.hdr",
+      "width": 1024,
+      "height": 512,
+      "bytes": 1186786
+    },
+    {
+      "slot": "night",
+      "sourceId": "qwantani_night_puresky",
+      "file": "night.hdr",
+      "width": 1024,
+      "height": 512,
+      "bytes": 1397000
+    }
+  ]
+}

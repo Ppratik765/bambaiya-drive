@@ -1,5 +1,9 @@
 import * as THREE from 'three';
-import type { BuildingMaterialGroup, RoadSurfaceKind } from '../../core/worldInterfaces.ts';
+import type {
+  BuildingMaterialGroup,
+  QualityPresetName,
+  RoadSurfaceKind,
+} from '../../core/worldInterfaces.ts';
 import { createPbrBuildingMaterial } from './pbrBuildingMaterial.ts';
 import { createPbrGroundMaterial } from './pbrGroundMaterial.ts';
 import { createPbrRoadMaterial } from './pbrRoadMaterial.ts';
@@ -8,13 +12,40 @@ import {
   createPbrSeaPlaneMesh,
   setPbrSeaEnvironmentProbe,
 } from './pbrSeaMaterial.ts';
-import { createFacadeTextureArrayBank, createTextureArrayBank } from './textureArrayBank.ts';
+import {
+  createFacadeTextureArrayBank,
+  createTextureArrayBank,
+  loadFromManifest,
+} from './textureArrayBank.ts';
 import type {
   PbrRendererMode,
   PbrSharedUniforms,
   PbrSyncParams,
   TextureArrayBank,
 } from './pbrTypes.ts';
+
+/**
+ * Tier-aware texture-array resolutions keeping every preset safely inside its
+ * ADR-0009 texture VRAM budget (see ADR-0010).
+ */
+export function getPbrTierResolutions(preset: QualityPresetName): {
+  readonly surfaceResolution: 256 | 512 | 1024;
+  readonly facadeResolution: 512 | 1024;
+} {
+  if (preset === 'low') {
+    return { surfaceResolution: 256, facadeResolution: 512 };
+  }
+  if (preset === 'ultra') {
+    return { surfaceResolution: 1024, facadeResolution: 1024 };
+  }
+  return { surfaceResolution: 512, facadeResolution: 512 };
+}
+
+export interface PbrPackLoadResult {
+  readonly surfaceLoaded: number;
+  readonly facadeLoaded: number;
+  readonly ok: boolean;
+}
 
 export interface PbrMaterialFactoryOptions {
   /** Initial renderer mode (`deferred` for Medium/High/Ultra, `forward` for Low fallback). */
@@ -176,6 +207,34 @@ export class PbrMaterialFactory {
 
   getFacadeBank(): TextureArrayBank {
     return this.facadeBank;
+  }
+
+  /**
+   * Asynchronously upgrade starter procedural texture arrays with Phase B CC0 WebP packs.
+   * Safe offline / on 404: retains procedural starter layers without throwing.
+   */
+  async loadPbrPacks(baseUrl = '/pbr', concurrency = 4): Promise<PbrPackLoadResult> {
+    if (this.disposed) {
+      return { surfaceLoaded: 0, facadeLoaded: 0, ok: false };
+    }
+    const cleanBase = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
+    let surfaceLoaded = 0;
+    let facadeLoaded = 0;
+    const [sRes, fRes] = await Promise.allSettled([
+      loadFromManifest(`${cleanBase}/surface/surface-manifest.json`, this.surfaceBank, concurrency),
+      loadFromManifest(`${cleanBase}/facade/facade-manifest.json`, this.facadeBank, concurrency),
+    ]);
+    if (sRes.status === 'fulfilled') {
+      surfaceLoaded = sRes.value.loadedLayers;
+    }
+    if (fRes.status === 'fulfilled') {
+      facadeLoaded = fRes.value.loadedLayers;
+    }
+    return {
+      surfaceLoaded,
+      facadeLoaded,
+      ok: surfaceLoaded > 0 || facadeLoaded > 0,
+    };
   }
 
   getTerrainMaterial(macroTexture: THREE.Texture | null): THREE.Material {

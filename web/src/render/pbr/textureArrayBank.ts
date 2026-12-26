@@ -831,7 +831,11 @@ export function replaceLayerFromImageData(
   }
 }
 
-async function fetchImageToRgba(url: string, size: number): Promise<Uint8ClampedArray> {
+async function fetchImageToRgba(
+  url: string,
+  size: number,
+  flipY = false,
+): Promise<Uint8ClampedArray> {
   const resp = await fetch(url);
   if (!resp.ok) {
     throw new Error(`Failed to fetch PBR map ${url}: HTTP ${resp.status}`);
@@ -845,6 +849,10 @@ async function fetchImageToRgba(url: string, size: number): Promise<Uint8Clamped
   if (!ctx) {
     bitmap.close();
     throw new Error('2D canvas context unavailable for PBR manifest decode');
+  }
+  if (flipY) {
+    ctx.translate(0, size);
+    ctx.scale(1, -1);
   }
   ctx.drawImage(bitmap, 0, 0, size, size);
   bitmap.close();
@@ -878,12 +886,14 @@ function buildConstantOrmhRgba(size: number, rough: number, metal: number): Uint
 }
 
 /**
- * Load a Phase B CC0 PBR texture manifest JSON and replace matching layers in `bank`.
- * Zero external requests occur in Phase A unless a caller explicitly invokes this API.
+ * Load a Phase B CC0 PBR texture manifest JSON and replace matching layers in `bank`
+ * with bounded parallel concurrency. Zero external requests occur in Phase A unless
+ * a caller explicitly invokes this API.
  */
 export async function loadFromManifest(
   url: string,
   bank: TextureArrayBank,
+  concurrency = 4,
 ): Promise<{ readonly loadedLayers: number; readonly manifest: PbrTextureManifest }> {
   const resp = await fetch(url);
   if (!resp.ok) {
@@ -897,36 +907,52 @@ export async function loadFromManifest(
       : `${baseUrl}${entryUrl}`;
 
   let loadedLayers = 0;
-  for (const entry of manifest.layers) {
-    const idx = entry.index ?? bank.getLayerIndex(entry.name);
-    if (idx < 0 || idx >= bank.layerCount) continue;
+  let nextIdx = 0;
+  const workerCount = Math.max(1, Math.min(concurrency, manifest.layers.length));
 
-    const albedo = await fetchImageToRgba(resolveUrl(entry.albedo), bank.size);
-    const normal = entry.normal
-      ? await fetchImageToRgba(resolveUrl(entry.normal), bank.size)
-      : buildFlatNormalRgba(bank.size);
-    const ormh = entry.ormh
-      ? await fetchImageToRgba(resolveUrl(entry.ormh), bank.size)
-      : buildConstantOrmhRgba(
-          bank.size,
-          entry.defaultRoughness ?? 0.82,
-          entry.defaultMetalness ?? 0.02,
-        );
-    const mask =
-      entry.mask && bank.maskArray
-        ? await fetchImageToRgba(resolveUrl(entry.mask), bank.size)
-        : undefined;
+  const runWorker = async (): Promise<void> => {
+    while (nextIdx < manifest.layers.length) {
+      const i = nextIdx;
+      nextIdx += 1;
+      const entry = manifest.layers[i];
+      if (!entry) continue;
+      const idx = entry.index ?? bank.getLayerIndex(entry.name);
+      if (idx < 0 || idx >= bank.layerCount) continue;
 
-    replaceLayerFromImageData(bank, idx, {
-      albedo,
-      normal,
-      ormh,
-      mask,
-      width: bank.size,
-      height: bank.size,
-    });
-    loadedLayers += 1;
-  }
+      // Facade WebPs are stored right-side up on disk; flip rows vertically so v=0 is floor base
+      // and v=1 is ceiling inside WebGL2 DataArrayTexture (flipY=false).
+      const flipRows = bank.maskArray !== null;
+      const [albedo, normal, ormh, mask] = await Promise.all([
+        fetchImageToRgba(resolveUrl(entry.albedo), bank.size, flipRows),
+        entry.normal
+          ? fetchImageToRgba(resolveUrl(entry.normal), bank.size, flipRows)
+          : Promise.resolve(buildFlatNormalRgba(bank.size)),
+        entry.ormh
+          ? fetchImageToRgba(resolveUrl(entry.ormh), bank.size, flipRows)
+          : Promise.resolve(
+              buildConstantOrmhRgba(
+                bank.size,
+                entry.defaultRoughness ?? 0.82,
+                entry.defaultMetalness ?? 0.02,
+              ),
+            ),
+        entry.mask && bank.maskArray
+          ? fetchImageToRgba(resolveUrl(entry.mask), bank.size, flipRows)
+          : Promise.resolve(undefined),
+      ]);
 
+      replaceLayerFromImageData(bank, idx, {
+        albedo,
+        normal,
+        ormh,
+        mask,
+        width: bank.size,
+        height: bank.size,
+      });
+      loadedLayers += 1;
+    }
+  };
+
+  await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
   return { loadedLayers, manifest };
 }
