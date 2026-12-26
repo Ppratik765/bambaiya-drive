@@ -143,12 +143,16 @@ vec3 pbrPerturbWorldNormal(vec3 geomN, vec3 mapN, float strength) {
 }
 
 // Triplanar projection sample for steep terrain/rock/wall slopes with world-space normal output.
+// Accepts explicit world-position derivatives (computed in uniform control flow) to use
+// textureGrad and avoid ANGLE/D3D11 warning X3595 when called inside slope branches.
 void sampleArrayTriplanar(
   sampler2DArray albedoArr,
   sampler2DArray normalArr,
   sampler2DArray ormhArr,
   vec3 worldPos,
   vec3 worldN,
+  vec3 dpdxPos,
+  vec3 dpdyPos,
   float scale,
   float layerIdx,
   out vec3 outAlbedo,
@@ -162,19 +166,26 @@ void sampleArrayTriplanar(
   vec2 uvY = worldPos.xz * scale;
   vec2 uvZ = worldPos.xy * scale;
 
-  vec3 aX = texture(albedoArr, vec3(uvX, layerIdx)).rgb;
-  vec3 aY = texture(albedoArr, vec3(uvY, layerIdx)).rgb;
-  vec3 aZ = texture(albedoArr, vec3(uvZ, layerIdx)).rgb;
+  vec2 dxX = clamp(dpdxPos.zy * scale, vec2(-0.18), vec2(0.18));
+  vec2 dyX = clamp(dpdyPos.zy * scale, vec2(-0.18), vec2(0.18));
+  vec2 dxY = clamp(dpdxPos.xz * scale, vec2(-0.18), vec2(0.18));
+  vec2 dyY = clamp(dpdyPos.xz * scale, vec2(-0.18), vec2(0.18));
+  vec2 dxZ = clamp(dpdxPos.xy * scale, vec2(-0.18), vec2(0.18));
+  vec2 dyZ = clamp(dpdyPos.xy * scale, vec2(-0.18), vec2(0.18));
+
+  vec3 aX = textureGrad(albedoArr, vec3(uvX, layerIdx), dxX, dyX).rgb;
+  vec3 aY = textureGrad(albedoArr, vec3(uvY, layerIdx), dxY, dyY).rgb;
+  vec3 aZ = textureGrad(albedoArr, vec3(uvZ, layerIdx), dxZ, dyZ).rgb;
   outAlbedo = aX * blendW.x + aY * blendW.y + aZ * blendW.z;
 
-  vec4 oX = texture(ormhArr, vec3(uvX, layerIdx));
-  vec4 oY = texture(ormhArr, vec3(uvY, layerIdx));
-  vec4 oZ = texture(ormhArr, vec3(uvZ, layerIdx));
+  vec4 oX = textureGrad(ormhArr, vec3(uvX, layerIdx), dxX, dyX);
+  vec4 oY = textureGrad(ormhArr, vec3(uvY, layerIdx), dxY, dyY);
+  vec4 oZ = textureGrad(ormhArr, vec3(uvZ, layerIdx), dxZ, dyZ);
   outOrmh = oX * blendW.x + oY * blendW.y + oZ * blendW.z;
 
-  vec3 tX = texture(normalArr, vec3(uvX, layerIdx)).xyz * 2.0 - 1.0;
-  vec3 tY = texture(normalArr, vec3(uvY, layerIdx)).xyz * 2.0 - 1.0;
-  vec3 tZ = texture(normalArr, vec3(uvZ, layerIdx)).xyz * 2.0 - 1.0;
+  vec3 tX = textureGrad(normalArr, vec3(uvX, layerIdx), dxX, dyX).xyz * 2.0 - 1.0;
+  vec3 tY = textureGrad(normalArr, vec3(uvY, layerIdx), dxY, dyY).xyz * 2.0 - 1.0;
+  vec3 tZ = textureGrad(normalArr, vec3(uvZ, layerIdx), dxZ, dyZ).xyz * 2.0 - 1.0;
 
   // Whiteout-style world-axis projection
   vec3 nX = vec3(worldN.x, worldN.y + tX.y, worldN.z + tX.x);

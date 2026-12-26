@@ -228,6 +228,15 @@ ${PBR_COMMON_GLSL}
 ${BUILDING_HELPER_GLSL}
 
 void main() {
+  vec2 localPosXzDx = dFdx(vLocalPos.xz);
+  vec2 localPosXzDy = dFdy(vLocalPos.xz);
+  vec2 wallUvDx = dFdx(vWallUv);
+  vec2 wallUvDy = dFdy(vWallUv);
+  vec3 localPosDx = dFdx(vLocalPos);
+  vec3 localPosDy = dFdy(vLocalPos);
+  float uniformUvFw = length(abs(wallUvDx) + abs(wallUvDy));
+  float uniformPosFw = length(abs(localPosDx) + abs(localPosDy));
+
   int archId = int(clamp(floor(vArchetypeId + 0.5), 0.0, 9.0));
   int roofId = int(clamp(floor(vRoofId + 0.5), 0.0, 5.0));
   int srcId = int(clamp(floor(vHeightSource + 0.5), 0.0, 3.0));
@@ -263,8 +272,8 @@ void main() {
     if (roofId == 1 || roofId == 2) roofLayer = ${tileRoofIdx};
     else if (roofId == 4) roofLayer = ${corrRoofIdx};
 
-    vec2 rDx = clamp(dFdx(roofUv), vec2(-0.18), vec2(0.18));
-    vec2 rDy = clamp(dFdy(roofUv), vec2(-0.18), vec2(0.18));
+    vec2 rDx = clamp(localPosXzDx * 0.095, vec2(-0.18), vec2(0.18));
+    vec2 rDy = clamp(localPosXzDy * 0.095, vec2(-0.18), vec2(0.18));
     vec3 rTex = textureGrad(uFacadeAlbedo, vec3(roofUv, roofLayer), rDx, rDy).rgb;
     vec3 rNrmMap = textureGrad(uFacadeNormal, vec3(roofUv, roofLayer), rDx, rDy).xyz;
     vec4 rOrmh = textureGrad(uFacadeOrmh, vec3(roofUv, roofLayer), rDx, rDy);
@@ -294,7 +303,7 @@ void main() {
     float bayW = pbrBldgBayWidthM(archId);
 
     float wallUWorld = dot(vLocalPos.xz, vec2(-localN.z, localN.x));
-    float uvScale = length(fwidth(vWallUv)) / max(length(fwidth(vLocalPos)), 1e-5);
+    float uvScale = uniformUvFw / max(uniformPosFw, 1e-5);
     bool hasMetricUv = (uvScale > 0.35);
     float wallU = hasMetricUv ? vWallUv.x : wallUWorld;
     float hAboveBase = hasMetricUv ? max(vWallUv.y, 0.0) : max(vLocalPos.y, 0.0);
@@ -329,9 +338,13 @@ void main() {
       layerIdx = ${parapetIdx};
     }
 
-    vec2 contUv = vec2(rawCellU, rawCellV);
-    vec2 fDx = clamp(dFdx(contUv), vec2(-0.12), vec2(0.12));
-    vec2 fDy = clamp(dFdy(contUv), vec2(-0.12), vec2(0.12));
+    vec2 fDx = clamp(vec2(wallUvDx.x / bayW, wallUvDy.y / floorH), vec2(-0.12), vec2(0.12));
+    vec2 fDy = clamp(vec2(wallUvDy.x / bayW, wallUvDx.y / floorH), vec2(-0.12), vec2(0.12));
+    if (!hasMetricUv) {
+      vec2 tDir = vec2(-localN.z, localN.x);
+      fDx = clamp(vec2(dot(localPosXzDx, tDir) / bayW, localPosDx.y / floorH), vec2(-0.12), vec2(0.12));
+      fDy = clamp(vec2(dot(localPosXzDy, tDir) / bayW, localPosDy.y / floorH), vec2(-0.12), vec2(0.12));
+    }
     vec2 sampleUv = vec2(fract(rawCellU), clamp(localCellV, 0.004, 0.996));
 
     vec3 texAlb = textureGrad(uFacadeAlbedo, vec3(sampleUv, layerIdx), fDx, fDy).rgb;
@@ -513,6 +526,12 @@ ${BUILDING_HELPER_GLSL}
 }
 
 const FORWARD_BLDG_FRAG_COLOR = /* glsl */ `
+vec2 pRoofDx = clamp(dFdx(vPbrLocalPos.xz) * 0.095, vec2(-0.18), vec2(0.18));
+vec2 pRoofDy = clamp(dFdy(vPbrLocalPos.xz) * 0.095, vec2(-0.18), vec2(0.18));
+vec2 pPosXzDx = dFdx(vPbrLocalPos.xz);
+vec2 pPosXzDy = dFdy(vPbrLocalPos.xz);
+float pPosYDx = dFdx(vPbrLocalPos.y);
+float pPosYDy = dFdy(vPbrLocalPos.y);
 int pArch = int(clamp(floor(vPbrArchId + 0.5), 0.0, 9.0));
 int pRoof = int(clamp(floor(vPbrRoofId + 0.5), 0.0, 5.0));
 int pSrc = int(clamp(floor(vPbrHeightSrc + 0.5), 0.0, 3.0));
@@ -530,22 +549,25 @@ if (uDebugColorMode == 1) {
 } else if (pIsRoof) {
   float rLayer = (pRoof == 1 || pRoof == 2) ? 14.0 : ((pRoof == 4) ? 15.0 : 13.0);
   vec2 rUv = vPbrLocalPos.xz * 0.095;
-  diffuseColor.rgb = texture(uFacadeAlbedo, vec3(rUv, rLayer)).rgb * pbrBldgRoofTint(pRoof, vPbrBldgSeed);
-  pRoughOut = mix(texture(uFacadeOrmh, vec3(rUv, rLayer)).g, 0.2, uWetness * 0.6);
+  diffuseColor.rgb = textureGrad(uFacadeAlbedo, vec3(rUv, rLayer), pRoofDx, pRoofDy).rgb * pbrBldgRoofTint(pRoof, vPbrBldgSeed);
+  pRoughOut = mix(textureGrad(uFacadeOrmh, vec3(rUv, rLayer), pRoofDx, pRoofDy).g, 0.2, uWetness * 0.6);
   pMetalOut = (pRoof == 4) ? 0.48 : 0.04;
 } else {
   float bayW = pbrBldgBayWidthM(pArch);
   float dFloorH = pbrBldgFloorHeight(pArch);
-  float wallU = dot(vPbrLocalPos.xz, vec2(-pLocalN.z, pLocalN.x));
+  vec2 pTan = vec2(-pLocalN.z, pLocalN.x);
+  float wallU = dot(vPbrLocalPos.xz, pTan);
   float hBase = max(vPbrLocalPos.y, 0.0);
   float effStoreys = (vPbrStoreys > 0.5) ? vPbrStoreys : max(1.0, floor(pSafeH / dFloorH + 0.5));
   float floorH = clamp(pSafeH / effStoreys, 2.5, 5.2);
   bool isGround = (vPbrGroundFloor > 0.72 && hBase <= 4.6 && pSafeH >= 5.5);
   float fLayer = isGround ? ((pArch == 0 || pArch == 1) ? 11.0 : 10.0) : float(pArch);
   vec2 fUv = vec2(fract(wallU / bayW), clamp(isGround ? hBase / 4.0 : fract(hBase / floorH), 0.004, 0.996));
-  vec3 texAlb = texture(uFacadeAlbedo, vec3(fUv, fLayer)).rgb;
-  vec4 texOrmh = texture(uFacadeOrmh, vec3(fUv, fLayer));
-  vec4 texMask = texture(uFacadeMask, vec3(fUv, fLayer));
+  vec2 fDx = clamp(vec2(dot(pPosXzDx, pTan) / bayW, pPosYDx / floorH), vec2(-0.12), vec2(0.12));
+  vec2 fDy = clamp(vec2(dot(pPosXzDy, pTan) / bayW, pPosYDy / floorH), vec2(-0.12), vec2(0.12));
+  vec3 texAlb = textureGrad(uFacadeAlbedo, vec3(fUv, fLayer), fDx, fDy).rgb;
+  vec4 texOrmh = textureGrad(uFacadeOrmh, vec3(fUv, fLayer), fDx, fDy);
+  vec4 texMask = textureGrad(uFacadeMask, vec3(fUv, fLayer), fDx, fDy);
   float winM = smoothstep(0.55, 0.88, texMask.r);
   float baseAo = (vPbrBaseAo > 0.01) ? clamp(vPbrBaseAo, 0.45, 1.0) : mix(0.48, 1.0, smoothstep(0.0, 4.2, hBase));
   diffuseColor.rgb = texAlb * mix(pbrBldgArchetypeTint(pArch, vPbrBldgSeed), vec3(1.0), 0.16) * baseAo * mix(1.0, 0.76, uWetness);
@@ -586,6 +608,7 @@ export function createPbrBuildingDeferredMaterial(
   });
   mat.name = `m7r-pbr-building-deferred-${group}`;
   mat.userData.m7rPass = M7R_PASS_GBUFFER;
+  mat.userData.m7rGbuffer = true;
   return mat;
 }
 
@@ -607,6 +630,7 @@ export function createPbrBuildingForwardMaterial(
   });
   mat.name = `m7r-pbr-building-forward-${group}`;
   mat.userData.m7rPass = M7R_PASS_GBUFFER;
+  mat.userData.m7rGbuffer = false;
   mat.customProgramCacheKey = () => `m7r-pbr-bldg-fwd-${group}`;
   const preamble = buildForwardBldgFragPreamble(group);
   mat.onBeforeCompile = (shader) => {
