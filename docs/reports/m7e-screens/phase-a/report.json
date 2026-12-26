@@ -1,0 +1,665 @@
+{
+  "distDir": "C:\\Users\\ppmak\\Downloads\\bambaiya-drive\\web\\dist",
+  "unmaskedRenderer": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "envStateCheck": {
+    "enabled": true,
+    "ready": true,
+    "singleThreeInstance": true,
+    "glRenderer": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "cityOrigin": [
+      271500,
+      2096000
+    ],
+    "hour": 19.022910000000067,
+    "weather": "drizzle",
+    "preset": "low",
+    "calls": 258,
+    "triangles": 252057,
+    "geometries": 700,
+    "textures": 73,
+    "programs": 74,
+    "filesLoaded": 2,
+    "filesWanted": 0,
+    "idle": true,
+    "envFlatMode": true,
+    "visualsEnabled": false
+  },
+  "driveCheck": {
+    "movedM": 0,
+    "maxSpeedKph": 0,
+    "y": -14.17
+  },
+  "flyovers": {
+    "kemps": {
+      "x": -2349.9,
+      "y": -1.44,
+      "z": -1038.5,
+      "speedKph": 0,
+      "file": "docs/reports/m7e-screens/phase-a/drive-kemps-flyover.png"
+    },
+    "jj": {
+      "x": 346.7,
+      "y": -1.44,
+      "z": 126.2,
+      "speedKph": 0,
+      "file": "docs/reports/m7e-screens/phase-a/drive-jj-flyover.png"
+    }
+  },
+  "rafBench": {
+    "low": {
+      "frames": 176,
+      "avgFps": 35.2,
+      "p50Ms": 33.1,
+      "p95Ms": 50,
+      "calls": 166,
+      "triangles": 466851,
+      "geometries": 634,
+      "textures": 68
+    },
+    "medium": {
+      "frames": 100,
+      "avgFps": 19.9,
+      "p50Ms": 49.95,
+      "p95Ms": 66.71,
+      "calls": 198,
+      "triangles": 573810,
+      "geometries": 695,
+      "textures": 68
+    }
+  },
+  "memoryLeakCheck": {
+    "first": {
+      "step": 1,
+      "landmark": "Chhatrapati Shivaji Maharaj Terminus",
+      "geometries": 771,
+      "textures": 73,
+      "calls": 222,
+      "triangles": 251544
+    },
+    "tenth": {
+      "step": 10,
+      "landmark": "Mumbai University and Bombay High Court",
+      "geometries": 729,
+      "textures": 73,
+      "calls": 227,
+      "triangles": 153567
+    },
+    "trace": [
+      {
+        "step": 1,
+        "landmark": "Chhatrapati Shivaji Maharaj Terminus",
+        "geometries": 771,
+        "textures": 73,
+        "calls": 222,
+        "triangles": 251544
+      },
+      {
+        "step": 2,
+        "landmark": "Gateway of India",
+        "geometries": 743,
+        "textures": 73,
+        "calls": 261,
+        "triangles": 260449
+      },
+      {
+        "step": 3,
+        "landmark": "Haji Ali Dargah and Causeway",
+        "geometries": 728,
+        "textures": 73,
+        "calls": 132,
+        "triangles": 93016
+      },
+      {
+        "step": 4,
+        "landmark": "Marine Drive Promenade with Tetrapods",
+        "geometries": 776,
+        "textures": 73,
+        "calls": 274,
+        "triangles": 204902
+      },
+      {
+        "step": 5,
+        "landmark": "Taj Mahal Palace",
+        "geometries": 743,
+        "textures": 73,
+        "calls": 391,
+        "triangles": 372157
+      },
+      {
+        "step": 6,
+        "landmark": "Wankhede Stadium",
+        "geometries": 745,
+        "textures": 73,
+        "calls": 265,
+        "triangles": 296665
+      },
+      {
+        "step": 7,
+        "landmark": "Worli Sea-Face and Sea Link South Pylon",
+        "geometries": 672,
+        "textures": 73,
+        "calls": 127,
+        "triangles": 92331
+      },
+      {
+        "step": 8,
+        "landmark": "Flora Fountain",
+        "geometries": 700,
+        "textures": 73,
+        "calls": 275,
+        "triangles": 176476
+      },
+      {
+        "step": 9,
+        "landmark": "Mahalaxmi Racecourse",
+        "geometries": 707,
+        "textures": 73,
+        "calls": 173,
+        "triangles": 99389
+      },
+      {
+        "step": 10,
+        "landmark": "Mumbai University and Bombay High Court",
+        "geometries": 729,
+        "textures": 73,
+        "calls": 227,
+        "triangles": 153567
+      }
+    ]
+  },
+  "screenshots": [
+    {
+      "view": "gateway",
+      "mode": "env-on-dusk",
+      "file": "env-on-dusk-gateway.png",
+      "bytes": 662856,
+      "errs": 0,
+      "stats": {
+        "enabled": true,
+        "ready": true,
+        "singleThreeInstance": true,
+        "glRenderer": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "cityOrigin": [
+          271500,
+          2096000
+        ],
+        "hour": 19,
+        "weather": "drizzle",
+        "preset": "low",
+        "calls": 166,
+        "triangles": 448621,
+        "geometries": 634,
+        "textures": 68,
+        "programs": 65,
+        "filesLoaded": 2,
+        "filesWanted": 0,
+        "idle": false,
+        "envFlatMode": true,
+        "visualsEnabled": false
+      }
+    },
+    {
+      "view": "gateway",
+      "mode": "env-on-day",
+      "file": "env-on-day-gateway.png",
+      "bytes": 673250,
+      "errs": 0,
+      "stats": {
+        "enabled": true,
+        "ready": true,
+        "singleThreeInstance": true,
+        "glRenderer": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "cityOrigin": [
+          271500,
+          2096000
+        ],
+        "hour": 10.5,
+        "weather": "clear",
+        "preset": "low",
+        "calls": 137,
+        "triangles": 407178,
+        "geometries": 621,
+        "textures": 57,
+        "programs": 58,
+        "filesLoaded": 2,
+        "filesWanted": 0,
+        "idle": false,
+        "envFlatMode": true,
+        "visualsEnabled": false
+      }
+    },
+    {
+      "view": "gateway",
+      "mode": "env-off-dusk",
+      "file": "env-off-dusk-gateway.png",
+      "bytes": 403928,
+      "errs": 0,
+      "stats": {
+        "loadedTiles": 26,
+        "loadingTiles": 0,
+        "evictedTiles": 0,
+        "queueLength": 0,
+        "lastDecodeMs": 0.3999999910593033,
+        "lastUploadMs": 0,
+        "gpuEstimatedMb": 2.059741973876953,
+        "gpuTextureMb": 97.36970520019531,
+        "manifestHash": "1a2297da6bb538ec",
+        "firstTileMs": 1620.0999999940395
+      }
+    },
+    {
+      "view": "marine-drive",
+      "mode": "env-on-dusk",
+      "file": "env-on-dusk-marine-drive.png",
+      "bytes": 692172,
+      "errs": 0,
+      "stats": {
+        "enabled": true,
+        "ready": true,
+        "singleThreeInstance": true,
+        "glRenderer": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "cityOrigin": [
+          271500,
+          2096000
+        ],
+        "hour": 19,
+        "weather": "drizzle",
+        "preset": "low",
+        "calls": 145,
+        "triangles": 365564,
+        "geometries": 618,
+        "textures": 68,
+        "programs": 65,
+        "filesLoaded": 2,
+        "filesWanted": 0,
+        "idle": true,
+        "envFlatMode": true,
+        "visualsEnabled": false
+      }
+    },
+    {
+      "view": "marine-drive",
+      "mode": "env-on-day",
+      "file": "env-on-day-marine-drive.png",
+      "bytes": 690347,
+      "errs": 0,
+      "stats": {
+        "enabled": true,
+        "ready": true,
+        "singleThreeInstance": true,
+        "glRenderer": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "cityOrigin": [
+          271500,
+          2096000
+        ],
+        "hour": 10.5,
+        "weather": "clear",
+        "preset": "low",
+        "calls": 124,
+        "triangles": 351495,
+        "geometries": 617,
+        "textures": 57,
+        "programs": 58,
+        "filesLoaded": 2,
+        "filesWanted": 0,
+        "idle": false,
+        "envFlatMode": true,
+        "visualsEnabled": false
+      }
+    },
+    {
+      "view": "marine-drive",
+      "mode": "env-off-dusk",
+      "file": "env-off-dusk-marine-drive.png",
+      "bytes": 398143,
+      "errs": 0,
+      "stats": {
+        "loadedTiles": 26,
+        "loadingTiles": 0,
+        "evictedTiles": 0,
+        "queueLength": 0,
+        "lastDecodeMs": 0.29999999701976776,
+        "lastUploadMs": 0,
+        "gpuEstimatedMb": 1.2572689056396484,
+        "gpuTextureMb": 97.35411834716797,
+        "manifestHash": "1a2297da6bb538ec",
+        "firstTileMs": 1242.4000000059605
+      }
+    },
+    {
+      "view": "csmt",
+      "mode": "env-on-dusk",
+      "file": "env-on-dusk-csmt.png",
+      "bytes": 625755,
+      "errs": 0,
+      "stats": {
+        "enabled": true,
+        "ready": true,
+        "singleThreeInstance": true,
+        "glRenderer": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "cityOrigin": [
+          271500,
+          2096000
+        ],
+        "hour": 19,
+        "weather": "drizzle",
+        "preset": "low",
+        "calls": 159,
+        "triangles": 429108,
+        "geometries": 641,
+        "textures": 68,
+        "programs": 65,
+        "filesLoaded": 3,
+        "filesWanted": 0,
+        "idle": false,
+        "envFlatMode": true,
+        "visualsEnabled": false
+      }
+    },
+    {
+      "view": "csmt",
+      "mode": "env-on-day",
+      "file": "env-on-day-csmt.png",
+      "bytes": 647323,
+      "errs": 0,
+      "stats": {
+        "enabled": true,
+        "ready": true,
+        "singleThreeInstance": true,
+        "glRenderer": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "cityOrigin": [
+          271500,
+          2096000
+        ],
+        "hour": 10.5,
+        "weather": "clear",
+        "preset": "low",
+        "calls": 145,
+        "triangles": 444969,
+        "geometries": 648,
+        "textures": 57,
+        "programs": 58,
+        "filesLoaded": 3,
+        "filesWanted": 0,
+        "idle": true,
+        "envFlatMode": true,
+        "visualsEnabled": false
+      }
+    },
+    {
+      "view": "csmt",
+      "mode": "env-off-dusk",
+      "file": "env-off-dusk-csmt.png",
+      "bytes": 375727,
+      "errs": 4,
+      "stats": {
+        "loadedTiles": 32,
+        "loadingTiles": 0,
+        "evictedTiles": 0,
+        "queueLength": 0,
+        "lastDecodeMs": 1.1000000089406967,
+        "lastUploadMs": 0,
+        "gpuEstimatedMb": 4.319334030151367,
+        "gpuTextureMb": 97.36970520019531,
+        "manifestHash": "1a2297da6bb538ec",
+        "firstTileMs": 1484.7999999970198
+      }
+    },
+    {
+      "view": "oval-maidan",
+      "mode": "env-on-dusk",
+      "file": "env-on-dusk-oval-maidan.png",
+      "bytes": 826499,
+      "errs": 0,
+      "stats": {
+        "enabled": true,
+        "ready": true,
+        "singleThreeInstance": true,
+        "glRenderer": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "cityOrigin": [
+          271500,
+          2096000
+        ],
+        "hour": 19,
+        "weather": "drizzle",
+        "preset": "low",
+        "calls": 175,
+        "triangles": 508730,
+        "geometries": 644,
+        "textures": 68,
+        "programs": 65,
+        "filesLoaded": 2,
+        "filesWanted": 0,
+        "idle": false,
+        "envFlatMode": true,
+        "visualsEnabled": false
+      }
+    },
+    {
+      "view": "oval-maidan",
+      "mode": "env-on-day",
+      "file": "env-on-day-oval-maidan.png",
+      "bytes": 954378,
+      "errs": 0,
+      "stats": {
+        "enabled": true,
+        "ready": true,
+        "singleThreeInstance": true,
+        "glRenderer": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "cityOrigin": [
+          271500,
+          2096000
+        ],
+        "hour": 10.5,
+        "weather": "clear",
+        "preset": "low",
+        "calls": 154,
+        "triangles": 493025,
+        "geometries": 641,
+        "textures": 57,
+        "programs": 58,
+        "filesLoaded": 2,
+        "filesWanted": 0,
+        "idle": false,
+        "envFlatMode": true,
+        "visualsEnabled": false
+      }
+    },
+    {
+      "view": "oval-maidan",
+      "mode": "env-off-dusk",
+      "file": "env-off-dusk-oval-maidan.png",
+      "bytes": 312354,
+      "errs": 0,
+      "stats": {
+        "loadedTiles": 27,
+        "loadingTiles": 0,
+        "evictedTiles": 0,
+        "queueLength": 0,
+        "lastDecodeMs": 0.20000000298023224,
+        "lastUploadMs": 0,
+        "gpuEstimatedMb": 3.775846481323242,
+        "gpuTextureMb": 97.36970520019531,
+        "manifestHash": "1a2297da6bb538ec",
+        "firstTileMs": 1041.5
+      }
+    },
+    {
+      "view": "worli-seaface",
+      "mode": "env-on-dusk",
+      "file": "env-on-dusk-worli-seaface.png",
+      "bytes": 627799,
+      "errs": 0,
+      "stats": {
+        "enabled": true,
+        "ready": true,
+        "singleThreeInstance": true,
+        "glRenderer": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "cityOrigin": [
+          271500,
+          2096000
+        ],
+        "hour": 19,
+        "weather": "drizzle",
+        "preset": "low",
+        "calls": 84,
+        "triangles": 67670,
+        "geometries": 583,
+        "textures": 66,
+        "programs": 65,
+        "filesLoaded": 2,
+        "filesWanted": 0,
+        "idle": false,
+        "envFlatMode": true,
+        "visualsEnabled": false
+      }
+    },
+    {
+      "view": "worli-seaface",
+      "mode": "env-on-day",
+      "file": "env-on-day-worli-seaface.png",
+      "bytes": 645460,
+      "errs": 0,
+      "stats": {
+        "enabled": true,
+        "ready": true,
+        "singleThreeInstance": true,
+        "glRenderer": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "cityOrigin": [
+          271500,
+          2096000
+        ],
+        "hour": 10.5,
+        "weather": "clear",
+        "preset": "low",
+        "calls": 62,
+        "triangles": 54150,
+        "geometries": 580,
+        "textures": 54,
+        "programs": 58,
+        "filesLoaded": 2,
+        "filesWanted": 0,
+        "idle": true,
+        "envFlatMode": true,
+        "visualsEnabled": false
+      }
+    },
+    {
+      "view": "worli-seaface",
+      "mode": "env-off-dusk",
+      "file": "env-off-dusk-worli-seaface.png",
+      "bytes": 405237,
+      "errs": 0,
+      "stats": {
+        "loadedTiles": 16,
+        "loadingTiles": 0,
+        "evictedTiles": 0,
+        "queueLength": 0,
+        "lastDecodeMs": 0.20000000298023224,
+        "lastUploadMs": 0,
+        "gpuEstimatedMb": 1.633890151977539,
+        "gpuTextureMb": 97.33333587646484,
+        "manifestHash": "1a2297da6bb538ec",
+        "firstTileMs": 1021.6000000089407
+      }
+    },
+    {
+      "view": "kemps-corner",
+      "mode": "env-on-dusk",
+      "file": "env-on-dusk-kemps-corner.png",
+      "bytes": 1020197,
+      "errs": 0,
+      "stats": {
+        "enabled": true,
+        "ready": true,
+        "singleThreeInstance": true,
+        "glRenderer": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "cityOrigin": [
+          271500,
+          2096000
+        ],
+        "hour": 19,
+        "weather": "drizzle",
+        "preset": "low",
+        "calls": 155,
+        "triangles": 381995,
+        "geometries": 701,
+        "textures": 68,
+        "programs": 65,
+        "filesLoaded": 4,
+        "filesWanted": 0,
+        "idle": true,
+        "envFlatMode": true,
+        "visualsEnabled": false
+      }
+    },
+    {
+      "view": "kemps-corner",
+      "mode": "env-on-day",
+      "file": "env-on-day-kemps-corner.png",
+      "bytes": 1154135,
+      "errs": 0,
+      "stats": {
+        "enabled": true,
+        "ready": true,
+        "singleThreeInstance": true,
+        "glRenderer": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "cityOrigin": [
+          271500,
+          2096000
+        ],
+        "hour": 10.5,
+        "weather": "clear",
+        "preset": "low",
+        "calls": 133,
+        "triangles": 365553,
+        "geometries": 693,
+        "textures": 57,
+        "programs": 58,
+        "filesLoaded": 4,
+        "filesWanted": 0,
+        "idle": true,
+        "envFlatMode": true,
+        "visualsEnabled": false
+      }
+    },
+    {
+      "view": "kemps-corner",
+      "mode": "env-off-dusk",
+      "file": "env-off-dusk-kemps-corner.png",
+      "bytes": 540777,
+      "errs": 0,
+      "stats": {
+        "loadedTiles": 25,
+        "loadingTiles": 0,
+        "evictedTiles": 0,
+        "queueLength": 0,
+        "lastDecodeMs": 0.5,
+        "lastUploadMs": 0,
+        "gpuEstimatedMb": 5.52574348449707,
+        "gpuTextureMb": 97.38009643554688,
+        "manifestHash": "1a2297da6bb538ec",
+        "firstTileMs": 1485.0999999940395
+      }
+    }
+  ],
+  "errors": [
+    "console.warn(webgl): WebGL: INVALID_OPERATION: drawElementsInstanced: no buffer is bound to enabled attribute",
+    "console.error: Failed to load resource: net::ERR_NETWORK_CHANGED"
+  ],
+  "shaderWarnings": [
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (151,1): warning X4000: use of potentially uninitialized variable (f_sun)",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (103,1): warning X4000: use of potentially uninitialized variable (f_past)",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (138,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(138,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (129,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(129,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (125,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(125,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (122,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(122,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (132,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(132,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (134,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(134,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (131,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(131,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (132,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(132,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(132,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(132,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (149,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(149,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (154,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(154,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (145,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(145,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value"
+  ]
+}
