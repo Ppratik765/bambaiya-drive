@@ -281,12 +281,21 @@ describe('Headless WebGL2 shader compilation', () => {
             });
           return;
         }
-        if (req.url && /^\/textures\/[a-z0-9_.-]+\.png$/i.test(req.url)) {
-          const texName = path.basename(req.url);
-          const atlasPath = path.join(WEB_DIR, 'public', 'textures', texName);
-          if (fs.existsSync(atlasPath)) {
-            res.writeHead(200, { 'Content-Type': 'image/png' });
-            res.end(fs.readFileSync(atlasPath));
+        if (req.url && /^\/(textures|pbr|hdri)\/[a-z0-9_/.-]+$/i.test(req.url)) {
+          const safeRel = req.url.split('?')[0]!.replace(/^\/+/, '');
+          const assetPath = path.join(WEB_DIR, 'public', safeRel);
+          if (fs.existsSync(assetPath) && fs.statSync(assetPath).isFile()) {
+            const ext = path.extname(assetPath).toLowerCase();
+            const mime =
+              ext === '.png'
+                ? 'image/png'
+                : ext === '.webp'
+                  ? 'image/webp'
+                  : ext === '.json'
+                    ? 'application/json'
+                    : 'application/octet-stream';
+            res.writeHead(200, { 'Content-Type': mime });
+            res.end(fs.readFileSync(assetPath));
             return;
           }
         }

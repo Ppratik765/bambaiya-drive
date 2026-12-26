@@ -14,6 +14,7 @@ import {
   type DeferredFrameContext,
   type ToneMapperMode,
 } from './deferred/index.ts';
+import { HdriEnvironmentBank, selectHdriSlot, type HdriSlot } from './pbr/hdriLoader.ts';
 import { MumbaiMaterialFactory } from './materials.ts';
 import { createPostFxPipeline } from './postfx.ts';
 import { SkyController } from './sky.ts';
@@ -155,6 +156,7 @@ export interface WorldSceneHandle {
   getToneMapper(): ToneMapperMode;
   setToneMapper(mode: ToneMapperMode): void;
   warmUp(onProgress?: (fraction: number, label: string) => void): Promise<void>;
+  loadAssets(onProgress?: (fraction: number, label: string) => void): Promise<void>;
   getTimeOfDay(): number;
   setTimeOfDay(timeOfDay: number): void;
   getDebugColorMode(): DebugColorMode;
@@ -221,8 +223,16 @@ export function createWorldScene(
   const materials = new MumbaiMaterialFactory({
     usePbr: true,
     pbrMode: currentPreset.rendererMode,
+    presetName: currentPreset.name,
     sharedDeferredUniforms: deferred.getSharedUniforms(),
   });
+  const hdriBank = new HdriEnvironmentBank({
+    baseUrl: '/hdri',
+    useHalfFloat: true,
+  });
+  let activeHdriSlot: HdriSlot | null = null;
+  let hdriPendingSlot: HdriSlot | null = null;
+  let assetsLoadPromise: Promise<void> | null = null;
   const seaMesh = materials.createSeaPlane(28000);
   seaMesh.userData.m7rPass = 'forward-transparent';
   scene.add(seaMesh);
@@ -354,6 +364,60 @@ export function createWorldScene(
     deferred.resetTemporalHistory();
   };
 
+  const applyHdriSlot = (slot: HdriSlot): void => {
+    if (slot === activeHdriSlot || slot === hdriPendingSlot) {
+      return;
+    }
+    const cached = hdriBank.getTexture(slot);
+    if (cached) {
+      activeHdriSlot = slot;
+      deferred.setEnvironmentTexture(cached);
+      materials.setEnvironmentProbe(cached);
+      return;
+    }
+    hdriPendingSlot = slot;
+    void hdriBank
+      .loadSlot(slot)
+      .then((tex) => {
+        if (hdriPendingSlot === slot) {
+          hdriPendingSlot = null;
+        }
+        if (!tex) return;
+        const desired = selectHdriSlot(timeOfDay, weather.getState().kind);
+        if (desired === slot || activeHdriSlot === null) {
+          activeHdriSlot = slot;
+          deferred.setEnvironmentTexture(tex);
+          materials.setEnvironmentProbe(tex);
+        }
+      })
+      .catch(() => {
+        if (hdriPendingSlot === slot) {
+          hdriPendingSlot = null;
+        }
+      });
+  };
+
+  const loadAssets = (onProgress?: (fraction: number, label: string) => void): Promise<void> => {
+    if (assetsLoadPromise) {
+      return assetsLoadPromise;
+    }
+    assetsLoadPromise = (async () => {
+      onProgress?.(0.1, 'Loading CC0 PBR texture packs');
+      const slot = selectHdriSlot(timeOfDay, weather.getState().kind);
+      const [, envTex] = await Promise.all([
+        materials.loadPbrPacks('/pbr', 4),
+        hdriBank.loadSlot(slot).catch(() => null),
+      ]);
+      if (envTex) {
+        activeHdriSlot = slot;
+        deferred.setEnvironmentTexture(envTex);
+        materials.setEnvironmentProbe(envTex);
+      }
+      onProgress?.(1.0, 'PBR textures and HDRI ready');
+    })();
+    return assetsLoadPromise;
+  };
+
   const update = (dtSec: number): void => {
     const dt = Math.min(Math.max(dtSec, 0), 0.1);
     elapsedSec += dt;
@@ -369,7 +433,10 @@ export function createWorldScene(
     materials.update(elapsedSec, timeOfDay, weatherState, debugColorMode, skyState);
     postFx.setNightFactor(skyState.nightFactor);
     syncDeferredCtx(dt > 0 ? dt : 0.016, skyState, weatherState);
-    materials.setEnvironmentProbe(deferred.getProbeTexture());
+    applyHdriSlot(selectHdriSlot(timeOfDay, weatherState.kind));
+    if (!activeHdriSlot) {
+      materials.setEnvironmentProbe(deferred.getProbeTexture());
+    }
     renderer.toneMappingExposure = 1.05 + skyState.nightFactor * 0.28;
     seaMesh.position.set(camera.position.x, -0.05, camera.position.z);
   };
@@ -399,6 +466,7 @@ export function createWorldScene(
     sky.dispose();
     seaMesh.geometry.dispose();
     weather.dispose();
+    hdriBank.dispose();
     materials.disposeShared();
     renderer.dispose();
     canvas.remove();
@@ -422,7 +490,8 @@ export function createWorldScene(
       deferred.setToneMapper(mode);
     },
     warmUp: (onProgress?: (fraction: number, label: string) => void) =>
-      deferred.warmUp(scene, camera, onProgress),
+      loadAssets(onProgress).then(() => deferred.warmUp(scene, camera, onProgress)),
+    loadAssets,
     getTimeOfDay: () => timeOfDay,
     setTimeOfDay: (tod: number) => {
       timeOfDay = ((tod % 24) + 24) % 24;

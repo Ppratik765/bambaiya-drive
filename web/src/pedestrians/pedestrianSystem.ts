@@ -66,7 +66,7 @@ export function initPedestrianSystem(
   for (let i = 0; i < maxAgents; i += 1) {
     agents.push({
       active: false,
-      variant: i % 4,
+      variant: i % 8,
       segmentIndex: 0,
       t: 0,
       dir: 1,
@@ -95,7 +95,7 @@ export function initPedestrianSystem(
   const scratchScale = new THREE.Vector3(1, 1, 1);
   const scratchUp = new THREE.Vector3(0, 1, 0);
   const scratchColor = new THREE.Color();
-  const variantCounts = new Int32Array(4);
+  const variantCounts = new Int32Array(8);
 
   let activeCount = 0;
   let crossingCount = 0;
@@ -186,10 +186,7 @@ export function initPedestrianSystem(
     const despawnSq = DESPAWN_RADIUS_M * DESPAWN_RADIUS_M;
     const avoidSq = AVOID_RADIUS_M * AVOID_RADIUS_M;
 
-    variantCounts[0] = 0;
-    variantCounts[1] = 0;
-    variantCounts[2] = 0;
-    variantCounts[3] = 0;
+    variantCounts.fill(0);
 
     for (let i = 0; i < agents.length; i += 1) {
       const a = agents[i]!;

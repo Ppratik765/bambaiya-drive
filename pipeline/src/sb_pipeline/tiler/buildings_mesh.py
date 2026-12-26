@@ -26,6 +26,21 @@ from sb_pipeline.tiler.terrain_snap import TerrainSnapper
 
 ROOF_PROP_TYPE_OFFSET: int = 10
 
+# Building landmark IDs replaced by dedicated Phase B GLB models in web/public/models/landmarks/.
+# Suppressing their raw extruded Overture footprints prevents z-fighting / placeholder box bleed.
+HERO_GLB_LANDMARK_IDS: frozenset[str] = frozenset(
+    {
+        "gateway-of-india",
+        "taj-mahal-palace",
+        "csmt",
+        "rajabai-clock-tower",
+        "mumbai-university-high-court",
+        "flora-fountain",
+        "wankhede-stadium",
+        "haji-ali-dargah",
+    }
+)
+
 ARCHETYPE_IDS: dict[str, int] = {
     "art_deco": 0,
     "victorian_gothic": 1,
@@ -598,16 +613,21 @@ def bucket_buildings_by_tile(
     origin_easting: float,
     origin_northing: float,
     tile_size_m: float,
+    skip_landmark_ids: frozenset[str] | set[str] | None = HERO_GLB_LANDMARK_IDS,
 ) -> dict[tuple[int, int], list[BuildingFeature]]:
     """Assign each building and building_part to a single tile by footprint centroid."""
     from sb_pipeline.geo import world_to_tile
 
     by_tile: dict[tuple[int, int], list[BuildingFeature]] = {}
+    suppressed = skip_landmark_ids or frozenset()
 
     for gdf, is_part_default in ((buildings_gdf, False), (parts_gdf, True)):
         if gdf is None or gdf.empty:
             continue
         for row in gdf.itertuples(index=False):
+            lm_id = getattr(row, "is_landmark_id", None)
+            if lm_id is not None and str(lm_id) in suppressed:
+                continue
             polys = _extract_polygons(row.geometry)
             if not polys:
                 continue

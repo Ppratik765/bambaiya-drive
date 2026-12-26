@@ -44,6 +44,7 @@ import type {
   PlayerSessionController,
 } from './vehicles/index.ts';
 import { MonsoonWeatherScheduler, parseWeatherKind } from './weather/index.ts';
+import { LandmarkManager } from './world/landmarkLoader.ts';
 import { TileManager } from './world/tileManager.ts';
 
 declare global {
@@ -209,10 +210,28 @@ function bootstrap(): void {
   });
   sceneHandle.worldRoot.add(tileManager.tilesRoot);
 
-  // Non-blocking startup: render sky, sea, and initial frame immediately while manifest loads.
+  // Non-blocking startup: render sky, sea, and initial frame immediately while manifest & Phase B assets load.
   void tileManager.init().catch((err: unknown) => {
     console.warn('[world] TileManager manifest initialization failed:', err);
   });
+  void sceneHandle.loadAssets().catch((err: unknown) => {
+    console.warn('[assets] PBR/HDRI load failed (falling back to starter arrays):', err);
+  });
+
+  const landmarks = new LandmarkManager({
+    scene: sceneHandle.scene,
+    drawRadiusM: Math.max(sceneHandle.getPreset().drawDistanceM, 1800),
+  });
+  let syncLandmarkColliders: (() => void) | null = null;
+  void landmarks
+    .loadManifest()
+    .then(() => {
+      syncLandmarkColliders?.();
+      landmarks.update(sceneHandle.camera.position);
+    })
+    .catch((err: unknown) => {
+      console.warn('[landmarks] Manifest load failed:', err);
+    });
 
   const flyCamera =
     bench.enabled || useDriveMode
@@ -243,6 +262,7 @@ function bootstrap(): void {
       sceneHandle.setPreset(nextPreset);
       sceneHandle.weather.setQualityPreset(nextPreset.name);
       tileManager.setQualityPreset(nextPreset);
+      landmarks.setDrawRadius(Math.max(nextPreset.drawDistanceM, 1800));
       driveRuntime?.traffic?.setPreset(nextPreset);
       driveRuntime?.peds?.setPreset(nextPreset.name);
     },
@@ -439,6 +459,41 @@ function bootstrap(): void {
         audio: radio?.audio ?? null,
         createKinematicBody,
       });
+
+      const landmarkBodies: unknown[] = [];
+      let landmarkCollidersRegistered = false;
+      syncLandmarkColliders = (): void => {
+        if (landmarkCollidersRegistered) return;
+        const boxes = landmarks.getCollisionBoxes();
+        if (boxes.length === 0) return;
+        landmarkCollidersRegistered = true;
+        for (const box of boxes) {
+          // Skip giant open-space / long flyover AABBs that span drivable roads or maidans
+          if (
+            box.id === 'oval-maidan-frontage' ||
+            box.id === 'mahalaxmi-racecourse' ||
+            box.id === 'kemps-corner-flyover' ||
+            box.id === 'jj-flyover' ||
+            box.id === 'worli-sea-face-sea-link-south'
+          ) {
+            continue;
+          }
+          const bodyDesc = rapierMod.RigidBodyDesc.fixed().setTranslation(
+            box.center[0],
+            box.center[1],
+            box.center[2],
+          );
+          const body = rawWorld.createRigidBody(bodyDesc);
+          const colDesc = rapierMod.ColliderDesc.cuboid(
+            box.halfExtents[0],
+            box.halfExtents[1],
+            box.halfExtents[2],
+          ).setFriction(0.7);
+          rawWorld.createCollider(colDesc, body);
+          landmarkBodies.push(body);
+        }
+      };
+      syncLandmarkColliders();
 
       const peds = pedsMod.initPedestrianSystem({
         scene: sceneHandle.scene,
@@ -730,6 +785,7 @@ function bootstrap(): void {
     }
 
     tileManager.update(sceneHandle.camera);
+    landmarks.update(sceneHandle.camera.position);
     sceneHandle.update(dtSec);
 
     const thunder = sceneHandle.weather.consumeThunderEvent();
@@ -902,6 +958,7 @@ function bootstrap(): void {
     flyCamera?.dispose();
     debugPanel.dispose();
     overlay.dispose();
+    landmarks.dispose();
     tileManager.dispose();
     sceneHandle.dispose();
   });

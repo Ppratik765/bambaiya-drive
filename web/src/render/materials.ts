@@ -33,8 +33,9 @@ import {
   ROAD_VERTEX_BODY,
   ROAD_VERTEX_PREAMBLE,
 } from './roadMaterial.ts';
-import { PbrMaterialFactory } from './pbr/index.ts';
+import { getPbrTierResolutions, PbrMaterialFactory } from './pbr/index.ts';
 import type { PbrRendererMode, PbrSharedUniforms } from './pbr/index.ts';
+import { createUpgradedPropGeometries, createUpgradedTreeGeometries } from './propModels.ts';
 import { RoofPropManager } from './roofProps.ts';
 import {
   createSeaMaterial,
@@ -844,6 +845,7 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
     readonly loadGroundAtlas?: boolean;
     readonly usePbr?: boolean;
     readonly pbrMode?: PbrRendererMode;
+    readonly presetName?: 'low' | 'medium' | 'high' | 'ultra';
     readonly sharedDeferredUniforms?: Partial<PbrSharedUniforms>;
   }) {
     const usePbr = options?.usePbr === true;
@@ -857,8 +859,11 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
     this.uGroundAtlas = { value: this.fallbackGroundAtlas };
 
     if (usePbr) {
+      const pbrRes = getPbrTierResolutions(options?.presetName ?? 'medium');
       this.pbrFactory = new PbrMaterialFactory({
         mode: options?.pbrMode ?? 'forward',
+        surfaceResolution: pbrRes.surfaceResolution,
+        facadeResolution: pbrRes.facadeResolution,
         sharedUniforms: {
           uPrevViewProj: sharedU?.uPrevViewProj,
           uJitterOffset: sharedU?.uJitterOffset,
@@ -985,9 +990,58 @@ export class MumbaiMaterialFactory implements TileMaterialFactory {
       uWetness: this.uWetness,
     });
 
-    this.treeGeometries = createTreeGeometries();
+    if (usePbr) {
+      const upTrees = createUpgradedTreeGeometries();
+      const treePairs: readonly [
+        number,
+        THREE.BufferGeometry,
+        number,
+        THREE.BufferGeometry,
+        number,
+      ][] = [
+        [0, upTrees.palmTrunk, 0x6e543b, upTrees.palmCrown, 0x2f7c31],
+        [1, upTrees.rainTreeTrunk, 0x5c4433, upTrees.rainTreeCrown, 0x2d6d34],
+        [2, upTrees.gulmoharTrunk, 0x5f4634, upTrees.gulmoharCrown, 0xc84822],
+        [3, upTrees.banyanTrunk, 0x553f2f, upTrees.banyanCrown, 0x24592c],
+        [4, upTrees.mangroveTrunk, 0x4d3f31, upTrees.mangroveCrown, 0x387240],
+        [5, upTrees.broadleafTrunk, 0x5c4434, upTrees.broadleafCrown, 0x327538],
+      ];
+      this.treeGeometries = new Map<number, THREE.BufferGeometry>();
+      for (const [typeId, trunk, trunkHex, crown, crownHex] of treePairs) {
+        this.treeGeometries.set(
+          typeId,
+          mergeColoredParts([
+            { geometry: trunk, colorHex: trunkHex },
+            { geometry: crown, colorHex: crownHex },
+          ]),
+        );
+      }
+      const upProps = createUpgradedPropGeometries();
+      const baseProps = createPropGeometries();
+      for (const [k, g] of [
+        [0, upProps.busShelter],
+        [1, upProps.chaiTapri],
+        [2, upProps.tetrapod],
+        [3, upProps.hoarding],
+        [6, upProps.bollard],
+        [7, upProps.bench],
+        [8, upProps.dustbin],
+        [9, upProps.planter],
+      ] as const) {
+        baseProps.get(k)?.dispose();
+        baseProps.set(k, g);
+      }
+      this.propGeometries = baseProps;
+    } else {
+      this.treeGeometries = createTreeGeometries();
+      this.propGeometries = createPropGeometries();
+    }
     this.lampGeometries = createLampGeometries();
-    this.propGeometries = createPropGeometries();
+  }
+
+  async loadPbrPacks(baseUrl = '/pbr', concurrency = 4): Promise<void> {
+    if (!this.pbrFactory) return;
+    await this.pbrFactory.loadPbrPacks(baseUrl, concurrency);
   }
 
   setPbrMode(mode: PbrRendererMode): void {
