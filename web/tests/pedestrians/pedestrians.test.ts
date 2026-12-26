@@ -166,10 +166,17 @@ describe('initPedestrianSystem', () => {
     expect(scene.children.length).toBe(0);
   });
 
-  it('creates 4 instanced silhouette meshes sharing 1 vertex-animated ShaderMaterial', () => {
+  it('creates 8 instanced Mumbai silhouette meshes sharing 1 vertex-animated ShaderMaterial', () => {
     const bundle = createPedestrianInstancedMeshes(240);
-    expect(bundle.meshes.length).toBe(4);
-    expect(bundle.maxPerVariant).toBe(60);
+    expect(bundle.meshes.length).toBe(8);
+    expect(bundle.maxPerVariant).toBe(30);
+    expect(bundle.material.uniforms.uFadeStartM).toBeDefined();
+    expect(bundle.material.uniforms.uFadeEndM).toBeDefined();
+    for (const mesh of bundle.meshes) {
+      expect(mesh.geometry.getAttribute('aPartKind')).toBeDefined();
+      expect(mesh.userData.m7rPass).toBe('forward-transparent');
+      expect(mesh.userData.m7rGbuffer).toBe(false);
+    }
     bundle.dispose();
   });
 });

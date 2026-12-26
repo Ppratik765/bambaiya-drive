@@ -7,6 +7,7 @@ import type { NavGraphData } from '../../src/map/types.ts';
 import {
   TRAFFIC_BUDGETS,
   TRAFFIC_MODEL_REGISTRY,
+  createTrafficRenderBatches,
   evaluateSignalState,
   initTrafficSystem,
   type KinematicBodyHandle,
@@ -44,6 +45,16 @@ describe('Ambient left-hand traffic system', () => {
     const kinds = Object.keys(TRAFFIC_MODEL_REGISTRY);
     expect(kinds.sort()).toEqual(['bus', 'car', 'scooter', 'taxi']);
     expect(TRAFFIC_BUDGETS).toEqual({ low: 40, medium: 80, high: 140, ultra: 160 });
+
+    const batches = createTrafficRenderBatches(10, 4);
+    expect(Object.keys(batches.vehicleMeshes).length).toBeLessThanOrEqual(6);
+    for (const kind of ['taxi', 'car', 'bus', 'scooter'] as const) {
+      const m = batches.vehicleMeshes[kind];
+      expect(m.userData.m7rPass).toBe('forward-transparent');
+      expect(m.userData.m7rGbuffer).toBe(false);
+      expect(m.geometry.getAttribute('color')).toBeDefined();
+    }
+    batches.dispose();
 
     const nav = makeLoopNav();
     const traffic = initTrafficSystem({
