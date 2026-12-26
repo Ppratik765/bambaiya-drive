@@ -6,9 +6,14 @@ export {
   migrateSettings,
   pickQualityFromFrameTimes,
   runAutoQualityBenchmark,
+  runAutoQualityBenchmarkDetailed,
   SettingsStore,
 } from './settingsStore.ts';
-export type { AutoBenchmarkOptions, SettingsListener } from './settingsStore.ts';
+export type {
+  AutoBenchmarkOptions,
+  AutoBenchmarkResult,
+  SettingsListener,
+} from './settingsStore.ts';
 export {
   ACTION_IDS,
   ACTION_LABELS,

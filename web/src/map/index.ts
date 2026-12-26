@@ -34,11 +34,14 @@ export { loadMapAssets, localToWgs84 } from './loader.ts';
 export {
   MINIMAP_SIZE_PX,
   MINIMAP_ZOOM_PX_PER_M,
+  cullOverlappingLabels,
+  estimateLabelWidthPx,
   minimapNorthUnitVector,
   renderFullMap,
   renderMinimap,
   screenToFullMapWorld,
   worldToMinimapScreen,
+  type LabelBox,
 } from './renderer.ts';
 export {
   OFF_ROUTE_THRESHOLD_M,

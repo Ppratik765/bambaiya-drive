@@ -19,7 +19,16 @@ export const STRINGS_EN = {
   },
   loading: {
     heading: 'Loading South Mumbai…',
-    ready: 'Ready to roll — click Play',
+    ready: 'Ready to roll — press Start',
+    pressToStart: 'Press to Start',
+    waitingLabel: 'Preparing South Mumbai…',
+    stages: [
+      'Engine Init',
+      'Compiling Shaders',
+      'City Data',
+      'Near-Ring Tiles',
+      'Ready',
+    ] as readonly string[],
     tilesLabel: (loaded: number, total: number): string =>
       total > 0 ? `Streaming tiles: ${loaded} / ${total}` : `Streaming core tiles: ${loaded}`,
     tips: [
@@ -33,12 +42,15 @@ export const STRINGS_EN = {
       'Radio tip: Hold Q for the dial wheel, N for next station, TAB for volume.',
       'Recovery tip: Tipped your taxi taking a corner too hot? Press B to flip upright.',
       'Weather tip: Toggle Mumbai monsoon mode in Settings for surprise afternoon downpours.',
+      'Sea Face tip: Look for the twin pylons of the Bandra-Worli Sea Link on the northern horizon.',
+      'Side-street tip: Tap Space while turning to drift cleanly around Fort corners.',
     ] as readonly string[],
   },
   pause: {
     heading: 'Paused',
     resume: 'Resume',
     settings: 'Settings',
+    credits: 'Credits',
     respawn: 'Respawn on Nearest Road',
     teleportHeading: 'Teleport to Landmark',
     teleportEmpty: 'Landmarks loading…',
@@ -108,6 +120,9 @@ export const STRINGS_EN = {
       ambient: 'Sea, Traffic & Rain',
       qualityPreset: 'Quality Preset',
       renderScale: 'Render Scale',
+      vignette: 'Cinematic Vignette',
+      measuredFpsNone: 'Measured: not benchmarked yet',
+      measuredFps: (fps: number): string => `Measured: ${fps.toFixed(1)} fps`,
       mouseSensitivity: 'Mouse Sensitivity',
       invertY: 'Invert Mouse Y',
       fov: 'Field of View',
@@ -137,10 +152,11 @@ export const STRINGS_EN = {
     heading: 'Credits & Data Attribution',
     close: 'Close',
     dataHeading: 'Open Data Sources (generated from data/SOURCES.yaml)',
+    softwareHeading: 'Engine, Libraries & Vendored Code',
     staticBlockHeading: 'Core Attribution Notice',
     radioLegalHeading: 'Radio Streams Legal Notice (PLAN §4.6)',
     inspirationNote:
-      'Original project inspired by the browser free-roam concept of gtalisbon.vercel.app. No code, models, textures, logos, or text are copied.',
+      'Original project inspired by the browser free-roam concept of the Lisbon driving demo. No code, models, textures, logos, or text are copied.',
     reportIssue: 'Share / Report an issue',
   },
 } as const;

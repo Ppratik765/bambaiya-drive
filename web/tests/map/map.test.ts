@@ -8,11 +8,14 @@ import {
   RoadRouter,
   buildNavigationState,
   buildTeleportPose,
+  cullOverlappingLabels,
+  estimateLabelWidthPx,
   localToWgs84,
   minimapNorthUnitVector,
   projectOntoRoute,
   screenToFullMapWorld,
   worldToMinimapScreen,
+  type LabelBox,
   type NavGraphData,
   type VectorMapData,
 } from '../../src/map/index.ts';
@@ -157,6 +160,87 @@ describe('minimap projection, rotation & WGS84 math', () => {
     const wgs = localToWgs84(435.6, 3663.5, origin);
     expect(wgs.lat).toBeCloseTo(18.9219, 3);
     expect(wgs.lon).toBeCloseTo(72.8341, 3);
+  });
+});
+
+describe('2D AABB label collision culling', () => {
+  it('keeps highest-priority non-overlapping labels and culls colliding boxes', () => {
+    const candidates: LabelBox[] = [
+      { id: 'area-fort', text: 'FORT', x: 100, y: 100, width: 60, height: 14, priority: 60 },
+      {
+        id: 'lm-flora',
+        text: 'Flora Fountain',
+        x: 112,
+        y: 102,
+        width: 90,
+        height: 14,
+        priority: 100,
+      },
+      { id: 'lm-far', text: 'Gateway', x: 260, y: 102, width: 60, height: 14, priority: 100 },
+      {
+        id: 'lm-pad-collide',
+        text: 'Too Close',
+        x: 204,
+        y: 102,
+        width: 50,
+        height: 14,
+        priority: 80,
+      },
+    ];
+    const kept = cullOverlappingLabels(candidates, 4);
+    expect(kept.map((l) => l.id)).toEqual(['lm-flora', 'lm-far']);
+  });
+
+  it('guarantees zero pairwise overlaps on zoomed-out South Mumbai labels', () => {
+    const wMapGzPath = path.join(MAP_PUBLIC_DIR, 'world-map.json.gz');
+    if (!fs.existsSync(wMapGzPath)) return;
+    const worldMap = JSON.parse(
+      zlib.gunzipSync(fs.readFileSync(wMapGzPath)).toString('utf8'),
+    ) as VectorMapData;
+    const zoom = 0.08;
+    const boxes: LabelBox[] = [
+      ...worldMap.landmarks.map((lm) => {
+        const sx = 640 + lm.x * zoom + 8;
+        const sy = 360 + lm.z * zoom - 7;
+        return {
+          id: `lm:${lm.id}`,
+          text: lm.name,
+          x: sx,
+          y: sy,
+          width: estimateLabelWidthPx(lm.name, 11),
+          height: 14,
+          priority: 100,
+        };
+      }),
+      ...worldMap.areas.map((a) => {
+        const text = a.name.toUpperCase();
+        const w = estimateLabelWidthPx(text, 12);
+        return {
+          id: `area:${a.id}`,
+          text,
+          x: 640 + a.x * zoom - w * 0.5,
+          y: 360 + a.z * zoom - 7,
+          width: w,
+          height: 14,
+          priority: 60,
+        };
+      }),
+    ];
+    const kept = cullOverlappingLabels(boxes, 6);
+    expect(kept.length).toBeGreaterThan(0);
+    expect(kept.length).toBeLessThanOrEqual(boxes.length);
+    for (let i = 0; i < kept.length; i += 1) {
+      for (let j = i + 1; j < kept.length; j += 1) {
+        const a = kept[i]!;
+        const b = kept[j]!;
+        const overlaps =
+          a.x < b.x + b.width &&
+          a.x + a.width > b.x &&
+          a.y < b.y + b.height &&
+          a.y + a.height > b.y;
+        expect(overlaps, `overlap between ${a.id} and ${b.id}`).toBe(false);
+      }
+    }
   });
 });
 

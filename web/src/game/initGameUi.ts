@@ -30,9 +30,18 @@ export interface GameUiContext {
   readonly onRequestPointerLock?: () => void;
 }
 
+export interface DetailedLoadingProgress {
+  readonly stage: string;
+  readonly percent: number;
+  readonly detail: string;
+  readonly readyToStart: boolean;
+}
+
 export interface GameUiHandle {
   readonly settingsStore: SettingsStore;
   setLoadingProgress(loadedTiles: number, totalTiles?: number, ready?: boolean): void;
+  setDetailedLoadingProgress(info: DetailedLoadingProgress): void;
+  setMeasuredFps?(fps: number | null): void;
   setNavigationState(nav: NavigationHudState): void;
   setLandmarks(landmarks: readonly LandmarkTeleportItem[]): void;
   setTelemetry(telemetry: DriveTelemetry): void;
@@ -110,19 +119,56 @@ export function initGameUi(ctx: GameUiContext = {}): GameUiHandle {
   const loadHeading = document.createElement('h1');
   loadHeading.className = 'bd-loading-title';
   loadHeading.textContent = STRINGS_EN.loading.heading;
+  const stageRow = document.createElement('div');
+  stageRow.className = 'bd-loading-stage-row';
+  stageRow.dataset.testid = 'loading-stages';
+  const stagePills = STRINGS_EN.loading.stages.map((label, idx) => {
+    const pill = document.createElement('span');
+    pill.className = idx === 0 ? 'bd-loading-stage-pill is-active' : 'bd-loading-stage-pill';
+    pill.dataset.stage = label;
+    pill.textContent = label;
+    stageRow.appendChild(pill);
+    return pill;
+  });
   const barWrap = document.createElement('div');
   barWrap.className = 'bd-loading-bar-wrap';
+  barWrap.setAttribute('role', 'progressbar');
+  barWrap.setAttribute('aria-valuemin', '0');
+  barWrap.setAttribute('aria-valuemax', '100');
+  barWrap.setAttribute('aria-valuenow', '0');
   const barFill = document.createElement('div');
   barFill.className = 'bd-loading-bar-fill';
   barWrap.appendChild(barFill);
+  const loadPct = document.createElement('div');
+  loadPct.className = 'bd-loading-percent';
+  loadPct.dataset.testid = 'loading-percent';
+  loadPct.textContent = '0%';
   const loadMeta = document.createElement('div');
   loadMeta.className = 'bd-loading-meta';
+  loadMeta.dataset.testid = 'loading-detail';
   loadMeta.textContent = STRINGS_EN.loading.tilesLabel(0, 0);
+  const loadStartBtn = document.createElement('button');
+  loadStartBtn.type = 'button';
+  loadStartBtn.className = 'bd-btn bd-btn-primary bd-loading-start-btn';
+  loadStartBtn.dataset.testid = 'loading-start';
+  loadStartBtn.textContent = STRINGS_EN.loading.pressToStart;
+  loadStartBtn.disabled = true;
+  loadStartBtn.setAttribute('aria-disabled', 'true');
   const loadTip = document.createElement('div');
   loadTip.className = 'bd-loading-tip';
+  loadTip.dataset.testid = 'loading-tip';
   let tipIndex = 0;
   loadTip.textContent = STRINGS_EN.loading.tips[0] ?? '';
-  loadingOverlay.append(loadKicker, loadHeading, barWrap, loadMeta, loadTip);
+  loadingOverlay.append(
+    loadKicker,
+    loadHeading,
+    stageRow,
+    barWrap,
+    loadPct,
+    loadMeta,
+    loadStartBtn,
+    loadTip,
+  );
 
   // Title screen
   const titleOverlay = document.createElement('div');
@@ -192,7 +238,13 @@ export function initGameUi(ctx: GameUiContext = {}): GameUiHandle {
   const pauseSettingsBtn = document.createElement('button');
   pauseSettingsBtn.type = 'button';
   pauseSettingsBtn.className = 'bd-btn';
+  pauseSettingsBtn.dataset.testid = 'pause-settings';
   pauseSettingsBtn.textContent = STRINGS_EN.pause.settings;
+  const pauseCreditsBtn = document.createElement('button');
+  pauseCreditsBtn.type = 'button';
+  pauseCreditsBtn.className = 'bd-btn';
+  pauseCreditsBtn.dataset.testid = 'pause-credits';
+  pauseCreditsBtn.textContent = STRINGS_EN.pause.credits;
   const respawnBtn = document.createElement('button');
   respawnBtn.type = 'button';
   respawnBtn.className = 'bd-btn';
@@ -216,6 +268,7 @@ export function initGameUi(ctx: GameUiContext = {}): GameUiHandle {
     pauseTitle,
     resumeBtn,
     pauseSettingsBtn,
+    pauseCreditsBtn,
     respawnBtn,
     teleportHeading,
     teleportList,
@@ -352,11 +405,40 @@ export function initGameUi(ctx: GameUiContext = {}): GameUiHandle {
     setPaused(!paused);
   };
 
+  let readyToStart = bypassTitle;
+
+  const updateStagePills = (stageName: string, doneAll: boolean): void => {
+    const norm = stageName.trim().toLowerCase();
+    let activeIdx = stagePills.findIndex(
+      (pill) => (pill.dataset.stage ?? '').trim().toLowerCase() === norm,
+    );
+    if (activeIdx < 0) {
+      activeIdx = stagePills.findIndex((pill) =>
+        norm.includes((pill.dataset.stage ?? '').trim().toLowerCase()),
+      );
+    }
+    if (doneAll) {
+      activeIdx = stagePills.length - 1;
+    }
+    stagePills.forEach((pill, idx) => {
+      const isDone = doneAll || (activeIdx >= 0 && idx < activeIdx);
+      const isActive = !doneAll && activeIdx === idx;
+      pill.classList.toggle('is-done', isDone);
+      pill.classList.toggle('is-active', isActive);
+    });
+  };
+
+  loadStartBtn.addEventListener('click', () => {
+    if (!readyToStart) return;
+    hideLoadingScreen();
+    enterPlaying();
+  });
   playBtn.addEventListener('click', enterPlaying);
   titleSettingsBtn.addEventListener('click', () => settingsModal.open());
   titleCreditsBtn.addEventListener('click', () => creditsModal.open());
   resumeBtn.addEventListener('click', () => setPaused(false));
   pauseSettingsBtn.addEventListener('click', () => settingsModal.open());
+  pauseCreditsBtn.addEventListener('click', () => creditsModal.open());
   respawnBtn.addEventListener('click', () => {
     setPaused(false);
     ctx.onRespawn?.();
@@ -386,16 +468,43 @@ export function initGameUi(ctx: GameUiContext = {}): GameUiHandle {
     ctx.onSettingsChanged?.(next);
   });
 
+  const setDetailedLoadingProgress = (info: DetailedLoadingProgress): void => {
+    const pct = Math.max(
+      0,
+      Math.min(100, Math.round(Number.isFinite(info.percent) ? info.percent : 0)),
+    );
+    readyToStart = info.readyToStart;
+    barFill.style.width = `${pct}%`;
+    barWrap.setAttribute('aria-valuenow', String(pct));
+    loadPct.textContent = `${pct}%`;
+    loadMeta.textContent = info.detail ? `${info.stage} — ${info.detail}` : info.stage;
+    updateStagePills(info.stage, info.readyToStart);
+
+    loadStartBtn.disabled = !info.readyToStart;
+    loadStartBtn.setAttribute('aria-disabled', String(!info.readyToStart));
+
+    if (info.readyToStart && bypassTitle) {
+      hideLoadingScreen();
+      hud.setVisible?.(true);
+    }
+  };
+
   const setLoadingProgress = (loadedTiles: number, totalTiles = 0, ready = false): void => {
     const pct = ready
       ? 100
       : totalTiles > 0
         ? Math.max(4, Math.min(100, Math.round((loadedTiles / totalTiles) * 100)))
         : Math.min(92, 12 + loadedTiles * 12);
+    readyToStart = ready;
     barFill.style.width = `${pct}%`;
+    barWrap.setAttribute('aria-valuenow', String(pct));
+    loadPct.textContent = `${pct}%`;
     loadMeta.textContent = ready
       ? STRINGS_EN.loading.ready
       : STRINGS_EN.loading.tilesLabel(loadedTiles, totalTiles);
+    updateStagePills(ready ? 'Ready' : 'Near-Ring Tiles', ready);
+    loadStartBtn.disabled = !ready;
+    loadStartBtn.setAttribute('aria-disabled', String(!ready));
     if (ready && !bypassTitle) {
       showTitleScreen();
     } else if (ready && bypassTitle) {
@@ -407,6 +516,8 @@ export function initGameUi(ctx: GameUiContext = {}): GameUiHandle {
   return {
     settingsStore,
     setLoadingProgress,
+    setDetailedLoadingProgress,
+    setMeasuredFps: (fps) => settingsModal.setMeasuredFps?.(fps),
     setNavigationState: (nav) => hud.updateNavigation?.(nav),
     setLandmarks,
     setTelemetry: (t) => hud.update(t),
