@@ -1,0 +1,655 @@
+/* White lettering on the picture, thin controls, taxi pink for what is on. Nothing sits in a box unless you have to read a list. */
+:root {
+  color-scheme: dark;
+  --ink: #16181d;
+  --pink: #d9136e;
+  --lit: #ff4f9d; /* the same pink, bright enough for small things on a dark picture */
+  --edge: 28px;
+  --shade: 0 0 1px rgba(5, 8, 12, 0.55), 0 1px 12px rgba(5, 8, 12, 0.6);
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #10151b;
+  color: #fff;
+  font:
+    400 15px/1.4 Kanit,
+    'Noto Sans Thai',
+    system-ui,
+    sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+#c {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  outline: 0;
+}
+#c.drag {
+  cursor: grabbing;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  background: none;
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* ---- top ---- */
+header {
+  position: fixed;
+  left: var(--edge);
+  top: 22px;
+  max-width: min(420px, calc(100vw - 2 * var(--edge)));
+  pointer-events: none;
+  text-shadow: var(--shade);
+}
+h1 {
+  margin: 0;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.2;
+}
+header p {
+  margin: 0;
+}
+#where {
+  margin-top: 2px;
+  font-size: clamp(28px, 3.4vw, 40px);
+  font-weight: 300;
+  line-height: 1.12;
+}
+#whereTh {
+  font-size: 0.62em;
+  margin-left: 0.25em;
+  white-space: nowrap;
+}
+/* the name of the city stands down when the name of the place is the same */
+.home h1 {
+  visibility: hidden;
+}
+#fact {
+  margin-top: 5px;
+  max-width: 34ch;
+}
+#find {
+  position: fixed;
+  right: var(--edge);
+  top: 14px;
+  width: min(220px, calc(100vw - 2 * var(--edge)));
+}
+#q {
+  width: 100%;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 0;
+  background: none;
+  text-shadow: var(--shade);
+  appearance: none;
+  outline: 0;
+}
+#q::placeholder {
+  color: #fff;
+  opacity: 0.86;
+}
+#q:focus {
+  border-bottom-color: var(--lit);
+  box-shadow: 0 1px 0 var(--lit);
+}
+#q::-webkit-search-cancel-button {
+  filter: grayscale(1) brightness(3);
+}
+#hits {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 6px 0;
+  max-height: min(380px, 56vh);
+  overflow: auto;
+  background: rgba(14, 18, 24, 0.86);
+  border-radius: 4px;
+}
+#hits li {
+  padding: 7px 14px;
+  cursor: pointer;
+  line-height: 1.25;
+}
+#hits li small {
+  display: block;
+  font-size: 13px;
+  color: #b9c0c9;
+}
+#hits li[aria-selected='true'],
+#hits li:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* ---- bottom: two lines of words ---- */
+#dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 64px var(--edge) 34px;
+  pointer-events: none;
+  text-shadow: var(--shade);
+  background: linear-gradient(rgba(8, 11, 16, 0), rgba(8, 11, 16, 0.5));
+}
+#dock button,
+#wings button {
+  flex: none;
+  height: 44px;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+#places,
+#bar {
+  display: flex;
+  align-items: center;
+}
+#places {
+  gap: 22px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  pointer-events: auto;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 60px), transparent);
+}
+#places::-webkit-scrollbar,
+#bar::-webkit-scrollbar {
+  display: none;
+}
+#bar {
+  gap: 0 30px;
+}
+#day,
+#sky,
+#look {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  pointer-events: auto;
+}
+#day {
+  flex: 1;
+}
+#clock {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+#fly {
+  color: #fff;
+  font-weight: 500;
+}
+/* a thin line under a word: grey when you could, pink when it is on */
+#dock button,
+#wings button {
+  position: relative;
+}
+#dock button::after,
+#wings button::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9px;
+  height: 2px;
+  background: var(--lit);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s;
+}
+#dock button:hover::after {
+  background: rgba(255, 255, 255, 0.75);
+  transform: none;
+}
+#dock button[aria-pressed='true']::after,
+#dock button[aria-checked='true']::after,
+#dock button[aria-current='true']::after,
+#wings button:active::after {
+  background: var(--lit) !important;
+  transform: none;
+}
+#time {
+  flex: 1;
+  min-width: 90px;
+  height: 44px;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+  --day: linear-gradient(
+    90deg,
+    #4a5a9a 0 20%,
+    #f08a78 26%,
+    #bfe0f8 33%,
+    #ffffff 50%,
+    #d6ecfa 66%,
+    #ffb866 73%,
+    #b0629c 78%,
+    #4a5a9a 84%
+  );
+}
+#time::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--day);
+}
+#time::-moz-range-track {
+  height: 2px;
+  background: var(--day);
+}
+#time::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(5, 8, 12, 0.5);
+}
+#time::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+#time:focus-visible {
+  outline: 0;
+}
+#time:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--lit);
+  outline-offset: 3px;
+}
+#time:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--lit);
+  outline-offset: 3px;
+}
+#credits {
+  position: fixed;
+  left: var(--edge);
+  bottom: 12px;
+  max-width: calc(100vw - 2 * var(--edge));
+  margin: 0;
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  line-height: 1.5;
+  text-shadow: var(--shade);
+}
+#credit {
+  min-width: 0;
+  text-align: left;
+  opacity: 0.86;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#coffee {
+  flex: none;
+  color: var(--lit);
+  text-decoration: none;
+}
+#coffee:hover,
+#credit:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#hint {
+  position: fixed;
+  left: 50%;
+  bottom: 150px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  font-size: 17px;
+  text-align: center;
+  text-shadow: var(--shade);
+  text-wrap: balance;
+  pointer-events: none;
+  transition: opacity 0.8s;
+}
+#hint.gone {
+  opacity: 0;
+}
+#names {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#names b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: 400;
+  font-size: 14px;
+  white-space: nowrap;
+  padding: 0 0 0 8px;
+  text-shadow: var(--shade);
+  will-change: transform;
+}
+#names b::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 1px;
+  height: 46px;
+  background: #fff;
+}
+
+/* ---- flying, on a touch screen ---- */
+#wings {
+  position: fixed;
+  right: var(--edge);
+  bottom: 40px;
+  display: none;
+  gap: 24px;
+  font-size: 17px;
+  text-shadow: var(--shade);
+}
+#wings button {
+  min-width: 44px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (pointer: coarse) {
+  .fly #wings {
+    display: flex;
+  }
+  /* in the visitor's hands the four words of the wings are all there is */
+  .fly #find,
+  .fly #dock,
+  .fly #credits {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* ---- getting out of the way ---- */
+header,
+#find,
+#dock,
+#names,
+#credits {
+  transition: opacity 0.5s;
+}
+.rest header,
+.rest #find,
+.rest #dock,
+.rest:not(.fly) #names,
+.rest #credits,
+.bare header,
+.bare #find,
+.bare #dock,
+.bare #names,
+.bare #credits,
+.bare #wings {
+  opacity: 0;
+  transition-duration: 1.4s;
+}
+.rest #find,
+.rest #dock *,
+.rest #credits {
+  pointer-events: none;
+}
+.bare #find,
+.bare #dock,
+.bare #dock *,
+.bare #credits,
+.bare #wings * {
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s 1.4s;
+}
+.rest #c {
+  cursor: none;
+}
+/* the name of the place under the wings, on its own, like a caption in a film */
+.rest.cap:not(.bare) header {
+  opacity: 1;
+}
+.rest.cap header h1,
+.fly.cap header h1 {
+  opacity: 0;
+}
+.rest #credits:focus-within,
+.rest #dock:focus-within,
+.rest #find:focus-within {
+  opacity: 1;
+}
+
+dialog {
+  max-width: 600px;
+  max-height: 85vh;
+  overflow: auto;
+  border: 0;
+  border-radius: 6px;
+  padding: 26px 30px;
+  background: #fff;
+  color: var(--ink);
+}
+dialog::backdrop {
+  background: rgba(8, 12, 18, 0.6);
+}
+dialog h2 {
+  margin: 0 0 8px;
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 1.15;
+  outline: none; /* it takes the focus so that the text starts at the top */
+}
+dialog h3 {
+  margin: 18px 0 4px;
+  font-weight: 500;
+  font-size: 16px;
+}
+dialog p {
+  margin: 0 0 10px;
+}
+dialog ul {
+  margin: 0;
+  padding-left: 18px;
+}
+dialog li {
+  margin: 4px 0;
+}
+dialog button {
+  margin-top: 14px;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 4px;
+  background: var(--pink);
+  color: #fff;
+  font-weight: 500;
+}
+dialog :focus-visible {
+  outline-color: var(--ink);
+}
+
+#load {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 24px var(--edge) 48px;
+  background: #10151b;
+  transition: opacity 1.8s;
+  z-index: 5;
+}
+#load b {
+  font-weight: 300;
+  font-size: clamp(40px, 8vw, 84px);
+  line-height: 1;
+}
+#load i {
+  display: block;
+  height: 2px;
+  max-width: 420px;
+  background: #2a323c;
+}
+#load em {
+  display: block;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  background: var(--lit);
+  transition: transform 0.4s;
+}
+/* the picture, or on the public site the film, until the city stands: darker towards the words */
+#load img,
+#load video {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(#000 45%, #0007 80%, #0004);
+  mask-image: linear-gradient(#000 45%, #0007 80%, #0004);
+}
+#load.done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- narrower windows: the bar becomes two lines, then on a phone each line slides under the thumb ---- */
+@media (max-width: 1180px) {
+  #bar {
+    flex-wrap: wrap;
+    column-gap: 26px;
+  }
+  #day {
+    flex: 1 1 100%;
+    order: -1;
+  }
+  #hint {
+    bottom: 200px;
+  }
+}
+@media (max-width: 680px) {
+  :root {
+    --edge: 18px;
+  }
+  header {
+    top: 62px;
+  }
+  h1 {
+    display: none;
+  }
+  #fact {
+    display: none;
+  }
+  #find {
+    left: var(--edge);
+    width: auto;
+    top: 8px;
+  }
+  #bar {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  #sky,
+  #look {
+    gap: 20px;
+  }
+  #bar {
+    column-gap: 20px;
+  }
+  #run,
+  #now {
+    margin-left: 0;
+  }
+  /* above the bird, clear of the controls whether they are there or not */
+  #hint {
+    bottom: auto;
+    top: 128px;
+  }
+}
+/* Little height, as on a small folding phone that is shut, half a screen, or a phone on its side: the bar is one line that slides under
+   the thumb, with the time of day above it */
+@media (max-height: 620px) and (max-width: 1000px) {
+  #dock {
+    padding-top: 40px;
+  }
+  #bar {
+    flex-wrap: nowrap;
+    margin: 44px calc(-1 * var(--edge)) 0 0; /* to the very edge, where the word cut in two says that there is more. No mask: it would hide #day */
+    padding-right: var(--edge);
+    overflow-x: auto;
+    scrollbar-width: none;
+    pointer-events: auto;
+  }
+  #day {
+    position: absolute; /* of the dock, so it stays put while the line slides */
+    left: var(--edge);
+    right: var(--edge);
+    bottom: 78px;
+  }
+  #sky,
+  #look {
+    flex: none;
+  }
+}
+@media (max-height: 480px) {
+  #fact,
+  #places {
+    display: none;
+  }
+  #hint {
+    bottom: 120px;
+  }
+}
+/* on its side the words of the wings stand in the corner, or they would lie across the tuk-tuk */
+@media (max-height: 480px) and (max-width: 1000px) {
+  #wings {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    bottom: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+/* stills and tests: the picture alone */
+.clean header,
+.clean #find,
+.clean #dock,
+.clean #hint,
+.clean #names,
+.clean #credits,
+.clean #wings {
+  display: none;
+}

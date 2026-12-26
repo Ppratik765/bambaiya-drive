@@ -24,6 +24,7 @@ htmlcov/
 data/raw/
 data/processed/
 web/public/world/
+third_party/flyaroundbkk/.work/
 
 # OS and editor noise
 .DS_Store

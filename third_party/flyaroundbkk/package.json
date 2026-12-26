@@ -1,0 +1,20 @@
+{
+  "name": "flyaround",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A whole city in 3D that you fly through in the browser",
+  "type": "module",
+  "engines": { "node": ">=20.11" },
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "build": "node tools/build.mjs",
+    "check": "node tools/check.mjs",
+    "check:windows": "bash tools/windows-shaders/run.sh",
+    "format": "prettier --print-width 130 --single-quote --write \"js/**/*.js\" \"tools/**/*.mjs\""
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2",
+    "playwright": "1.63.0",
+    "prettier": "3.10.3"
+  }
+}

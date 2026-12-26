@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bangkok in 3D</title>
+<meta name="description" content="A realistic 3D model of all of Bangkok that you fly through in the browser. About three million real building footprints with surveyed heights, real roads, canals, trains and river, hand-modelled places such as Wat Arun, the Grand Palace, neon Chinatown and Lumphini Park, and the Siam to Ploenchit district modelled building by building.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" as="image" href="load.jpg" fetchpriority="high">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<link rel="modulepreload" href="lib/three.module.min.js">
+<link rel="modulepreload" href="js/main.js">
+</head>
+<body>
+<canvas id="c" aria-label="3D view of Bangkok" tabindex="0"></canvas>
+<div id="names" aria-hidden="true"></div>
+
+<header>
+  <h1 data-city="name">Bangkok</h1>
+  <p id="where"><span id="whereName"></span> <span id="whereTh" lang="th"></span></p>
+  <p id="fact"></p>
+</header>
+
+<div id="find">
+  <input id="q" type="search" placeholder="Find a place" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list" aria-label="Find a place in Bangkok">
+  <ul id="hits" role="listbox" aria-label="Places" hidden></ul>
+</div>
+
+<div id="dock">
+  <div id="places" role="group" aria-label="Landmarks"></div>
+  <div id="bar">
+    <button id="fly" type="button">Fly the tuk-tuk</button>
+    <button id="tour" type="button">Take the tour</button>
+    <div id="day" role="group" aria-label="Time of day">
+      <label id="clock" for="time"><output id="hm" for="time">18:42</output></label>
+      <input id="time" type="range" min="0" max="24" step="0.05" value="18.7" aria-label="Time of day">
+      <button id="now" type="button">Now</button>
+      <button id="run" type="button" aria-pressed="false">Run the day</button>
+    </div>
+    <div id="sky" role="radiogroup" aria-label="Weather">
+      <button type="button" role="radio" data-k="clear" aria-checked="false" tabindex="-1">Clear</button>
+      <button type="button" role="radio" data-k="haze" aria-checked="false" tabindex="-1">Haze</button>
+      <button type="button" role="radio" data-k="rain" aria-checked="true" tabindex="0">Rain</button>
+      <button type="button" role="radio" data-k="storm" aria-checked="false" tabindex="-1">Storm</button>
+    </div>
+    <div id="look" role="group" aria-label="Picture and sound">
+      <button id="film" type="button" aria-pressed="true">Film look</button>
+      <button id="snd" type="button" aria-pressed="false">Sound</button>
+      <button id="lab" type="button" aria-pressed="true">Names</button>
+      <button id="hide" type="button">Hide</button>
+    </div>
+  </div>
+</div>
+<div id="wings" role="group" aria-label="Flying">
+  <button id="map" type="button">Map</button>
+  <button id="land" type="button">Land</button>
+  <button id="dive" type="button">Dive</button>
+  <button id="flap" type="button">Boost</button>
+</div>
+<p id="hint" class="gone" role="status"></p>
+<p id="credits"><button id="credit" type="button" data-city="credit">© OpenStreetMap contributors, Overture, Maxar, Copernicus, Google</button></p>
+
+<dialog id="about">
+  <h2 tabindex="-1" autofocus>What you are looking at</h2>
+  <p>Every building is a real footprint standing at its real position. Heights come from surveys, listed heights and floor counts. Roads, canals, rail lines and the river are mapped too.</p>
+  <p data-extras="bangkok">From Siam to Ploenchit every building was modelled on its own after two slanted satellite photos: its outline, height, roof and crown follow the photos. Fronts at street level could not be seen from above, so those are designed, and the shop names and adverts are invented.</p>
+  <p data-extras="bangkok">Every stop of the tour was modelled one by one as well: temples, palace, bridges, famous towers, Chinatown, Lumphini Park, the weekend market, the stadium and the central station. Their plans and heights follow the satellite photos, maps and published figures. Their carving, tiles, colours and interiors are a careful guess, not a survey, and the signs in Chinatown carry invented names.</p>
+  <p data-extras="bangkok">Elsewhere, facades and rooftop plant are generated, and so are the traffic, trains, boats, people, signs and weather everywhere. Across the old town, Siam, Dusit, Chatuchak and Ratchada the ground and roofs are a satellite photo. Around them, roof and ground texture is borrowed from that photo to match the real colours, and the far outskirts use a coarser satellite image. Where the photo was black and white, its colour was reconstructed.</p>
+  <p data-extras="none" hidden>Facades and rooftop plant are generated, and so are the traffic, trains, boats, people, signs and weather. The ground is a satellite picture, sharper in the middle of the city than around it, and it is flat: hills are missing.</p>
+  <h3>Keys</h3>
+  <p>F flies the tuk-tuk: wheels folded flat, jets under the tail. The mouse steers, Space or W fires the jets, S dives, E lands on a roof, the right button looks around, Esc comes back to the map. On the map, W A S D move, Q and E turn, + and − zoom. H hides everything on the picture and M turns the sound on or off. A gamepad works too.</p>
+  <h3>Sources</h3>
+  <ul id="sources">
+    <li>Renderer: three.js (MIT), earcut (ISC)</li>
+  </ul>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<div id="load" role="status"><img src="load.jpg" alt=""><b data-city="name">Bangkok</b><span id="loadText">Starting</span><i><em id="loadBar"></em></i></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
