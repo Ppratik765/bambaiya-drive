@@ -67,4 +67,21 @@ export {
   setPbrSeaEnvironmentProbe,
 } from './pbrSeaMaterial.ts';
 
-export { PbrMaterialFactory, type PbrMaterialFactoryOptions } from './pbrFactory.ts';
+export {
+  getPbrTierResolutions,
+  PbrMaterialFactory,
+  type PbrMaterialFactoryOptions,
+  type PbrPackLoadResult,
+} from './pbrFactory.ts';
+
+export {
+  createHdrDataTexture,
+  HDRI_SLOTS,
+  HdriEnvironmentBank,
+  parseRgbeHdr,
+  selectHdriSlot,
+  type HdriManifest,
+  type HdriManifestEntry,
+  type HdriSlot,
+  type ParsedHdrImage,
+} from './hdriLoader.ts';
