@@ -15,6 +15,7 @@ export interface SettingsModalHandle {
   open(): void;
   close(): void;
   isOpen(): boolean;
+  setMeasuredFps?(fps: number | null): void;
   dispose(): void;
 }
 
@@ -66,6 +67,7 @@ export function createSettingsModal(
 
   let listeningAction: ActionId | null = null;
   let openState = false;
+  let measuredFps: number | null = null;
 
   const mkSection = (heading: string): HTMLElement => {
     const sec = document.createElement('section');
@@ -251,6 +253,23 @@ export function createSettingsModal(
     renderCheckbox(gfxGrid, STRINGS_EN.settings.labels.invertY, s.invertY, (checked) =>
       store.update({ invertY: checked }),
     );
+    renderCheckbox(
+      gfxGrid,
+      STRINGS_EN.settings.labels.vignette,
+      s.vignette,
+      (checked) => store.update({ vignette: checked }),
+      'settings-vignette',
+    );
+
+    const fpsInfo = document.createElement('div');
+    fpsInfo.className = 'bd-field';
+    fpsInfo.dataset.testid = 'settings-measured-fps';
+    fpsInfo.style.color = '#94a3b8';
+    fpsInfo.textContent =
+      measuredFps !== null && Number.isFinite(measuredFps)
+        ? STRINGS_EN.settings.labels.measuredFps(measuredFps)
+        : STRINGS_EN.settings.labels.measuredFpsNone;
+    gfxGrid.appendChild(fpsInfo);
 
     const unitsInfo = document.createElement('div');
     unitsInfo.className = 'bd-field';
@@ -415,6 +434,12 @@ export function createSettingsModal(
     open,
     close,
     isOpen: () => openState,
+    setMeasuredFps: (fps: number | null) => {
+      measuredFps = fps !== null && Number.isFinite(fps) && fps >= 0 ? fps : null;
+      if (openState) {
+        renderBody(store.get());
+      }
+    },
     dispose: () => {
       unsub();
       window.removeEventListener('keydown', onKeyDown, true);

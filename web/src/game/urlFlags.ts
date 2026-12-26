@@ -9,6 +9,7 @@ export function shouldBypassTitleScreen(search: string): boolean {
     params.has('bm') ||
     params.has('autodrive') ||
     params.has('radio-demo') ||
+    params.get('bypassTitle') === '1' ||
     params.get('autostart') === '1'
   );
 }

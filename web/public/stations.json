@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-20T06:03:50Z",
+  "updated_at": "2026-12-26T19:50:20Z",
   "kill_switch": false,
   "attribution_notice": "Audio streams belong to their respective broadcasters and rights holders. Bambaiya Drive does not record, cache, or re-broadcast live audio.",
   "stations": [
@@ -12,13 +12,6 @@
       "logo_url": null,
       "wordmark_color": "#ea580c",
       "streams": [
-        {
-          "url": "https://d1cvqgmbcpg5yn.cloudfront.net/146ed6ec6dea5a24/146ed6ec6dea5a24.m3u8",
-          "codec": "hls",
-          "bitrate_kbps": 64,
-          "https": true,
-          "cors": true
-        },
         {
           "url": "https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8",
           "codec": "hls",
@@ -53,14 +46,14 @@
     },
     {
       "id": "radio-city-chennai-feed",
-      "name": "Radio City (Chennai)",
-      "frequency_mhz": 91.1,
-      "tagline": "Radio City network stream (Chennai feed)",
+      "name": "Radio City Chennai (relay)",
+      "frequency_mhz": 1.0,
+      "tagline": "Radio City Chennai internet relay (not Mumbai 91.1 FM)",
       "logo_url": null,
       "wordmark_color": "#1d4ed8",
       "streams": [
         {
-          "url": "https://strw3.openstream.co/1311?aw_0_1st.collectionid%3D4426%26stationId%3D4426%26publisherId%3D1335%26k%3D1797746644",
+          "url": "https://listen.openstream.co/4426/audio",
           "codec": "aac",
           "bitrate_kbps": 64,
           "https": true,
@@ -69,13 +62,13 @@
       ],
       "now_playing": false,
       "enabled": true,
-      "region": "India (Chennai)"
+      "region": "Web (India, Chennai relay)"
     },
     {
       "id": "bollywood-2010s-indie",
       "name": "Bollywood 2010s",
-      "frequency_mhz": 95.5,
-      "tagline": "2010s Hindi hits on the expressway",
+      "frequency_mhz": 1.0,
+      "tagline": "2010s Hindi hits (web radio stream)",
       "logo_url": null,
       "wordmark_color": "#f97316",
       "streams": [
@@ -89,18 +82,18 @@
       ],
       "now_playing": false,
       "enabled": true,
-      "region": "India"
+      "region": "Web (India)"
     },
     {
       "id": "retro-bollywood-90s",
       "name": "Retro 90s",
-      "frequency_mhz": 96.7,
-      "tagline": "90s cassette nostalgia, Marine Drive edition",
+      "frequency_mhz": 1.0,
+      "tagline": "90s cassette nostalgia (web radio stream)",
       "logo_url": null,
       "wordmark_color": "#ec4899",
       "streams": [
         {
-          "url": "https://stream-290.surfernetwork.com/fdgs82xkzhhvv?zt=eyJhbGciOiJIUzI1NiJ9.eyJzdHJlYW0iOiJmZGdzODJ4a3poaHZ2IiwiaG9zdCI6InN0cmVhbS0yOTAuc3VyZmVybmV0d29yay5jb20iLCJ0bSI6ZmFsc2UsInJ0dGwiOjUsImp0aSI6IlhjRTNCUDNVU1B1aERDdTNRTDVkSkEiLCJpYXQiOjE3OTc3NDY2NDgsImV4cCI6MTc5Nzc0NjcwOH0.DA7oEg567BopRojjBF09VQvb-h_uSlfd0TOzDG8aTGE",
+          "url": "https://stream-143.zeno.fm/fdgs82xkzhhvv",
           "codec": "mp3",
           "bitrate_kbps": 128,
           "https": true,
@@ -109,13 +102,13 @@
       ],
       "now_playing": false,
       "enabled": true,
-      "region": "India"
+      "region": "Web (India)"
     },
     {
       "id": "radio-udaan-indie",
       "name": "Radio Udaan",
-      "frequency_mhz": 97.5,
-      "tagline": "Community radio & Indian voices",
+      "frequency_mhz": 1.0,
+      "tagline": "Community radio & Indian voices (web radio)",
       "logo_url": null,
       "wordmark_color": "#10b981",
       "streams": [
@@ -129,12 +122,12 @@
       ],
       "now_playing": false,
       "enabled": true,
-      "region": "India"
+      "region": "Web (India)"
     },
     {
       "id": "somafm-groove-salad",
       "name": "Groove Salad",
-      "frequency_mhz": 101.5,
+      "frequency_mhz": 1.0,
       "tagline": "Ambient beats & chilled late-night grooves",
       "logo_url": null,
       "wordmark_color": "#16a34a",
@@ -156,12 +149,12 @@
       ],
       "now_playing": false,
       "enabled": true,
-      "region": "International (CC/Indie)"
+      "region": "Web (International CC/Indie)"
     },
     {
       "id": "somafm-indie-pop",
       "name": "Indie Pop Rocks",
-      "frequency_mhz": 103.3,
+      "frequency_mhz": 1.0,
       "tagline": "Independent pop & coastal highway drive",
       "logo_url": null,
       "wordmark_color": "#0ea5e9",
@@ -183,12 +176,12 @@
       ],
       "now_playing": false,
       "enabled": true,
-      "region": "International (CC/Indie)"
+      "region": "Web (International CC/Indie)"
     },
     {
       "id": "somafm-lush",
       "name": "Lush Radio",
-      "frequency_mhz": 105.7,
+      "frequency_mhz": 1.0,
       "tagline": "Mellow electronic vocals for monsoon dusk",
       "logo_url": null,
       "wordmark_color": "#8b5cf6",
@@ -210,12 +203,12 @@
       ],
       "now_playing": false,
       "enabled": true,
-      "region": "International (CC/Indie)"
+      "region": "Web (International CC/Indie)"
     },
     {
       "id": "somafm-drone-zone",
       "name": "Drone Zone",
-      "frequency_mhz": 106.5,
+      "frequency_mhz": 1.0,
       "tagline": "Atmospheric textures & rain on glass",
       "logo_url": null,
       "wordmark_color": "#64748b",
@@ -237,7 +230,7 @@
       ],
       "now_playing": false,
       "enabled": true,
-      "region": "International (CC/Indie)"
+      "region": "Web (International CC/Indie)"
     }
   ]
 }

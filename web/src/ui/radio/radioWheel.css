@@ -114,6 +114,16 @@
   letter-spacing: 0.03em;
 }
 
+.bd-radio-disc-freq.is-web {
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.52);
+}
+
 .bd-radio-center {
   position: absolute;
   top: 50%;
@@ -155,6 +165,17 @@
   font-weight: 700;
   color: #fde68a;
   font-variant-numeric: tabular-nums;
+}
+
+.bd-radio-center-freq.is-web {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.14);
 }
 
 .bd-radio-center-tagline {

@@ -35,6 +35,81 @@ export interface FullMapViewState {
   zoomPxPerM: number;
 }
 
+export interface LabelBox {
+  readonly id: string;
+  readonly text: string;
+  /** Top-left screen X in CSS pixels. */
+  readonly x: number;
+  /** Top-left screen Y in CSS pixels. */
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  /** Higher priority wins when two labels overlap. */
+  readonly priority: number;
+}
+
+export function estimateLabelWidthPx(text: string, fontSizePx: number): number {
+  return Math.max(fontSizePx, text.length * fontSizePx * 0.62);
+}
+
+/**
+ * Greedy 2D AABB label collision culling sorted by descending priority (input order on ties).
+ * Rejects any label whose padded bounding box overlaps an already accepted label.
+ */
+export function cullOverlappingLabels<T extends LabelBox>(
+  candidates: readonly T[],
+  paddingPx = 4,
+): T[] {
+  const indexed = candidates.map((box, index) => ({ box, index }));
+  indexed.sort((a, b) => {
+    if (b.box.priority !== a.box.priority) {
+      return b.box.priority - a.box.priority;
+    }
+    return a.index - b.index;
+  });
+
+  const accepted: T[] = [];
+  for (let i = 0; i < indexed.length; i += 1) {
+    const cur = indexed[i]!.box;
+    const ax0 = cur.x - paddingPx;
+    const ay0 = cur.y - paddingPx;
+    const ax1 = cur.x + cur.width + paddingPx;
+    const ay1 = cur.y + cur.height + paddingPx;
+
+    let overlaps = false;
+    for (let j = 0; j < accepted.length; j += 1) {
+      const other = accepted[j]!;
+      if (
+        ax0 < other.x + other.width + paddingPx &&
+        ax1 > other.x - paddingPx &&
+        ay0 < other.y + other.height + paddingPx &&
+        ay1 > other.y - paddingPx
+      ) {
+        overlaps = true;
+        break;
+      }
+    }
+    if (!overlaps) {
+      accepted.push(cur);
+    }
+  }
+  return accepted;
+}
+
+function measureLabelWidth(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  fontSizePx: number,
+): number {
+  if (typeof ctx.measureText === 'function') {
+    const measured = ctx.measureText(text).width;
+    if (Number.isFinite(measured) && measured > 0) {
+      return measured;
+    }
+  }
+  return estimateLabelWidthPx(text, fontSizePx);
+}
+
 /**
  * Pure projection helper for heading-up minimap:
  * Forward vector at heading `h` is `(sin(h), cos(h))` in `(x east, z south)`.
@@ -400,25 +475,74 @@ export function renderFullMap(
     height * 0.5 + (wz - view.centerZ) * view.zoomPxPerM,
   ];
 
-  // Area neighbourhood labels
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+  // Build collision-culled label list across landmarks, neighbourhood areas, and arterial streets.
+  interface DrawableLabel extends LabelBox {
+    readonly kind: 'landmark' | 'area' | 'street';
+    readonly anchorX: number;
+    readonly anchorY: number;
+  }
+
+  const labelCandidates: DrawableLabel[] = [];
+
+  // Landmarks (highest priority; pins always render, text is collision-culled).
+  const landmarkFont = '600 11px system-ui, -apple-system, sans-serif';
+  ctx.font = landmarkFont;
+  const visibleLandmarks: Array<{
+    readonly name: string;
+    readonly sx: number;
+    readonly sy: number;
+  }> = [];
+  for (let i = 0; i < mapData.landmarks.length; i += 1) {
+    const lm = mapData.landmarks[i]!;
+    const [sx, sy] = toScreen(lm.x, lm.z);
+    if (sx < -20 || sx > width + 20 || sy < -20 || sy > height + 20) {
+      continue;
+    }
+    visibleLandmarks.push({ name: lm.name, sx, sy });
+    const w = measureLabelWidth(ctx, lm.name, 11);
+    labelCandidates.push({
+      id: `lm:${lm.id}`,
+      text: lm.name,
+      kind: 'landmark',
+      anchorX: sx + 8,
+      anchorY: sy,
+      x: sx + 8,
+      y: sy - 7,
+      width: w,
+      height: 14,
+      priority: 100,
+    });
+  }
+
+  // Area neighbourhood labels (medium priority).
+  const areaFont = '600 12px system-ui, -apple-system, sans-serif';
+  ctx.font = areaFont;
   for (let i = 0; i < mapData.areas.length; i += 1) {
     const a = mapData.areas[i]!;
     const [sx, sy] = toScreen(a.x, a.z);
     if (sx < -60 || sx > width + 60 || sy < -20 || sy > height + 20) {
       continue;
     }
-    ctx.fillStyle = 'rgba(10, 14, 20, 0.72)';
-    ctx.fillText(a.name.toUpperCase(), sx + 1, sy + 1);
-    ctx.fillStyle = MAP_PALETTE.areaLabel;
-    ctx.fillText(a.name.toUpperCase(), sx, sy);
+    const text = a.name.toUpperCase();
+    const w = measureLabelWidth(ctx, text, 12);
+    labelCandidates.push({
+      id: `area:${a.id}`,
+      text,
+      kind: 'area',
+      anchorX: sx,
+      anchorY: sy,
+      x: sx - w * 0.5,
+      y: sy - 7,
+      width: w,
+      height: 14,
+      priority: 60,
+    });
   }
 
-  // Named arterial street labels when zoomed in
+  // Named arterial street labels when zoomed in (lowest priority).
+  const streetFont = '500 10px system-ui, -apple-system, sans-serif';
   if (view.zoomPxPerM >= 0.35) {
-    ctx.font = '500 10px system-ui, -apple-system, sans-serif';
+    ctx.font = streetFont;
     const seen = new Set<string>();
     for (let i = 0; i < mapData.roads.length; i += 1) {
       const r = mapData.roads[i]!;
@@ -437,34 +561,62 @@ export function renderFullMap(
         continue;
       }
       seen.add(r.n);
-      ctx.fillStyle = 'rgba(12, 16, 22, 0.85)';
-      ctx.fillText(r.n, sx + 1, sy + 1);
-      ctx.fillStyle = MAP_PALETTE.streetLabel;
-      ctx.fillText(r.n, sx, sy);
+      const w = measureLabelWidth(ctx, r.n, 10);
+      labelCandidates.push({
+        id: `street:${r.n}`,
+        text: r.n,
+        kind: 'street',
+        anchorX: sx,
+        anchorY: sy,
+        x: sx - w * 0.5,
+        y: sy - 6,
+        width: w,
+        height: 12,
+        priority: 30,
+      });
     }
   }
 
-  // Landmarks
-  ctx.font = '600 11px system-ui, -apple-system, sans-serif';
-  ctx.textAlign = 'left';
-  for (let i = 0; i < mapData.landmarks.length; i += 1) {
-    const lm = mapData.landmarks[i]!;
-    const [sx, sy] = toScreen(lm.x, lm.z);
-    if (sx < -20 || sx > width + 20 || sy < -20 || sy > height + 20) {
-      continue;
-    }
+  // Draw landmark dots first so pins stay legible even when zoomed out.
+  for (let i = 0; i < visibleLandmarks.length; i += 1) {
+    const lm = visibleLandmarks[i]!;
     ctx.beginPath();
-    ctx.arc(sx, sy, 5, 0, Math.PI * 2);
+    ctx.arc(lm.sx, lm.sy, 5, 0, Math.PI * 2);
     ctx.fillStyle = MAP_PALETTE.landmark;
     ctx.fill();
     ctx.strokeStyle = '#14171c';
     ctx.lineWidth = 1.5;
     ctx.stroke();
+  }
 
-    ctx.fillStyle = 'rgba(12, 16, 22, 0.88)';
-    ctx.fillText(lm.name, sx + 9, sy + 1);
-    ctx.fillStyle = '#fef3c7';
-    ctx.fillText(lm.name, sx + 8, sy);
+  const labelPadding = view.zoomPxPerM < 0.2 ? 6 : 4;
+  const acceptedLabels = cullOverlappingLabels(labelCandidates, labelPadding);
+
+  ctx.textBaseline = 'middle';
+  for (let i = 0; i < acceptedLabels.length; i += 1) {
+    const lbl = acceptedLabels[i]!;
+    if (lbl.kind === 'area') {
+      ctx.font = areaFont;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(10, 14, 20, 0.72)';
+      ctx.fillText(lbl.text, lbl.anchorX + 1, lbl.anchorY + 1);
+      ctx.fillStyle = MAP_PALETTE.areaLabel;
+      ctx.fillText(lbl.text, lbl.anchorX, lbl.anchorY);
+    } else if (lbl.kind === 'street') {
+      ctx.font = streetFont;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(12, 16, 22, 0.85)';
+      ctx.fillText(lbl.text, lbl.anchorX + 1, lbl.anchorY + 1);
+      ctx.fillStyle = MAP_PALETTE.streetLabel;
+      ctx.fillText(lbl.text, lbl.anchorX, lbl.anchorY);
+    } else {
+      ctx.font = landmarkFont;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = 'rgba(12, 16, 22, 0.88)';
+      ctx.fillText(lbl.text, lbl.anchorX + 1, lbl.anchorY + 1);
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillText(lbl.text, lbl.anchorX, lbl.anchorY);
+    }
   }
 
   // Waypoint pin

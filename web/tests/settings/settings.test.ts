@@ -8,6 +8,7 @@ import {
   migrateSettings,
   pickQualityFromFrameTimes,
   runAutoQualityBenchmark,
+  runAutoQualityBenchmarkDetailed,
   SETTINGS_SCHEMA_VERSION,
   SettingsStore,
   type StorageLike,
@@ -24,13 +25,20 @@ function makeMemoryStorage(): StorageLike {
 }
 
 describe('settings defaults, persistence, and migration', () => {
-  it('defaults reduceFlashes to true and units to kph', () => {
+  it('defaults reduceFlashes and vignette to true and units to kph', () => {
     const s = createDefaultSettings();
     expect(s.version).toBe(SETTINGS_SCHEMA_VERSION);
     expect(s.reduceFlashes).toBe(true);
+    expect(s.vignette).toBe(true);
     expect(s.units).toBe('kph');
     expect(s.clockScale).toBe(10);
     expect(s.qualityPreset).toBe('auto');
+  });
+
+  it('migrates legacy settings missing vignette safely to default true', () => {
+    const migrated = migrateSettings({ version: 2, qualityPreset: 'medium' });
+    expect(migrated.vignette).toBe(true);
+    expect(migrateSettings({ version: 2, vignette: false }).vignette).toBe(false);
   });
 
   it('migrates legacy v1 flat fields and clamps out-of-range values', () => {
@@ -134,5 +142,19 @@ describe('key remapping, conflicts, and auto benchmark', () => {
       },
     });
     expect(picked).toBe('medium');
+
+    let tsSlow = 0;
+    const detailed = await runAutoQualityBenchmarkDetailed({
+      durationMs: 100,
+      raf: (cb) => {
+        tsSlow += 40;
+        queueMicrotask(() => cb(tsSlow));
+        return 1;
+      },
+    });
+    expect(detailed.preset).toBe('low');
+    expect(detailed.medianFrameMs).toBeCloseTo(40, 2);
+    expect(detailed.measuredFps).toBeCloseTo(25, 1);
+    expect(detailed.sampleCount).toBeGreaterThanOrEqual(2);
   });
 });

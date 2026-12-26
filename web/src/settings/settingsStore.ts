@@ -86,6 +86,7 @@ export function migrateSettings(raw: unknown): GameSettings {
     },
     qualityPreset,
     renderScale: clamp(readNum(raw, 'renderScale', defaults.renderScale), 0.5, 1.5, 1.0),
+    vignette: readBool(raw, 'vignette', defaults.vignette),
     mouseSensitivity: clamp(
       readNum(raw, 'mouseSensitivity', defaults.mouseSensitivity),
       0.2,
@@ -192,15 +193,27 @@ export interface AutoBenchmarkOptions {
   readonly now?: () => number;
 }
 
-export function runAutoQualityBenchmark(
+export interface AutoBenchmarkResult {
+  readonly preset: 'low' | 'medium';
+  readonly medianFrameMs: number | null;
+  readonly measuredFps: number | null;
+  readonly sampleCount: number;
+}
+
+export function runAutoQualityBenchmarkDetailed(
   options: AutoBenchmarkOptions = {},
-): Promise<'low' | 'medium'> {
+): Promise<AutoBenchmarkResult> {
   const durationMs = options.durationMs ?? 3000;
   const raf =
     options.raf ??
     (typeof requestAnimationFrame === 'function' ? requestAnimationFrame : undefined);
   if (!raf) {
-    return Promise.resolve('low');
+    return Promise.resolve({
+      preset: 'low',
+      medianFrameMs: null,
+      measuredFps: null,
+      sampleCount: 0,
+    });
   }
   return new Promise((resolve) => {
     const samples: number[] = [];
@@ -214,13 +227,29 @@ export function runAutoQualityBenchmark(
       }
       lastTs = ts;
       if (ts - startTs >= durationMs) {
-        resolve(pickQualityFromFrameTimes(samples));
+        const clean = samples.filter((v) => Number.isFinite(v) && v > 0).sort((a, b) => a - b);
+        const medianFrameMs =
+          clean.length > 0 ? (clean[Math.floor(clean.length * 0.5)] ?? null) : null;
+        const measuredFps =
+          medianFrameMs !== null && medianFrameMs > 0 ? 1000 / medianFrameMs : null;
+        resolve({
+          preset: pickQualityFromFrameTimes(samples),
+          medianFrameMs,
+          measuredFps,
+          sampleCount: clean.length,
+        });
         return;
       }
       raf(tick);
     };
     raf(tick);
   });
+}
+
+export function runAutoQualityBenchmark(
+  options: AutoBenchmarkOptions = {},
+): Promise<'low' | 'medium'> {
+  return runAutoQualityBenchmarkDetailed(options).then((r) => r.preset);
 }
 
 function defaultStorage(): StorageLike | null {

@@ -88,6 +88,59 @@
   font-variant-numeric: tabular-nums;
 }
 
+.bd-loading-stage-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 560px;
+}
+
+.bd-loading-stage-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--bd-border-subtle);
+  background: rgba(15, 20, 30, 0.72);
+  color: var(--bd-dim);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.bd-loading-stage-pill.is-active {
+  border-color: var(--bd-amber);
+  color: var(--bd-amber-soft);
+  background: rgba(217, 119, 6, 0.22);
+}
+
+.bd-loading-stage-pill.is-done {
+  border-color: rgba(74, 222, 128, 0.55);
+  color: #bbf7d0;
+  background: rgba(20, 83, 45, 0.38);
+}
+
+.bd-loading-percent {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--bd-amber);
+  font-variant-numeric: tabular-nums;
+}
+
+.bd-loading-start-btn {
+  margin-top: 6px;
+  min-width: 220px;
+}
+
+.bd-loading-start-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: rgba(30, 41, 59, 0.8);
+  border-color: var(--bd-border-subtle);
+  color: var(--bd-dim);
+}
+
 .bd-loading-tip {
   max-width: 520px;
   text-align: center;

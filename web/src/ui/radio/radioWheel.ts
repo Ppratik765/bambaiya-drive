@@ -3,6 +3,7 @@ import {
   stationDiscPosition,
   stationMonogram,
 } from '../../radio/backoff.ts';
+import type { RadioStation } from '../../contracts/types.ts';
 import type { RadioStreamManager } from '../../radio/streamManager.ts';
 import {
   DEFAULT_RADIO_WHEEL_CONFIG,
@@ -17,6 +18,34 @@ export interface RadioWheelOptions {
   readonly container?: HTMLElement;
   readonly config?: Partial<RadioWheelConfig>;
   readonly enableKeyboard?: boolean;
+}
+
+/**
+ * True when a station is web-only / internet relay rather than a real terrestrial FM band broadcast.
+ * Avoids displaying fabricated FM frequencies on the dial or HUD toast.
+ */
+export function isWebRadioStation(
+  station: Pick<RadioStation, 'region' | 'frequency_mhz'>,
+): boolean {
+  return station.region.startsWith('Web') || station.frequency_mhz < 87.5;
+}
+
+/**
+ * Format a station's honest frequency or `"WEB RADIO"` badge for dial/HUD display.
+ */
+export function formatStationDialLabel(
+  station: Pick<RadioStation, 'region' | 'frequency_mhz'>,
+): string {
+  return isWebRadioStation(station) ? 'WEB RADIO' : `${station.frequency_mhz.toFixed(1)} FM`;
+}
+
+/**
+ * Format the compact badge shown inside a radio wheel disc (`WEB` or `102.8`).
+ */
+export function formatStationDiscLabel(
+  station: Pick<RadioStation, 'region' | 'frequency_mhz'>,
+): string {
+  return isWebRadioStation(station) ? 'WEB' : station.frequency_mhz.toFixed(1);
 }
 
 function isEditableElement(target: EventTarget | null): boolean {
@@ -314,7 +343,7 @@ export class RadioWheelController {
     const st = this.lastState.currentStation;
     const vol = VOLUME_LABELS[this.lastState.volumeLevel];
     this.toastMeta.textContent = st
-      ? `${st.frequency_mhz.toFixed(1)} FM · VOL ${vol}`
+      ? `${formatStationDialLabel(st)} · VOL ${vol}`
       : `RADIO · VOL ${vol}`;
     this.toastName.textContent = this.lastState.killSwitch
       ? 'Radio disabled'
@@ -362,7 +391,7 @@ export class RadioWheelController {
       btn.className = 'bd-radio-disc';
       btn.dataset.stationId = station.id;
       btn.dataset.testid = `radio-disc-${idx}`;
-      btn.setAttribute('aria-label', `${station.name} ${station.frequency_mhz.toFixed(1)} FM`);
+      btn.setAttribute('aria-label', `${station.name} ${formatStationDialLabel(station)}`);
       btn.style.background = station.wordmark_color;
 
       // Respect use_logos=false default: neutral typographic wordmark discs only.
@@ -378,8 +407,10 @@ export class RadioWheelController {
         mono.className = 'bd-radio-disc-monogram';
         mono.textContent = stationMonogram(station.name);
         const freq = document.createElement('span');
-        freq.className = 'bd-radio-disc-freq';
-        freq.textContent = station.frequency_mhz.toFixed(1);
+        freq.className = isWebRadioStation(station)
+          ? 'bd-radio-disc-freq is-web'
+          : 'bd-radio-disc-freq';
+        freq.textContent = formatStationDiscLabel(station);
         btn.append(mono, freq);
       }
 
@@ -433,15 +464,19 @@ export class RadioWheelController {
 
     if (this.lastState.killSwitch) {
       this.centerName.textContent = 'Radio Disabled';
-      this.centerFreq.textContent = '--.- FM';
+      this.centerFreq.textContent = '--';
+      this.centerFreq.classList.remove('is-web');
       this.centerTagline.textContent = 'Temporarily unavailable by manifest kill-switch.';
     } else if (previewStation) {
+      const webOnly = isWebRadioStation(previewStation);
       this.centerName.textContent = previewStation.name;
-      this.centerFreq.textContent = `${previewStation.frequency_mhz.toFixed(1)} FM`;
+      this.centerFreq.textContent = formatStationDialLabel(previewStation);
+      this.centerFreq.classList.toggle('is-web', webOnly);
       this.centerTagline.textContent = previewStation.tagline;
     } else {
       this.centerName.textContent = 'No Stations';
-      this.centerFreq.textContent = '--.- FM';
+      this.centerFreq.textContent = '--';
+      this.centerFreq.classList.remove('is-web');
       this.centerTagline.textContent = 'Hold Q or press N when online.';
     }
 

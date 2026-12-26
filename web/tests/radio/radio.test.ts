@@ -6,6 +6,11 @@ import addFormats from 'ajv-formats';
 import { describe, expect, it, vi } from 'vitest';
 import type { StationsManifest } from '../../src/contracts/types.ts';
 import {
+  formatStationDialLabel,
+  formatStationDiscLabel,
+  isWebRadioStation,
+} from '../../src/ui/radio/index.ts';
+import {
   computeBackoffMs,
   getPlayableStations,
   nextVolumeLevel,
@@ -206,6 +211,29 @@ describe('stations manifest parsing, schema validation & kill-switch', () => {
       for (const stream of station.streams) {
         expect(stream.https).toBe(true);
         expect(stream.url.startsWith('https://')).toBe(true);
+      }
+    }
+
+    // Honesty checks: Chennai relay never masquerades as Mumbai 91.1 FM; web-only stations have no fake FM freq.
+    const chennai = playable.find((s) => s.id === 'radio-city-chennai-feed');
+    expect(chennai).toBeDefined();
+    expect(chennai!.name).toBe('Radio City Chennai (relay)');
+    expect(chennai!.name).not.toContain('91.1');
+    expect(isWebRadioStation(chennai!)).toBe(true);
+    expect(formatStationDialLabel(chennai!)).toBe('WEB RADIO');
+    expect(formatStationDiscLabel(chennai!)).toBe('WEB');
+
+    const vividh = playable.find((s) => s.id === 'air-vividh-bharati-mumbai');
+    expect(vividh).toBeDefined();
+    expect(isWebRadioStation(vividh!)).toBe(false);
+    expect(formatStationDialLabel(vividh!)).toBe('102.8 FM');
+    expect(formatStationDiscLabel(vividh!)).toBe('102.8');
+
+    for (const station of playable) {
+      if (station.region.startsWith('Web')) {
+        expect(station.frequency_mhz).toBeGreaterThan(0);
+        expect(station.frequency_mhz).toBeLessThan(87.5);
+        expect(formatStationDialLabel(station)).toBe('WEB RADIO');
       }
     }
   });

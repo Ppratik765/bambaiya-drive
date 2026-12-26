@@ -1,6 +1,7 @@
 import {
   GENERATED_CREDIT_SOURCES,
   RADIO_LEGAL_NOTICE,
+  SOFTWARE_AND_MODEL_CREDITS,
   STATIC_ATTRIBUTION_BLOCK,
 } from '../game/creditsData.generated.ts';
 import { STRINGS_EN } from '../game/strings.en.ts';
@@ -63,6 +64,33 @@ export function createCreditsModal(
   }
   staticSec.append(staticH, staticList);
   body.appendChild(staticSec);
+
+  const swSec = document.createElement('section');
+  const swH = document.createElement('h3');
+  swH.className = 'bd-section-title';
+  swH.textContent = STRINGS_EN.credits.softwareHeading;
+  const swList = document.createElement('div');
+  swList.className = 'bd-credit-list';
+  swList.dataset.testid = 'credits-software-list';
+  for (const sw of SOFTWARE_AND_MODEL_CREDITS) {
+    const item = document.createElement('div');
+    item.className = 'bd-credit-item';
+    const nameEl = document.createElement('div');
+    nameEl.className = 'bd-credit-name';
+    nameEl.textContent = `${sw.name} (${sw.licence})`;
+    const attrEl = document.createElement('div');
+    attrEl.textContent = sw.attribution;
+    const metaEl = document.createElement('div');
+    metaEl.className = 'bd-credit-meta';
+    metaEl.textContent = `${sw.author} · ${sw.version} · ${sw.url}`;
+    const noteEl = document.createElement('div');
+    noteEl.className = 'bd-credit-meta';
+    noteEl.textContent = sw.notes;
+    item.append(nameEl, attrEl, metaEl, noteEl);
+    swList.appendChild(item);
+  }
+  swSec.append(swH, swList);
+  body.appendChild(swSec);
 
   const dataSec = document.createElement('section');
   const dataH = document.createElement('h3');

@@ -36,6 +36,7 @@ export interface GameSettings {
   volumes: AudioVolumesSetting;
   qualityPreset: QualityPresetSetting;
   renderScale: number;
+  vignette: boolean;
   mouseSensitivity: number;
   invertY: boolean;
   fov: number;
@@ -127,6 +128,7 @@ export function createDefaultSettings(): GameSettings {
     },
     qualityPreset: 'auto',
     renderScale: 1.0,
+    vignette: true,
     mouseSensitivity: 1.0,
     invertY: false,
     fov: 62,
