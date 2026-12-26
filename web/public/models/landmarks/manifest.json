@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "city_id": "mumbai",
+  "totalBytes": 365212,
+  "landmarks": [
+    {
+      "id": "gateway-of-india",
+      "name": "Gateway of India",
+      "url": "/models/landmarks/gateway-of-india.glb",
+      "position": [435.63, 0, 3663.45],
+      "yawRad": 0,
+      "kind": "building",
+      "respectful_no_jokes": false,
+      "triangles": 1352,
+      "materials": 2,
+      "bytes": 36364,
+      "source": "procedural-parametric",
+      "bounds": {
+        "min": [-19, -0.3, -11],
+        "max": [19, 28.4, 18]
+      }
+    },
+    {
+      "id": "taj-mahal-palace",
+      "name": "Taj Mahal Palace",
+      "url": "/models/landmarks/taj-mahal-palace.glb",
+      "position": [285.21, 0, 3670.92],
+      "yawRad": 0,
+      "kind": "building",
+      "respectful_no_jokes": false,
+      "triangles": 1956,
+      "materials": 2,
+      "bytes": 48184,
+      "source": "procedural-parametric",
+      "bounds": {
+        "min": [-36, 0, -37.1],
+        "max": [36, 50.7, 14]
+      }
+    },
+    {
+      "id": "csmt",
+      "name": "Chhatrapati Shivaji Maharaj Terminus",
+      "url": "/models/landmarks/csmt.glb",
+      "position": [667.67, 0, 1673.93],
+      "yawRad": 0,
+      "kind": "building",
+      "respectful_no_jokes": false,
+      "triangles": 1588,
+      "materials": 2,
+      "bytes": 42296,
+      "source": "procedural-parametric",
+      "bounds": {
+        "min": [-54, 0, -46],
+        "max": [54, 53.5, 17.2]
+      }
+    },
+    {
+      "id": "rajabai-clock-tower",
+      "name": "Rajabai Clock Tower",
+      "url": "/models/landmarks/rajabai-clock-tower.glb",
+      "position": [-14.51, 0, 2798.36],
+      "yawRad": 0,
+      "kind": "building",
+      "respectful_no_jokes": false,
+      "triangles": 280,
+      "materials": 2,
+      "bytes": 12456,
+      "source": "procedural-parametric",
+      "bounds": {
+        "min": [-39, 0, -10],
+        "max": [7.25, 86, 10]
+      }
+    },
+    {
+      "id": "mumbai-university-high-court",
+      "name": "Mumbai University and Bombay High Court",
+      "url": "/models/landmarks/mumbai-university-high-court.glb",
+      "position": [52.52, 0, 2838.43],
+      "yawRad": 0,
+      "kind": "building",
+      "respectful_no_jokes": true,
+      "triangles": 744,
+      "materials": 2,
+      "bytes": 26012,
+      "source": "procedural-parametric",
+      "bounds": {
+        "min": [-48.5, 0, -12],
+        "max": [48.5, 58.5, 12]
+      }
+    },
+    {
+      "id": "flora-fountain",
+      "name": "Flora Fountain",
+      "url": "/models/landmarks/flora-fountain.glb",
+      "position": [133.39, 0, 2515.84],
+      "yawRad": 0,
+      "kind": "building",
+      "respectful_no_jokes": false,
+      "triangles": 616,
+      "materials": 2,
+      "bytes": 22968,
+      "source": "procedural-parametric",
+      "bounds": {
+        "min": [-16, 0, -16],
+        "max": [16, 13, 16]
+      }
+    },
+    {
+      "id": "wankhede-stadium",
+      "name": "Wankhede Stadium",
+      "url": "/models/landmarks/wankhede-stadium.glb",
+      "position": [-466.8, 0, 1776.23],
+      "yawRad": 0,
+      "kind": "building",
+      "respectful_no_jokes": false,
+      "triangles": 988,
+      "materials": 2,
+      "bytes": 34196,
+      "source": "procedural-parametric",
+      "bounds": {
+        "min": [-105, 0, -93],
+        "max": [105, 58.6, 93]
+      }
+    },
+    {
+      "id": "haji-ali-dargah",
+      "name": "Haji Ali Dargah and Causeway",
+      "url": "/models/landmarks/haji-ali-dargah.glb",
+      "position": [-2184.57, 0, -3099.92],
+      "yawRad": 0,
+      "kind": "building",
+      "respectful_no_jokes": true,
+      "triangles": 1056,
+      "materials": 2,
+      "bytes": 29100,
+      "source": "procedural-parametric",
+      "bounds": {
+        "min": [-32, 0, -32],
+        "max": [122, 28.5, 32]
+      }
+    },
+    {
+      "id": "worli-sea-face-sea-link-south",
+      "name": "Worli Sea-Face and Sea Link South Pylon",
+      "url": "/models/landmarks/worli-sea-face-sea-link-south.glb",
+      "position": [-1714.8, 0, -7235.47],
+      "yawRad": 0,
+      "kind": "waterfront",
+      "respectful_no_jokes": false,
+      "triangles": 344,
+      "materials": 2,
+      "bytes": 11680,
+      "source": "procedural-parametric",
+      "bounds": {
+        "min": [-16.19, -0.18, -120],
+        "max": [16.19, 122.18, 120]
+      }
+    },
+    {
+      "id": "mahalaxmi-racecourse",
+      "name": "Mahalaxmi Racecourse",
+      "url": "/models/landmarks/mahalaxmi-racecourse.glb",
+      "position": [-1056.79, 0, -3292.69],
+      "yawRad": 0,
+      "kind": "open_space",
+      "respectful_no_jokes": false,
+      "triangles": 524,
+      "materials": 1,
+      "bytes": 15748,
+      "source": "procedural-parametric",
+      "bounds": {
+        "min": [-177, 0, -95.17],
+        "max": [140.17, 18.2, 95.17]
+      }
+    },
+    {
+      "id": "oval-maidan-frontage",
+      "name": "Oval Maidan Frontage",
+      "url": "/models/landmarks/oval-maidan-frontage.glb",
+      "position": [-142.91, 0, 2823.72],
+      "yawRad": 0,
+      "kind": "open_space",
+      "respectful_no_jokes": false,
+      "triangles": 552,
+      "materials": 2,
+      "bytes": 17808,
+      "source": "procedural-parametric",
+      "bounds": {
+        "min": [-23.09, 0, -103.8],
+        "max": [0.48, 3.7, 104.28]
+      }
+    },
+    {
+      "id": "kemps-corner-flyover",
+      "name": "Kemps Corner Flyover",
+      "url": "/models/landmarks/kemps-corner-flyover.glb",
+      "position": [-2350.88, 0, -1038.35],
+      "yawRad": 0,
+      "kind": "road_structure",
+      "respectful_no_jokes": false,
+      "triangles": 172,
+      "materials": 1,
+      "bytes": 8148,
+      "source": "procedural-parametric",
+      "bounds": {
+        "min": [-15.67, 0, -83.38],
+        "max": [19.64, 9.35, 83.53]
+      }
+    },
+    {
+      "id": "jj-flyover",
+      "name": "JJ Flyover",
+      "url": "/models/landmarks/jj-flyover.glb",
+      "position": [356.37, 0, 117.61],
+      "yawRad": 0,
+      "kind": "road_structure",
+      "respectful_no_jokes": false,
+      "triangles": 1976,
+      "materials": 1,
+      "bytes": 60252,
+      "source": "procedural-parametric",
+      "bounds": {
+        "min": [-177.05, 0, -1070.77],
+        "max": [202.55, 9.35, 1056.87]
+      }
+    }
+  ]
+}

@@ -74,6 +74,15 @@ describe('TaxiModel and disposal', () => {
     const model = createTaxiModel(shared, VEHICLE_PROFILES.taxi);
 
     expect(model.wheelMeshes).toHaveLength(4);
+    const steeringWheel = model.root.getObjectByName('rhd_steering_wheel');
+    const gaugePod = model.root.getObjectByName('rhd_gauge_pod');
+    const interior = model.root.getObjectByName('rhd_interior');
+    expect(interior).toBeDefined();
+    expect(gaugePod).toBeDefined();
+    expect(steeringWheel).toBeDefined();
+    // Right-hand drive steering wheel sits on RIGHT side (-x) matching driverSeatOffset
+    expect(steeringWheel!.position.x).toBeLessThan(0);
+
     model.setHeadlights(true);
     model.setBrakeLights(true);
     model.setHeadlights(false);
