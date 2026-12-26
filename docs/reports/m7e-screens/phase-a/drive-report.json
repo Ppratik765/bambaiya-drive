@@ -1,0 +1,76 @@
+{
+  "distDir": "C:\\Users\\ppmak\\Downloads\\bambaiya-drive\\web\\dist",
+  "unmaskedRenderer": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "envStateCheck": {
+    "enabled": true,
+    "ready": true,
+    "singleThreeInstance": true,
+    "glRenderer": "ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "cityOrigin": [
+      271500,
+      2096000
+    ],
+    "hour": 19.001712777777797,
+    "weather": "drizzle",
+    "preset": "low",
+    "calls": 200,
+    "triangles": 106648,
+    "geometries": 594,
+    "textures": 69,
+    "programs": 73,
+    "filesLoaded": 1,
+    "filesWanted": 0,
+    "idle": false,
+    "envFlatMode": true,
+    "visualsEnabled": false
+  },
+  "driveCheck": {
+    "startY": 0.7,
+    "movedM": 11.9,
+    "maxSpeedKph": 36,
+    "y": 0.69,
+    "file": "docs/reports/m7e-screens/phase-a/drive-gateway.png"
+  },
+  "flyovers": {
+    "kemps": {
+      "x": -2350.1,
+      "y": 0.7,
+      "z": -1039.3,
+      "speedKph": 7.6,
+      "file": "docs/reports/m7e-screens/phase-a/drive-kemps-flyover.png"
+    },
+    "jj": {
+      "x": 347.3,
+      "y": 0.69,
+      "z": 126.9,
+      "speedKph": 8.8,
+      "file": "docs/reports/m7e-screens/phase-a/drive-jj-flyover.png"
+    }
+  },
+  "rafBench": {},
+  "memoryLeakCheck": null,
+  "screenshots": [],
+  "errors": [],
+  "shaderWarnings": [
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (151,1): warning X4000: use of potentially uninitialized variable (f_sun)",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (103,1): warning X4000: use of potentially uninitialized variable (f_past)",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (129,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(129,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (125,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(125,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (138,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(138,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (132,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(132,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (134,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(134,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (122,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(122,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (131,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(131,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (132,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(132,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(132,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(132,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (149,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(149,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (154,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(154,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value",
+    "console.warn(webgl): THREE.WebGLProgram: Program Info Log: (145,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value\n(145,12-121): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value"
+  ],
+  "autodriveCheck": {
+    "distanceTraveledM": 33.7,
+    "speedKph": 29.5,
+    "y": 0.69,
+    "tunnels": 0,
+    "flyOff": 0
+  }
+}

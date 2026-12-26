@@ -96,12 +96,14 @@ function parseArgs(argv) {
   let distDir = DEFAULT_DIST_DIR;
   let outDir = path.join(REPO_ROOT, 'docs', 'reports', 'm7e-screens', 'phase-a');
   let jsonOut = null;
+  let driveOnly = false;
   for (const a of argv) {
     if (a.startsWith('--dist-dir=')) distDir = path.resolve(a.slice('--dist-dir='.length));
     else if (a.startsWith('--out-dir=')) outDir = path.resolve(a.slice('--out-dir='.length));
     else if (a.startsWith('--json-out=')) jsonOut = path.resolve(a.slice('--json-out='.length));
+    else if (a === '--drive-only') driveOnly = true;
   }
-  return { distDir, outDir, jsonOut };
+  return { distDir, outDir, jsonOut, driveOnly };
 }
 
 function percentile(sorted, p) {
@@ -221,7 +223,7 @@ async function measureRaf(page, durationMs = 5000) {
 }
 
 async function main() {
-  const { distDir, outDir, jsonOut } = parseArgs(process.argv.slice(2));
+  const { distDir, outDir, jsonOut, driveOnly } = parseArgs(process.argv.slice(2));
   if (!fs.existsSync(path.join(distDir, 'index.html'))) {
     throw new Error(`Missing dist index.html at ${distDir}`);
   }
@@ -308,7 +310,7 @@ async function main() {
     const startPos = probeInfo.tel;
     await page.keyboard.down('KeyW');
     let maxSpeed = 0;
-    for (let i = 0; i < 10; i += 1) {
+    for (let i = 0; i < 16; i += 1) {
       await page.waitForTimeout(500);
       const t = await page.evaluate(() => window.__BAMBAIYA_DRIVE_TELEMETRY__);
       if (t && t.speedKph > maxSpeed) maxSpeed = t.speedKph;
@@ -316,8 +318,23 @@ async function main() {
     await page.keyboard.up('KeyW');
     const endPos = await page.evaluate(() => window.__BAMBAIYA_DRIVE_TELEMETRY__);
     const movedM = Math.hypot(endPos.x - startPos.x, endPos.z - startPos.z);
-    report.driveCheck = { movedM: Number(movedM.toFixed(1)), maxSpeedKph: Number(maxSpeed.toFixed(1)), y: Number(endPos.y.toFixed(2)) };
-    console.log(`[m7e]   driven dist=${movedM.toFixed(1)}m maxSpeed=${maxSpeed.toFixed(1)}kph y=${endPos.y.toFixed(2)}m`);
+    const gwPath = path.join(outDir, 'drive-gateway.png');
+    await page.screenshot({ path: gwPath });
+    report.driveCheck = {
+      startY: Number(startPos.y.toFixed(2)),
+      movedM: Number(movedM.toFixed(1)),
+      maxSpeedKph: Number(maxSpeed.toFixed(1)),
+      y: Number(endPos.y.toFixed(2)),
+      file: path.relative(REPO_ROOT, gwPath).replace(/\\/g, '/'),
+    };
+    console.log(
+      `[m7e]   driven dist=${movedM.toFixed(1)}m maxSpeed=${maxSpeed.toFixed(1)}kph startY=${startPos.y.toFixed(2)}m endY=${endPos.y.toFixed(2)}m`,
+    );
+    if (startPos.y < 0.3 || endPos.y < 0.3 || movedM < 3 || maxSpeed <= 10) {
+      throw new Error(
+        `Drive check failed gate (startY>=0.3, endY>=0.3, movedM>=3, maxSpeed>10): ${JSON.stringify(report.driveCheck)}`,
+      );
+    }
 
     // 2. Flyover checks (Kemps Corner Flyover + JJ Flyover via Pause Teleport)
     for (const [label, key, outName] of [
@@ -343,6 +360,48 @@ async function main() {
         file: path.relative(REPO_ROOT, outPath).replace(/\\/g, '/'),
       };
       console.log(`[m7e]   flyover ${label}: pos=(${telFly.x.toFixed(1)}, ${telFly.y.toFixed(2)}, ${telFly.z.toFixed(1)}) speed=${telFly.speedKph.toFixed(1)}kph`);
+      if (telFly.y < 0.3) {
+        throw new Error(`Flyover ${label} dropped below ground y=${telFly.y.toFixed(2)}m`);
+      }
+    }
+
+    if (driveOnly) {
+      const adUrl = `${server.baseUrl}/?env=on&autodrive=gateway-marine-worli&world=world&preset=low`;
+      console.log(`[m7e]   checking autodrive: ${adUrl}`);
+      await page.goto(adUrl, { waitUntil: 'domcontentloaded', timeout: 45000 });
+      await page.waitForFunction(
+        () => {
+          const e = window.__BAMBAIYA_ENV_STATE__;
+          const t = window.__BAMBAIYA_DRIVE_TELEMETRY__;
+          return Boolean(e && e.ready && t && t.mode === 'driving');
+        },
+        null,
+        { timeout: 60000 },
+      );
+      await page.waitForTimeout(6000);
+      const adTel = await page.evaluate(() => window.__BAMBAIYA_DRIVE_TELEMETRY__);
+      report.autodriveCheck = {
+        distanceTraveledM: Number(adTel.distanceTraveledM.toFixed(1)),
+        speedKph: Number(adTel.speedKph.toFixed(1)),
+        y: Number(adTel.y.toFixed(2)),
+        tunnels: adTel.tunnelCount,
+        flyOff: adTel.flyOffCount,
+      };
+      console.log(`[m7e]   autodrive 6s: ${JSON.stringify(report.autodriveCheck)}`);
+      const driveSnap = collector.snapshot();
+      report.errors.push(...driveSnap.fatalErrors);
+      report.shaderWarnings.push(...driveSnap.shaderWarnings);
+      report.errors = [...new Set(report.errors)];
+      report.shaderWarnings = [...new Set(report.shaderWarnings)];
+      if (jsonOut) {
+        fs.mkdirSync(path.dirname(jsonOut), { recursive: true });
+        fs.writeFileSync(jsonOut, JSON.stringify(report, null, 2));
+      }
+      if (report.errors.length > 0) {
+        throw new Error(`Fatal runtime/WebGL errors:\n- ${report.errors.join('\n- ')}`);
+      }
+      console.log('[m7e] PASS: drive-only check green, 0 fatal errors.');
+      return;
     }
 
     // 3. Rule F memory check: 10 landmark teleports across map

@@ -1,6 +1,6 @@
-# M7E Phase A Verification Report (`5502d25`)
+# M7E Phase A Verification Report (`79345ab`)
 
-- **Verifier branch:** `swarm/m7e-verifier` (branched from `main` @ `5502d25`)
+- **Verifier branch:** `swarm/m7e-verifier` (rebased/cherry-picked onto `main` @ `79345ab`, initial run on `5502d25`)
 - **Dist served:** `C:\Users\ppmak\Downloads\bambaiya-drive\web\dist` (in-process HTTP server, proper MIME types, `Cache-Control: no-store`)
 - **Browser / GPU (Rule B):** System Chrome (`playwright-core`, `--use-gl=angle --use-angle=d3d11 --ignore-gpu-blocklist`)
 - **`UNMASKED_RENDERER_WEBGL`:** `ANGLE (Intel, Intel(R) Iris(R) Plus Graphics (0x00008A52) Direct3D11 vs_5_0 ps_5_0, D3D11)` (hardware D3D11 iGPU, NOT SwiftShader)
@@ -17,11 +17,14 @@
 ## 2. Integrated Runtime, Drive Mode & Flyovers (`?env=on&bypassTitle=1&autostart=1&world=world`)
 
 - **Env state invariants:** `enabled: true`, `ready: true`, **`singleThreeInstance: true` (Rule E)**, `visualsEnabled: false`, `envFlatMode: true`.
-- **CRITICAL DRIVE BUG — Vehicle falls below `y = 0` (`0.0 km/h`):**
-  - Default autostart (`KeyW` 5 s): `movedM = 0.0 m`, `maxSpeedKph = 0.0 kph`, **`y = -14.17 m`** (taxi fell through ground before collider/flat-ground plane caught it).
-  - **Kemps Corner Flyover** (`drive-kemps-flyover.png`): `pos = (-2349.9, -1.44, -1038.5)`, `speed = 0.0 kph`, **`y = -1.44 m`** — visually underneath the flyover slab.
-  - **JJ Flyover** (`drive-jj-flyover.png`): `pos = (346.7, -1.44, 126.2)`, `speed = 0.0 kph`, **`y = -1.44 m`** — visually underneath the flyover slab.
-  - Per `ADR-0012`, `water_collider_mesh.py` omits bridge deck colliders AND `PhysicsWorld.setEnvFlatMode(true)` lacks a continuous `y = 0` ground collider fallback when tile colliders haven't attached or have coastal/gap voids.
+- **Driving & Flyover Re-Verify on `79345ab` (FIXED — `0` fatal console/JS/WebGL errors):**
+  - *Before (`5502d25`):* taxi dropped to `y = -14.17 m` at Gateway (`0.0 kph`) and `y = -1.44 m` (`0.0 kph`) on Kemps Corner / JJ teleports.
+  - *After (`79345ab`, continuous static `y = 0` floor slab + per-frame `physics.setFocusPosition`):**
+    - Gateway manual `W` (8 s): `startY = 0.70 m`, `endY = 0.69 m`, `movedM = 11.9 m`, `maxSpeedKph = 36.0 kph` (`drive-gateway.png`).
+    - `autodrive=gateway-marine-worli` (6 s): `distanceTraveledM = 33.7 m`, `speedKph = 29.5 kph`, `y = 0.69 m`, `tunnels = 0`, `flyOff = 0`.
+    - **Kemps Corner Flyover** (`drive-kemps-flyover.png`): `pos = (-2350.1, 0.70, -1039.3)`, `speed = 7.6 kph`, **`y = 0.70 m`** (wheels planted cleanly on `y = 0` at-grade roadway beneath elevated flyover deck).
+    - **JJ Flyover** (`drive-jj-flyover.png`): `pos = (347.3, 0.69, 126.9)`, `speed = 8.8 kph`, **`y = 0.69 m`** (wheels planted cleanly on `y = 0` ground beneath elevated flyover deck).
+    - **`ADR-0012` note:** Continuous flat `y = 0` driving works cleanly now with `0` drops; curved elevated flyover deck colliders remain a pipeline follow-up (`water_collider_mesh.py` emits terrain+building colliders only).
 
 ## 3. Real `requestAnimationFrame` Performance (Rule A/B) & Memory (Rule F)
 
