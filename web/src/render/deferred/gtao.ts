@@ -45,7 +45,7 @@ float computeHorizonAo(
   for (int s = 1; s <= 4; s++) {
     float frac = float(s) * 0.25;
     vec2 sampleUv = clamp(uv + stepDir * (frac * radiusPx) * uTexelSize, vec2(0.001), vec2(0.999));
-    float sDepth = texture(tDepth, sampleUv).r;
+    float sDepth = textureLod(tDepth, sampleUv, 0.0).r;
     if (sDepth < 0.99999) {
       vec3 sViewPos = reconstructViewPos(sampleUv, sDepth, uInvProj);
       vec3 delta = sViewPos - viewPos;
@@ -63,13 +63,13 @@ float computeHorizonAo(
 }
 
 void main() {
-  float rawDepth = texture(tDepth, vUv).r;
+  float rawDepth = textureLod(tDepth, vUv, 0.0).r;
   float aoOut = 1.0;
 
   if (rawDepth < 0.99999) {
     vec3 viewPos = reconstructViewPos(vUv, rawDepth, uInvProj);
     float viewDepth = linearizeDepth(rawDepth, uNear, uFar);
-    vec2 encN = texture(tNormalRoughMetal, vUv).rg;
+    vec2 encN = textureLod(tNormalRoughMetal, vUv, 0.0).rg;
     vec3 worldNormal = octDecode(encN);
     vec3 viewNormal = normalize(mat3(uViewMatrix) * worldNormal);
 
@@ -110,7 +110,7 @@ uniform float uFar;
 ${DEPTH_RECONSTRUCT_GLSL3}
 
 void main() {
-  vec2 centerSample = texture(tAo, vUv).rg;
+  vec2 centerSample = textureLod(tAo, vUv, 0.0).rg;
   float centerAo = centerSample.r;
   float centerDepth = linearizeDepth(centerSample.g, uNear, uFar);
 
@@ -121,7 +121,7 @@ void main() {
     if (i != 0) {
       float fi = float(i);
       vec2 suv = clamp(vUv + uDir * fi * uTexelSize, vec2(0.001), vec2(0.999));
-      vec2 s = texture(tAo, suv).rg;
+      vec2 s = textureLod(tAo, suv, 0.0).rg;
       float sd = linearizeDepth(s.g, uNear, uFar);
       float depthDiff = abs(sd - centerDepth) / max(centerDepth * 0.08, 0.35);
       float spatialW = exp(-(fi * fi) * 0.35);

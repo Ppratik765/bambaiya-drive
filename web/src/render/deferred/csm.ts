@@ -231,7 +231,7 @@ float sampleCsmCascade(
     for (int i = 0; i < 12; i++) {
       vec2 ofs = (rot * csmPoissonDisk(i)) * filterRadius;
       vec2 uv = clamp(atlasRect.xy + localUv * atlasRect.zw + ofs, uvMin, uvMax);
-      float mapDepth = texture(atlasTex, uv).r;
+      float mapDepth = textureLod(atlasTex, uv, 0.0).r;
       lit += (compareDepth - slopeBias <= mapDepth) ? 1.0 : 0.0;
     }
     res = lit / 12.0;

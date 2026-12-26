@@ -386,21 +386,26 @@ export class DeferredPipeline implements DeferredPipelineHandle {
     const prevAutoClear = this.renderer.autoClear;
     const prevToneMapping = this.renderer.toneMapping;
     const prevOutputColorSpace = this.renderer.outputColorSpace;
+    const prevBackground = scene.background;
 
     // Segregate deferred GLSL3 MRT meshes from forward/transparent/fallback meshes
     collectScenePasses(scene, this.passLists);
 
     try {
+      // Three.js WebGLBackground.render force-clears color+depth whenever scene.background
+      // is a THREE.Color, ignoring autoClear=false and wiping the G-buffer / blitted depth.
+      scene.background = null;
+
       // 1. Cascaded Shadow Maps (only gbuffer opaque casters)
       setPassVisibility(this.passLists, 'gbuffer');
       gpu.csm.render(this.renderer, scene, camera, lightDir, this.passLists.gbufferObjects);
 
       // 2. G-Buffer MRT pass (4 color attachments + hardware DepthTexture)
       this.renderer.toneMapping = THREE.NoToneMapping;
-      this.renderer.autoClear = true;
       this.renderer.setRenderTarget(gpu.gbuffer.target);
       this.renderer.setClearColor(0x000000, 0);
       this.renderer.clear(true, true, false);
+      this.renderer.autoClear = false;
       if (this.passLists.gbufferObjects.length > 0) {
         this.renderer.render(scene, camera);
       }
@@ -465,11 +470,13 @@ export class DeferredPipeline implements DeferredPipelineHandle {
         taaEnabled: this.preset.taaEnabled,
         bloomEnabled: this.preset.bloomEnabled,
         nightFactor: this.frameCtx.nightFactor,
+        sunsetFactor: this.frameCtx.sunsetFactor,
         dtSec: this.frameCtx.dtSec,
         outputTarget: null,
       });
     } finally {
       restoreSceneVisibility(this.passLists);
+      scene.background = prevBackground;
       camera.projectionMatrix.copy(this.savedProj);
       this.renderer.autoClear = prevAutoClear;
       this.renderer.toneMapping = prevToneMapping;

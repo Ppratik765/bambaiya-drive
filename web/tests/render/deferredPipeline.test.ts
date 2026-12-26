@@ -235,6 +235,41 @@ const DEFERRED_TEST_HTML = `<!doctype html>
       world.update(0.016);
       world.render();
       const texAfterCycle2High = world.renderer.info.memory.textures;
+
+      // Verify G-buffer survival with scene.background=Color AND forward depth occlusion:
+      // Red unlit G-buffer box directly in front of camera, bright blue forward box behind it.
+      const testBgActive = world.scene.background && world.scene.background.isColor === true;
+      const occluderMat = makeGbufferTestMaterial(shared, 0xff1010, 0.5, 0.0, 1.0, 0x000000);
+      const occludedBlueMat = new THREE.MeshBasicMaterial({ color: 0x0040ff });
+      const occGeo = new THREE.BoxGeometry(20, 20, 2);
+      const occluder = new THREE.Mesh(occGeo, occluderMat);
+      const behindBlue = new THREE.Mesh(occGeo, occludedBlueMat);
+      behindBlue.scale.set(1.5, 1.5, 1);
+
+      const camFwd = new THREE.Vector3();
+      world.camera.getWorldDirection(camFwd);
+      occluder.position.copy(world.camera.position).addScaledVector(camFwd, 12);
+      occluder.lookAt(world.camera.position);
+      occluder.userData.m7rPass = 'gbuffer';
+
+      behindBlue.position.copy(world.camera.position).addScaledVector(camFwd, 24);
+      behindBlue.lookAt(world.camera.position);
+      behindBlue.userData.m7rPass = 'forward-transparent';
+
+      world.worldRoot.add(occluder, behindBlue);
+      world.deferred.resetTemporalHistory();
+      world.update(0.016);
+      world.render();
+      const wOcc = world.renderer.domElement.width;
+      const hOcc = world.renderer.domElement.height;
+      const pxOcclusion = new Uint8Array(4);
+      gl.readPixels(Math.floor(wOcc / 2), Math.floor(hOcc / 2), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pxOcclusion);
+
+      world.worldRoot.remove(occluder, behindBlue);
+      occGeo.dispose();
+      occluderMat.dispose();
+      occludedBlueMat.dispose();
+
       world.setPreset('low');
       world.update(0.016);
       world.render();
@@ -254,6 +289,8 @@ const DEFERRED_TEST_HTML = `<!doctype html>
         lastProgressFrac: progressEvents.length > 0 ? progressEvents[progressEvents.length - 1].frac : 0,
         pxAgx: Array.from(pxAgx),
         pxAces: Array.from(pxAces),
+        testBgActive,
+        pxOcclusion: Array.from(pxOcclusion),
         baseTexCount,
         texAfterCycle1Low,
         texAfterCycle2High,
@@ -354,9 +391,14 @@ describe('Deferred pipeline pure math & routing helpers', () => {
   it('segregates GLSL3 MRT gbuffer meshes from non-MRT standard meshes safely', () => {
     const mrtMat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3 });
     const stdMat = new THREE.MeshStandardMaterial();
+    const glsl3ForwardMat = new THREE.ShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      userData: { m7rPass: 'forward-transparent', m7rGbuffer: false },
+    });
 
     expect(isDeferredGbufferMaterial(mrtMat)).toBe(true);
     expect(isDeferredGbufferMaterial(stdMat)).toBe(false);
+    expect(isDeferredGbufferMaterial(glsl3ForwardMat)).toBe(false);
 
     const gMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mrtMat);
     gMesh.userData.m7rPass = 'gbuffer';
@@ -364,26 +406,32 @@ describe('Deferred pipeline pure math & routing helpers', () => {
     const badGMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), stdMat);
     badGMesh.userData.m7rPass = 'gbuffer';
 
+    const glsl3FwdMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), glsl3ForwardMat);
+    glsl3FwdMesh.userData.m7rPass = 'gbuffer';
+
     const fwdMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mrtMat);
     fwdMesh.userData.m7rPass = 'forward-transparent';
 
     const scene = new THREE.Scene();
-    scene.add(gMesh, badGMesh, fwdMesh);
+    scene.add(gMesh, badGMesh, glsl3FwdMesh, fwdMesh);
 
     expect(classifyObjectPass(gMesh)).toBe('gbuffer');
     expect(classifyObjectPass(badGMesh)).toBe('forward');
+    expect(classifyObjectPass(glsl3FwdMesh)).toBe('forward');
     expect(classifyObjectPass(fwdMesh)).toBe('forward');
 
     const lists = createScenePassLists();
     collectScenePasses(scene, lists);
     expect(lists.gbufferObjects).toEqual([gMesh]);
-    expect(lists.forwardObjects).toEqual([badGMesh, fwdMesh]);
+    expect(lists.forwardObjects).toEqual([badGMesh, glsl3FwdMesh, fwdMesh]);
 
     gMesh.geometry.dispose();
     badGMesh.geometry.dispose();
+    glsl3FwdMesh.geometry.dispose();
     fwdMesh.geometry.dispose();
     mrtMat.dispose();
     stdMat.dispose();
+    glsl3ForwardMat.dispose();
   });
 });
 
@@ -475,6 +523,8 @@ describe('Headless WebGL2 deferred pipeline', () => {
             text.includes('SHADER') ||
             text.includes('GL_') ||
             text.includes('X4000') ||
+            text.includes('X3595') ||
+            text.includes('Program Info Log') ||
             text.includes('WebGLProgram') ||
             text.includes('INVALID_') ||
             text.includes('FRAMEBUFFER')
@@ -514,6 +564,8 @@ describe('Headless WebGL2 deferred pipeline', () => {
                 lastProgressFrac: number;
                 pxAgx: number[];
                 pxAces: number[];
+                testBgActive: boolean;
+                pxOcclusion: number[];
                 baseTexCount: number;
                 texAfterCycle1Low: number;
                 texAfterCycle2High: number;
@@ -563,6 +615,12 @@ describe('Headless WebGL2 deferred pipeline', () => {
         // Non-black rendered pixels in both AgX and ACES paths
         expect(result.pxAgx[0]! + result.pxAgx[1]! + result.pxAgx[2]!).toBeGreaterThan(0);
         expect(result.pxAces[0]! + result.pxAces[1]! + result.pxAces[2]!).toBeGreaterThan(0);
+
+        // With scene.background = sky.fog.color, red G-buffer box must survive AND occlude blue forward box behind it
+        expect(result.testBgActive).toBe(true);
+        const [rOcc, gOcc, bOcc] = result.pxOcclusion;
+        expect(rOcc!).toBeGreaterThan((gOcc ?? 0) + 40);
+        expect(rOcc!).toBeGreaterThan((bOcc ?? 0) + 40);
 
         // Zero leaked textures after cycling low -> high -> med -> ultra -> low -> high -> low
         expect(result.texDelta).toBe(0);

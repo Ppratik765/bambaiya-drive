@@ -126,15 +126,15 @@ vec3 applyAerialPerspective(
 }
 
 void main() {
-  float rawDepth = texture(tDepth, vUv).r;
+  float rawDepth = textureLod(tDepth, vUv, 0.0).r;
   if (rawDepth >= 0.999995) {
     // Preserve cleared background so forward sky dome renders behind deferred geometry
     discard;
   }
 
-  vec4 rt0 = texture(tAlbedoAo, vUv);
-  vec4 rt1 = texture(tNormalRoughMetal, vUv);
-  vec4 rt2 = texture(tEmissiveFlags, vUv);
+  vec4 rt0 = textureLod(tAlbedoAo, vUv, 0.0);
+  vec4 rt1 = textureLod(tNormalRoughMetal, vUv, 0.0);
+  vec4 rt2 = textureLod(tEmissiveFlags, vUv, 0.0);
 
   vec3 albedo = max(rt0.rgb, vec3(0.0));
   float bakedAo = clamp(rt0.a, 0.0, 1.0);
@@ -208,7 +208,7 @@ void main() {
   }
 
   // GTAO + hemisphere sky visibility
-  float gtaoAo = uGtaoEnabled != 0 ? texture(tGtao, vUv).r : 1.0;
+  float gtaoAo = uGtaoEnabled != 0 ? textureLod(tGtao, vUv, 0.0).r : 1.0;
   float skyVis = computeSkyVisibility(N, bakedAo, gtaoAo);
   vec3 skyIrradiance = evaluateSkyHemisphere(N, uZenithColor, uHorizonColor, uGroundColor, skyVis);
   vec3 diffuseIbl = skyIrradiance * albedo * (1.0 - metalness) * 0.58;
@@ -239,7 +239,7 @@ void main() {
 
   // Additive half-res volumetric sun shafts (when enabled)
   if (uVolumetricsEnabled != 0) {
-    color += texture(tVolumetrics, vUv).rgb;
+    color += textureLod(tVolumetrics, vUv, 0.0).rgb;
   }
 
   fragColor = vec4(max(color, vec3(0.0)), 1.0);
