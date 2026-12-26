@@ -32,7 +32,7 @@ import {
   parseTimeOfDay,
 } from './render/worldScene.ts';
 import type { GameSettings } from './settings/index.ts';
-import { runAutoQualityBenchmark } from './settings/index.ts';
+import { runAutoQualityBenchmark, runAutoQualityBenchmarkDetailed } from './settings/index.ts';
 import type {
   KinematicBodyHandle,
   KinematicBodySpec,
@@ -69,6 +69,7 @@ declare global {
       readonly filesLoaded: number;
       readonly filesWanted: number;
       readonly idle: boolean;
+      readonly warmupReady: boolean;
       readonly envFlatMode: boolean;
       readonly visualsEnabled: boolean;
     };
@@ -238,6 +239,7 @@ function bootstrapEnvMode(container: HTMLElement, params: URLSearchParams): void
   let envRenderer: EnvRenderer | null = null;
   let actorsBridge: EnvActorsBridge | null = null;
   let envLandmarks: LandmarkManager | null = null;
+  let envWarmupReady = false;
   let glRendererStr = 'pending';
   let activeHour = initialTod;
   let activeWeather: EnvWeatherInput = mapToEnvWeather(initialWeather);
@@ -267,6 +269,7 @@ function bootstrapEnvMode(container: HTMLElement, params: URLSearchParams): void
     filesLoaded: 0,
     filesWanted: 0,
     idle: false,
+    warmupReady: false,
     envFlatMode: true,
     visualsEnabled: false,
   };
@@ -614,6 +617,8 @@ function bootstrapEnvMode(container: HTMLElement, params: URLSearchParams): void
           camera.fov = settings.fov;
           camera.updateProjectionMatrix();
         }
+        instance.setVignette(settings.vignette);
+        instance.setReducedLightning(settings.reduceFlashes);
         runtimeRef.clock.setClockScale(settings.clockScale);
         runtimeRef.clock.setPaused(settings.clockPaused);
         const matcher = runtimeRef.gameUi.settingsStore.getActionMatcher();
@@ -627,6 +632,8 @@ function bootstrapEnvMode(container: HTMLElement, params: URLSearchParams): void
     });
 
     const savedSettings = gameUi.settingsStore.get();
+    instance.setVignette(savedSettings.vignette);
+    instance.setReducedLightning(savedSettings.reduceFlashes);
     if (Math.abs(camera.fov - savedSettings.fov) > 0.25) {
       camera.fov = savedSettings.fov;
       camera.updateProjectionMatrix();
@@ -636,6 +643,20 @@ function bootstrapEnvMode(container: HTMLElement, params: URLSearchParams): void
       clockScale: hasExplicitTod ? 0 : savedSettings.clockScale,
       paused: hasExplicitTod ? true : savedSettings.clockPaused,
     });
+    if (!hasExplicitPreset && savedSettings.qualityPreset === 'auto' && !autodriveParam) {
+      void runAutoQualityBenchmarkDetailed({ durationMs: 2500 }).then((result) => {
+        gameUi.setMeasuredFps?.(result.measuredFps);
+        if (!disposed && !hasExplicitPreset) {
+          activePreset = result.preset;
+          instance.setQuality(activePreset);
+          const nextPreset = getQualityPreset(activePreset);
+          tileManager.setQualityPreset(nextPreset);
+          traffic.setPreset(nextPreset);
+          peds.setPreset(nextPreset.name);
+          debugPanel.syncValues({ preset: activePreset });
+        }
+      });
+    }
 
     const map = mapMod.initMapSystem({
       container,
@@ -932,12 +953,27 @@ function bootstrapEnvMode(container: HTMLElement, params: URLSearchParams): void
     }
 
     if (envRenderer) {
+      if (!envWarmupReady) {
+        const wu = envRenderer.stepWarmup();
+        envWarmupReady = wu.ready;
+        envStateSnapshot.warmupReady = wu.ready;
+        if (driveRuntime && !bypassTitle) {
+          driveRuntime.gameUi.setDetailedLoadingProgress({
+            stage: wu.stage,
+            percent: wu.percent,
+            detail: wu.detail,
+            readyToStart: wu.ready,
+          });
+        }
+      }
       if (envLandmarks) {
         envLandmarks.update(camera.position);
         const nightFactor = envRenderer.getUniforms()?.uNight.value ?? 0;
         envLandmarks.setNightFactor(nightFactor);
       }
       actorsBridge?.update(dtSec);
+      const nearPlane = driveRuntime?.session?.getRecommendedNearPlane() ?? 0.5;
+      envRenderer.setMinNear(nearPlane);
       envRenderer.setCamera(
         camera.position,
         camera.quaternion,
