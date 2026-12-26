@@ -166,12 +166,19 @@ describe('initPedestrianSystem', () => {
     expect(scene.children.length).toBe(0);
   });
 
-  it('creates 8 instanced Mumbai silhouette meshes sharing 1 vertex-animated ShaderMaterial', () => {
+  it('creates 4 instanced Mumbai silhouette meshes sharing 1 vertex-animated ShaderMaterial', () => {
     const bundle = createPedestrianInstancedMeshes(240);
-    expect(bundle.meshes.length).toBe(8);
-    expect(bundle.maxPerVariant).toBe(30);
+    expect(bundle.meshes.length).toBeLessThanOrEqual(4);
+    expect(bundle.meshes.length).toBe(4);
+    expect(bundle.instancedDrawCallCount).toBe(4);
+    expect(bundle.maxPerVariant).toBe(60);
     expect(bundle.material.uniforms.uFadeStartM).toBeDefined();
     expect(bundle.material.uniforms.uFadeEndM).toBeDefined();
+    expect(bundle.material.uniforms.uNight).toBeDefined();
+    expect(bundle.material.uniforms.uWet).toBeDefined();
+    expect(bundle.material.uniforms.uFlash).toBeDefined();
+    expect(bundle.material.uniforms.uFogColor).toBeDefined();
+    expect(bundle.material.uniforms.uFogDensity).toBeDefined();
     for (const mesh of bundle.meshes) {
       expect(mesh.geometry.getAttribute('aPartKind')).toBeDefined();
       expect(mesh.userData.m7rPass).toBe('forward-transparent');

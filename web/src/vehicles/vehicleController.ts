@@ -382,6 +382,14 @@ export class VehicleController {
     return this.cameraMode;
   }
 
+  /**
+   * Recommended camera near plane to prevent dashboard Z-clipping in hood/cockpit mode
+   * while maximizing depth buffer precision in chase/bumper views.
+   */
+  getRecommendedNearPlane(): number {
+    return this.cameraMode === 'hood' ? 0.2 : 0.5;
+  }
+
   getHeadingRad(): number {
     const rot = this.chassis.body.rotation();
     this.scratchQuat.set(rot.x, rot.y, rot.z, rot.w);
@@ -630,9 +638,11 @@ export class VehicleController {
       camera.position.copy(this.smoothedCamPos);
       camera.lookAt(this.scratchCamLook);
     } else if (this.cameraMode === 'hood') {
+      // RHD driver eye-line: behind steering wheel (z=0.32) & dash (z=0.58) so they frame cleanly
+      // with > 0.30 m clearance (> 0.20 m near plane, zero Z-clipping).
       const seat = this.profile.driverSeatOffset;
-      const hoodY = Math.min(seat[1], 0.82);
-      const hoodZ = this.profile.chassisHalfExtents[2] * 0.52;
+      const hoodY = Math.min(seat[1], 0.68);
+      const hoodZ = -0.02;
       this.scratchCamTarget
         .set(seat[0], hoodY, hoodZ)
         .applyQuaternion(this.scratchQuat)
@@ -641,6 +651,7 @@ export class VehicleController {
       this.scratchCamLook
         .copy(this.scratchCamTarget)
         .addScaledVector(this.scratchForward, 20 * lookSign);
+      this.scratchCamLook.y -= 0.06;
       camera.position.copy(this.scratchCamTarget);
       camera.lookAt(this.scratchCamLook);
     } else {

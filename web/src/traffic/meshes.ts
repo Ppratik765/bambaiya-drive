@@ -204,11 +204,12 @@ export const TRAFFIC_MODEL_REGISTRY: Readonly<Record<TrafficVehicleKind, Traffic
 export interface TrafficRenderBatches {
   readonly root: THREE.Group;
   readonly vehicleMeshes: Readonly<Record<TrafficVehicleKind, THREE.InstancedMesh>>;
-  readonly signalPoles: THREE.InstancedMesh;
-  readonly signalHousings: THREE.InstancedMesh;
-  readonly signalRed: THREE.InstancedMesh;
-  readonly signalAmber: THREE.InstancedMesh;
-  readonly signalGreen: THREE.InstancedMesh;
+  readonly bodyMaterial: THREE.MeshStandardMaterial;
+  readonly signalStructures: THREE.InstancedMesh;
+  readonly signalStructureMaterial: THREE.MeshStandardMaterial;
+  readonly signalLenses: THREE.InstancedMesh;
+  readonly signalLensMaterial: THREE.MeshBasicMaterial;
+  readonly instancedDrawCallCount: number;
   dispose(): void;
 }
 
@@ -221,8 +222,8 @@ export function createTrafficRenderBatches(
 
   const bodyMat = new THREE.MeshStandardMaterial({
     vertexColors: true,
-    roughness: 0.48,
-    metalness: 0.18,
+    roughness: 0.42,
+    metalness: 0.22,
   });
 
   const makeVehicleMesh = (kind: TrafficVehicleKind): THREE.InstancedMesh => {
@@ -254,74 +255,63 @@ export function createTrafficRenderBatches(
     vehicleMeshes.car.instanceColor.needsUpdate = true;
   }
 
-  const poleGeom = new THREE.CylinderGeometry(0.08, 0.11, 5.2, 6);
-  poleGeom.translate(0, 2.6, 0);
-  const poleMat = new THREE.MeshStandardMaterial({
-    color: 0x334155,
-    roughness: 0.6,
-    metalness: 0.4,
+  // Merged signal pole + housing into 1 instanced draw call (vertex-colored).
+  const structureGeom = mergeColoredBoxes([
+    { w: 0.19, h: 5.2, l: 0.19, x: 0, y: 2.6, z: 0, colorHex: 0x334155 },
+    { w: 0.42, h: 1.15, l: 0.34, x: 0, y: 5.15, z: 0, colorHex: 0x111827 },
+  ]);
+  const signalStructureMat = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.56,
+    metalness: 0.32,
   });
-  const signalPoles = new THREE.InstancedMesh(poleGeom, poleMat, maxSignals);
-  signalPoles.count = 0;
-  signalPoles.frustumCulled = false;
+  const signalStructures = new THREE.InstancedMesh(structureGeom, signalStructureMat, maxSignals);
+  signalStructures.name = 'traffic_signal_structures';
+  signalStructures.count = 0;
+  signalStructures.frustumCulled = false;
+  signalStructures.userData.m7rPass = 'forward-transparent';
+  signalStructures.userData.m7rGbuffer = false;
 
-  const housingGeom = new THREE.BoxGeometry(0.42, 1.15, 0.34);
-  housingGeom.translate(0, 5.15, 0);
-  const housingMat = new THREE.MeshStandardMaterial({
-    color: 0x111827,
-    roughness: 0.55,
-    metalness: 0.2,
-  });
-  const signalHousings = new THREE.InstancedMesh(housingGeom, housingMat, maxSignals);
-  signalHousings.count = 0;
-  signalHousings.frustumCulled = false;
-
+  // Single instanced draw call for active signal lenses colored per instance (red/amber/green).
   const lensGeom = new THREE.SphereGeometry(0.13, 8, 6);
-  const redMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
-  const amberMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
-  const greenMat = new THREE.MeshBasicMaterial({ color: 0x22c55e });
+  const lensMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const signalLenses = new THREE.InstancedMesh(lensGeom, lensMat, maxSignals);
+  signalLenses.name = 'traffic_signal_lenses';
+  signalLenses.count = 0;
+  signalLenses.frustumCulled = false;
+  signalLenses.userData.m7rPass = 'forward-transparent';
+  signalLenses.userData.m7rGbuffer = false;
 
-  const signalRed = new THREE.InstancedMesh(lensGeom, redMat, maxSignals);
-  signalRed.count = 0;
-  signalRed.frustumCulled = false;
-  const signalAmber = new THREE.InstancedMesh(lensGeom, amberMat, maxSignals);
-  signalAmber.count = 0;
-  signalAmber.frustumCulled = false;
-  const signalGreen = new THREE.InstancedMesh(lensGeom, greenMat, maxSignals);
-  signalGreen.count = 0;
-  signalGreen.frustumCulled = false;
-
-  for (const m of [signalPoles, signalHousings, signalRed, signalAmber, signalGreen]) {
-    m.userData.m7rPass = 'forward-transparent';
-    m.userData.m7rGbuffer = false;
+  for (let i = 0; i < maxSignals; i += 1) {
+    signalLenses.setColorAt(i, tmpColor);
+  }
+  if (signalLenses.instanceColor) {
+    signalLenses.instanceColor.needsUpdate = true;
   }
 
-  root.add(signalPoles, signalHousings, signalRed, signalAmber, signalGreen);
+  root.add(signalStructures, signalLenses);
 
   const dispose = (): void => {
     for (const kind of ['taxi', 'car', 'bus', 'scooter'] as const) {
       vehicleMeshes[kind].geometry.dispose();
     }
     bodyMat.dispose();
-    poleGeom.dispose();
-    poleMat.dispose();
-    housingGeom.dispose();
-    housingMat.dispose();
+    structureGeom.dispose();
+    signalStructureMat.dispose();
     lensGeom.dispose();
-    redMat.dispose();
-    amberMat.dispose();
-    greenMat.dispose();
+    lensMat.dispose();
     root.removeFromParent();
   };
 
   return {
     root,
     vehicleMeshes,
-    signalPoles,
-    signalHousings,
-    signalRed,
-    signalAmber,
-    signalGreen,
+    bodyMaterial: bodyMat,
+    signalStructures,
+    signalStructureMaterial: signalStructureMat,
+    signalLenses,
+    signalLensMaterial: lensMat,
+    instancedDrawCallCount: 6, // 4 vehicle meshes + 2 signal meshes
     dispose,
   };
 }

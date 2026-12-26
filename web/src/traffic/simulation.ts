@@ -943,13 +943,10 @@ export class TrafficSystem implements TrafficSystemHandle {
       return;
     }
     const maxSq = SIGNAL_DRAW_RADIUS_M * SIGNAL_DRAW_RADIUS_M;
-    let poleCount = 0;
-    let redCount = 0;
-    let amberCount = 0;
-    let greenCount = 0;
+    let sigCount = 0;
     this.scratchQuat.identity();
 
-    for (let i = 0; i < this.signals.length && poleCount < MAX_VISIBLE_SIGNALS; i += 1) {
+    for (let i = 0; i < this.signals.length && sigCount < MAX_VISIBLE_SIGNALS; i += 1) {
       const sig = this.signals[i]!;
       const dSq = (sig.x - px) ** 2 + (sig.z - pz) ** 2;
       if (dSq > maxSq) {
@@ -965,37 +962,36 @@ export class TrafficSystem implements TrafficSystemHandle {
 
       this.scratchPos.set(sig.x + 2.4, sig.y, sig.z);
       this.scratchMat.compose(this.scratchPos, this.scratchQuat, this.scratchScale);
-      this.batches.signalPoles.setMatrixAt(poleCount, this.scratchMat);
-      this.batches.signalHousings.setMatrixAt(poleCount, this.scratchMat);
-      poleCount += 1;
+      this.batches.signalStructures.setMatrixAt(sigCount, this.scratchMat);
 
       const phase = evaluateSignalState(sig, this.simTimeSec, 0);
       if (phase === 'red') {
         this.scratchPos.set(sig.x + 2.4, sig.y + 5.5, sig.z + 0.16);
-        this.scratchMat.compose(this.scratchPos, this.scratchQuat, this.scratchScale);
-        this.batches.signalRed.setMatrixAt(redCount++, this.scratchMat);
+        this.scratchColor.setHex(0xef4444);
       } else if (phase === 'amber') {
         this.scratchPos.set(sig.x + 2.4, sig.y + 5.15, sig.z + 0.16);
-        this.scratchMat.compose(this.scratchPos, this.scratchQuat, this.scratchScale);
-        this.batches.signalAmber.setMatrixAt(amberCount++, this.scratchMat);
+        this.scratchColor.setHex(0xf59e0b);
       } else {
         this.scratchPos.set(sig.x + 2.4, sig.y + 4.8, sig.z + 0.16);
-        this.scratchMat.compose(this.scratchPos, this.scratchQuat, this.scratchScale);
-        this.batches.signalGreen.setMatrixAt(greenCount++, this.scratchMat);
+        this.scratchColor.setHex(0x22c55e);
       }
+      this.scratchMat.compose(this.scratchPos, this.scratchQuat, this.scratchScale);
+      this.batches.signalLenses.setMatrixAt(sigCount, this.scratchMat);
+      this.batches.signalLenses.setColorAt(sigCount, this.scratchColor);
+      sigCount += 1;
     }
 
-    this.batches.signalPoles.count = poleCount;
-    this.batches.signalHousings.count = poleCount;
-    this.batches.signalRed.count = redCount;
-    this.batches.signalAmber.count = amberCount;
-    this.batches.signalGreen.count = greenCount;
+    this.batches.signalStructures.count = sigCount;
+    this.batches.signalLenses.count = sigCount;
+    this.batches.signalStructures.instanceMatrix.needsUpdate = true;
+    this.batches.signalLenses.instanceMatrix.needsUpdate = true;
+    if (this.batches.signalLenses.instanceColor) {
+      this.batches.signalLenses.instanceColor.needsUpdate = true;
+    }
+  }
 
-    this.batches.signalPoles.instanceMatrix.needsUpdate = true;
-    this.batches.signalHousings.instanceMatrix.needsUpdate = true;
-    this.batches.signalRed.instanceMatrix.needsUpdate = true;
-    this.batches.signalAmber.instanceMatrix.needsUpdate = true;
-    this.batches.signalGreen.instanceMatrix.needsUpdate = true;
+  getRenderBatches(): TrafficRenderBatches | null {
+    return this.batches;
   }
 
   getMinimapDots(): readonly MinimapTrafficDot[] {

@@ -10,6 +10,7 @@ import {
 import {
   createPedestrianInstancedMeshes,
   MUMBAI_ATTIRE_PALETTE,
+  PEDESTRIAN_VARIANT_NAMES,
   type PedestrianMeshBundle,
 } from './pedestrianMesh.ts';
 import {
@@ -61,12 +62,13 @@ export function initPedestrianSystem(
   let buildingIndex: BuildingSpatialIndex | null = null;
   let segments: WalkSegment[] = [];
 
+  const variantCount = PEDESTRIAN_VARIANT_NAMES.length;
   const maxAgents = PEDESTRIAN_BUDGETS.ultra;
   const agents: PedAgent[] = [];
   for (let i = 0; i < maxAgents; i += 1) {
     agents.push({
       active: false,
-      variant: i % 8,
+      variant: i % variantCount,
       segmentIndex: 0,
       t: 0,
       dir: 1,
@@ -95,7 +97,7 @@ export function initPedestrianSystem(
   const scratchScale = new THREE.Vector3(1, 1, 1);
   const scratchUp = new THREE.Vector3(0, 1, 0);
   const scratchColor = new THREE.Color();
-  const variantCounts = new Int32Array(8);
+  const variantCounts = new Int32Array(variantCount);
 
   let activeCount = 0;
   let crossingCount = 0;
@@ -353,6 +355,7 @@ export function initPedestrianSystem(
       preset = nextPreset;
       budget = PEDESTRIAN_BUDGETS[nextPreset];
     },
+    getMeshBundle: (): PedestrianMeshBundle | null => meshBundle,
     dispose: (): void => {
       if (disposed) return;
       disposed = true;

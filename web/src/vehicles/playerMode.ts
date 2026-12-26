@@ -393,6 +393,17 @@ export class PlayerSessionController {
     return this.activeVehicle;
   }
 
+  /**
+   * Recommended camera near plane for the active player mode and camera preset:
+   * `0.2` in hood/cockpit camera (prevents dashboard Z-clipping), `0.5` for chase/bumper/on-foot.
+   */
+  getRecommendedNearPlane(): number {
+    if (this.mode === 'driving' && this.activeVehicle) {
+      return this.activeVehicle.getRecommendedNearPlane();
+    }
+    return 0.5;
+  }
+
   enterTaxiEntry(
     id: string,
     x: number,
