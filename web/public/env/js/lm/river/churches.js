@@ -1,4 +1,4 @@
-// Upstream on the Thonburi side: Santa Cruz church with its octagonal dome, the great white chedi of Wat Prayun, the river condominium between.
+// Upstream on the Noto Sans Devanagari side: Santa Cruz church with its octagonal dome, the great white chedi of Wat Prayun, the river condominium between.
 import { M, U, masses, cos, sin, PI, local, stained, lathe, spline, hash } from './lib.js';
 import { thaiRoof } from '../../build.js';
 import { floodlit } from './floodlit.js';

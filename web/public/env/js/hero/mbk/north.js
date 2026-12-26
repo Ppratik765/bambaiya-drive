@@ -58,7 +58,7 @@ function kasemsan(k) {
     .dish(...P(22, 9.6), 87, 1.3);
   k.pipes([P(27, 5), P(35.6, 5)], d, { w: 0.8 }).duct([P(28.6, 9), P(28.6, 19)], d, { w: 0.9 }).stairHut(...P(33, 17.6), d, { a: F.a }).gondola(...P(7.6, 6), d, { color: 0x8f9698, a: F.a }); // prettier-ignore
   for (let i = 0; i < 6; i++) k.part('vrf', ...P(6 + (i % 3) * 1.4, 18 + Math.floor(i / 3) * 1.6), d, { a: F.a });
-  k.sign({ text: 'BAAN KASEMSAN 1', th: 'บ้านเกษมสันต์ 1', wall: [P(0, 0), P(66, 0)], t: 0.72, h: 8.6, w: 12, high: 2.2, style: 'letters', color: 0xffe9c4, out: 0.3 }); // prettier-ignore
+  k.sign({ text: 'BAAN KASEMSAN 1', th: ' 1', wall: [P(0, 0), P(66, 0)], t: 0.72, h: 8.6, w: 12, high: 2.2, style: 'letters', color: 0xffe9c4, out: 0.3 }); // prettier-ignore
 }
 // ---- Patumwan Place: a pale square block round a light well, 44 m, speckled with condensers ----
 function place121(k) {
@@ -100,7 +100,7 @@ function place121(k) {
   k.pipes([P(2.2, 4), P(2.2, 35)], d, { w: 0.8 }).part('washing', ...P(24, 36.4), d, { a: F.a });
   k.sign({
     text: 'PATUMWAN PLACE',
-    th: 'ปทุมวันเพลส',
+    th: '',
     wall: [P(0, 0), P(33.6, 0)],
     t: 0.62,
     h: 34,
@@ -206,7 +206,7 @@ function huaChang(k) {
   });
   for (const [x, y] of [[9.6, 461], [9.8, 470], [10.6, 479], [21.6, 462.6], [22.6, 476]]) k.lamp(x, y, 3, { color: 0xffc27a, size: 0.3, power: 2 }); // prettier-ignore
   k.glow(14, 470, 14, 0xffc88a, 1.6, 0.27);
-  k.sign({ text: 'HUA CHANG HERITAGE', th: 'หัวช้าง เฮอริเทจ', wall: [[17.98, 438.1], [20.57, 454.76]], h: 15.2, w: 12, high: 2.4, style: 'letters', color: 0x6b4a2a, out: 0.6 }); // prettier-ignore
+  k.sign({ text: 'HUA CHANG HERITAGE', th: ' ', wall: [[17.98, 438.1], [20.57, 454.76]], h: 15.2, w: 12, high: 2.4, style: 'letters', color: 0x6b4a2a, out: 0.6 }); // prettier-ignore
   k.sign({
     text: 'HUA CHANG HERITAGE HOTEL',
     wall: [
@@ -303,7 +303,7 @@ function house147(k) {
     .dish(...P(31, 31), 22.6, 1.2);
   k.sign({
     text: 'PATUMWAN HOUSE',
-    th: 'ปทุมวัน เฮาส์',
+    th: ' ',
     wall: [P(0, 0), P(17.4, 0)],
     h: 21,
     w: 11,
@@ -363,7 +363,7 @@ function rest(k) {
     up: true,
     roof: { ...plain, parapet: 0.3, surface: 'roof-white' },
   });
-  k.sign({ text: 'KASEMSAN INN', th: 'เกษมสันต์ อินน์', wall: [[-201.61, 374.27], [-187.34, 371.97]], h: 16.4, w: 8, high: 1.7, style: 'neon', color: 0xffc06a, out: 0.3 }); // prettier-ignore
+  k.sign({ text: 'KASEMSAN INN', th: ' ', wall: [[-201.61, 374.27], [-187.34, 371.97]], h: 16.4, w: 8, high: 1.7, style: 'neon', color: 0xffc06a, out: 0.3 }); // prettier-ignore
   // a white-roofed block of serviced flats that stands in the photo but not in the outlines, its west wall behind slanting louvres
   const G = frame(-229, 384.4, -0.17),
     Q = G.box(0, 0, 32, 28.6);
@@ -569,6 +569,6 @@ function teak(k) {
     if ([[-239, 525, 11], [-243.6, 502, 11], [-198.6, 520, 7], [-208, 500, 7], [-212, 512, 5]].every(([p, q, d]) => Math.hypot(x - p, y - q) > d)) k.shrub(x, y, 0.1, r.in(0.8, 2)); // prettier-ignore
   }
   for (const [x, y] of [[-221, 490], [-221, 499], [-221, 508], [-229, 514.6], [-240, 511.6], [-250, 512.6], [-208, 512.4], [-196, 508]]) k.lamp(x, y, 1.1, { color: 0xffb060, size: 0.24, power: 1.8 }).glow(x, y, 5, 0xffa850, 1.3, 0.24); // prettier-ignore
-  k.sign({ text: 'JIM THOMPSON HOUSE', th: 'พิพิธภัณฑ์บ้านจิม ทอมป์สัน', wall: [[-223.4, 488.6], [-216.6, 487.4]], h: 1.4, w: 6, high: 1.5, style: 'painted', bg: 0x4a1a12, color: 0xf0dcb0, out: 0.1 }); // prettier-ignore
+  k.sign({ text: 'JIM THOMPSON HOUSE', th: ' ', wall: [[-223.4, 488.6], [-216.6, 487.4]], h: 1.4, w: 6, high: 1.5, style: 'painted', bg: 0x4a1a12, color: 0xf0dcb0, out: 0.1 }); // prettier-ignore
   k.solid((b) => b.at(-228, 489.2, -0.19, 0).ink(0xe3dccb, k.H.white).box(-3, 0, 0, 14, 2.2, 0.3).box(18, 0, 0, 14, 2.2, 0.3).ink(RED, k.H.tile).box(-3, 2.2, 0, 14.4, 0.25, 0.7).box(18, 2.2, 0, 14.4, 0.25, 0.7)); // prettier-ignore
 }

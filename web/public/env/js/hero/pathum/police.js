@@ -1,7 +1,7 @@
 // The police compound south of Rama I: the glass headquarters tower, the older 20-floor slab behind it and the low blocks round them.
 // Measured on both slanted photos: 128 m for the tower, 82 m for the slab.
 import { cabin, frame, frameOf, pitched, lodge, solarField, canopy, ledge, along, strip, PI } from './shared.js';
-const TH = 'สำนักงานตำรวจแห่งชาติ',
+const TH = '',
   EN = 'ROYAL THAI POLICE';
 export function* police(k) {
   headquarters(k);
@@ -183,7 +183,7 @@ function nursing(k) {
   k.plantRoom(...E.at(8, 9), 22.7, { L: 10, W: 7, H: 3.4, a: E.a, style: 'plant-concrete' });
   for (let i = 0; i < 8; i++) k.part('vrf', ...E.at(4 + i * 2.1, 16.6), 22.7, { a: E.a });
   k.tank(...E.at(17, 5), 22.7, 1.2, 2.4).tank(...E.at(20, 5), 22.7, 1.2, 2.4);
-  k.sign({ th: 'วิทยาลัยพยาบาลตำรวจ', text: 'POLICE NURSING COLLEGE', wall: [b.foot[5], b.foot[6]], h: 17, w: 14, high: 2.4, style: 'letters', color: 0xf4f0e4, depth: 0.2 }); // prettier-ignore
+  k.sign({ th: '', text: 'POLICE NURSING COLLEGE', wall: [b.foot[5], b.foot[6]], h: 17, w: 14, high: 2.4, style: 'letters', color: 0xf4f0e4, depth: 0.2 }); // prettier-ignore
   // 15 floors behind a lattice of sunshades, a white wing across its east end and a lower stair tower north of that
   const F = frameOf(k, k.take(165).foot),
     A = frame(606.4, -188.4, 42.4, 17.4, -0.133),
@@ -233,7 +233,7 @@ function offices(k) {
   });
   for (let i = 0; i < 9; i++) k.part('vrf', ...F.at(15.6, 6 + i * 4.4), 14.2, { a: F.a + PI / 2 });
   for (let i = 0; i < 5; i++) k.part('mushroom', ...F.at(3, 7 + i * 8), 14.2, { s: 1.4 });
-  k.sign({ th: 'สถาบันนิติเวชวิทยา', text: 'FORENSIC MEDICINE', wall: [F.at(0, 0), F.at(0, F.W)], h: 10.4, w: 11, high: 2, style: 'letters', color: 0xf4f0e4 }); // prettier-ignore
+  k.sign({ th: '', text: 'FORENSIC MEDICINE', wall: [F.at(0, 0), F.at(0, F.W)], h: 10.4, w: 11, high: 2, style: 'letters', color: 0xf4f0e4 }); // prettier-ignore
   // tall white slab beside it
   F = frame(580, -110, 16, 22, -0.1);
   k.take(389);

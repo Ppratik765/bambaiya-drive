@@ -25,51 +25,51 @@ vec4 sheet(int b, float i) {
   return vec4(o.x / 2048., 1. - (o.y + r.w - 2.) / 1024., (r.z - 2.) / 2048., (r.w - 2.) / 1024.);
 }
 `;
-const FONT = 'Kanit, "Noto Sans Thai", Loma, sans-serif';
+const FONT = '"Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif';
 const GUIDE = [
-  // colour, then rows of [arrow, Thai, English]
-  ['b', ['up', 'สีลม', 'Si Lom'], ['left', 'เพลินจิต', 'Phloen Chit']],
-  ['g', ['up', 'ประตูน้ำ', 'Pratunam'], ['right', 'ทางด่วน', 'Expressway']],
-  ['g', ['up', 'สุขุมวิท', 'Sukhumvit'], ['left', 'ประตูน้ำ', 'Pratunam']],
-  ['g', ['up', 'ปทุมวัน', 'Pathum Wan'], ['left', 'สีลม', 'Si Lom']],
-  ['b', ['up', 'สามย่าน', 'Sam Yan'], ['left', 'สยาม', 'Siam']],
-  ['b', ['up', 'พญาไท', 'Phaya Thai'], ['left', 'ยศเส', 'Yotse']],
-  ['b', ['up', 'สยาม', 'Siam'], ['right', 'จุฬาฯ', 'Chula']],
-  ['b', ['up', 'ศาลาแดง', 'Sala Daeng'], ['left', 'สวนลุมพินี', 'Lumphini Park']],
+  // colour, then rows of [arrow, Devanagari, English]
+  ['b', ['up', 'कुलाबा', 'Colaba'], ['left', 'फोर्ट', 'Fort']],
+  ['g', ['up', 'चर्चगेट', 'Churchgate'], ['right', 'मरीन ड्राइव्ह', 'Marine Drive']],
+  ['g', ['up', 'गिरगाव', 'Girgaon'], ['left', 'चर्नी रोड', 'Charni Road']],
+  ['g', ['up', 'महालक्ष्मी', 'Mahalaxmi'], ['left', 'हाजी अली', 'Haji Ali']],
+  ['b', ['up', 'वरळी', 'Worli'], ['left', 'सी फेस', 'Sea Face']],
+  ['b', ['up', 'लोअर परेल', 'Lower Parel'], ['left', 'प्रभादेवी', 'Prabhadevi']],
+  ['b', ['up', 'दादर', 'Dadar'], ['right', 'माहिम', 'Mahim']],
+  ['b', ['up', 'फोर्ट', 'Fort'], ['left', 'हुतात्मा चौक', 'Hutatma Chowk']],
 ];
 const NAMES = [
-  ['ซอยเกษมสันต์ 1', 'SOI KASEM SAN 1'],
-  ['ซอยเกษมสันต์ 2', 'SOI KASEM SAN 2'],
-  ['ซอยเกษมสันต์ 3', 'SOI KASEM SAN 3'],
-  ['ซอยสมคิด', 'SOI SOM KHIT'],
-  ['ซอยต้นสน', 'SOI TON SON'],
-  ['ถนนหลังสวน', 'LANG SUAN ROAD'],
-  ['ซอยร่วมฤดี', 'SOI RUAM RUEDI'],
-  ['ถนนชิดลม', 'CHIT LOM ROAD'],
-  ['ซอยเพชรบุรี 30', 'SOI PHETCHABURI 30'],
-  ['ซอยเพชรบุรี 32', 'SOI PHETCHABURI 32'],
-  ['สยามสแควร์ ซอย 5', 'SIAM SQUARE SOI 5'],
-  ['สยามสแควร์ ซอย 7', 'SIAM SQUARE SOI 7'],
+  ['कुलाबा कॉजवे', 'COLABA CAUSEWAY'],
+  ['मरीन ड्राइव्ह', 'MARINE DRIVE'],
+  ['फोर्ट लेन', 'FORT LANE'],
+  ['चर्चगेट स्ट्रीट', 'CHURCHGATE ST'],
+  ['गिरगाव रोड', 'GIRGAON ROAD'],
+  ['डॉ. डी. एन. रोड', 'D. N. ROAD'],
+  ['काळा घोडा', 'KALA GHODA'],
+  ['वरळी सी फेस', 'WORLI SEA FACE'],
+  ['लोअर परेल', 'LOWER PAREL'],
+  ['दादर पूर्व', 'DADAR EAST'],
+  ['महालक्ष्मी रोड', 'MAHALAXMI RD'],
+  ['मरीन लाइन्स', 'MARINE LINES'],
 ];
 const STALLS = [
-  ['ลูกชิ้นปิ้ง', '#c8261c', '#fff3c4'],
-  ['ผลไม้สด', '#1c7a3a', '#fff'],
-  ['ส้มตำ ไก่ย่าง', '#f2b21b', '#7a1710'],
-  ['หมูปิ้ง ข้าวเหนียว', '#8d1b14', '#ffd95a'],
-  ['ก๋วยเตี๋ยวเรือ', '#fff3dc', '#a3201a'],
-  ['โรตี กล้วยหอม', '#1f3f8c', '#ffe27a'],
-  ['น้ำส้มคั้นสด', '#ef7d14', '#fff'],
-  ['ชานมเย็น', '#f7d9c2', '#6a3218'],
+  ['चाय-नाश्ता', '#c8261c', '#fff3c4'],
+  ['फळ भाजी', '#1c7a3a', '#fff'],
+  ['वडा पाव कॉर्नर', '#f2b21b', '#7a1710'],
+  ['पाव भाजी', '#8d1b14', '#ffd95a'],
+  ['इरानी कॅफे', '#fff3dc', '#a3201a'],
+  ['कॉपी-प्रिंट', '#1f3f8c', '#ffe27a'],
+  ['ताजे ज्यूस', '#ef7d14', '#fff'],
+  ['किराना स्टोअर', '#f7d9c2', '#6a3218'],
 ];
 const BOARDS = [
-  ['กาแฟสด', '45.-', 'เย็น ปั่น ร้อน', '#20231f', '#f4efe0'],
-  ['นวดแผนไทย', '300.-', '1 HOUR', '#1f5b43', '#ffe9b0'],
-  ['ข้าวมันไก่', '50.-', 'พิเศษ 60', '#d9341f', '#fff'],
-  ['SALE', '-50%', 'ลดทั้งร้าน', '#c01026', '#fff'],
-  ['ผัดไทย', '60.-', 'กุ้งสด', '#f3ead2', '#8f2016'],
-  ['สมูทตี้', '55.-', 'MANGO • PASSION', '#f49a1d', '#fff'],
-  ['HAPPY HOUR', '99.-', '16:00 - 19:00', '#171a2c', '#ff8bd0'],
-  ['แลกเงิน', 'USD EUR', 'EXCHANGE', '#12448c', '#ffe14d'],
+  ['चाय-नाश्ता', '₹20', 'गरम चहा व बन', '#20231f', '#f4efe0'],
+  ['औषधालय', '24 HRS', 'CHEMIST', '#1f5b43', '#ffe9b0'],
+  ['इरानी कॅफे', '₹40', 'मस्का पाव', '#d9341f', '#fff'],
+  ['SALE', '-50%', 'सूट सुरु', '#c01026', '#fff'],
+  ['दर्जी', 'SUITS', 'शिलाई सेवा', '#f3ead2', '#8f2016'],
+  ['ज्यूस', '₹50', 'MANGO • LIME', '#f49a1d', '#fff'],
+  ['कॉपी-प्रिंट', '₹2', 'XEROX • SCAN', '#171a2c', '#ff8bd0'],
+  ['ज्वेलर्स', 'GOLD', 'सिल्व्हर', '#12448c', '#ffe14d'],
 ];
 function draw(c) {
   const text = (t, x, y, px, w, font = 600, align = 'center') => {
@@ -164,14 +164,14 @@ function draw(c) {
       c.restore()
     ),
     () => (disc(62, '#c4161c'), disc(48, '#fff'), (c.fillStyle = '#111'), text('50', 64, 68, 66, 80, 700)),
-    () => (square('#1450ad'), text('รถประจำทาง', 64, 34, 24, 104), bus(64, 80)),
+    () => (square('#1450ad'), text('बस सेवा', 64, 34, 24, 104), bus(64, 80)),
     () => (square('#1450ad'), walker()),
-    () => (square('#1450ad'), text('จุดจอดรถ', 64, 32, 26, 100), bus(64, 80)),
+    () => (square('#1450ad'), text('बस थांबा', 64, 32, 26, 100), bus(64, 80)),
     () => (disc(62, '#12439b'), (c.strokeStyle = c.fillStyle = '#fff'), arrow(64, 66, 74, 0)),
     () => (disc(62, '#c4161c'), (c.fillStyle = '#fff'), c.fillRect(20, 52, 88, 24)),
     () => ((c.fillStyle = '#f5b916'), diamond(), (c.fillStyle = '#111'), (c.strokeStyle = '#111'), arrow(64, 66, 60, 0.6)),
     () => (disc(62, '#12439b'), (c.strokeStyle = c.fillStyle = '#fff'), arrow(64, 66, 74, -Math.PI / 2)),
-    () => (square('#1450ad'), text('ห้ามจอด', 64, 42, 30, 100), text('05:00-22:00', 64, 88, 22, 100)),
+    () => (square('#1450ad'), text('नो पार्किंग', 64, 42, 30, 100), text('05:00-22:00', 64, 88, 22, 100)),
     () => (
       disc(62, '#c4161c'),
       disc(48, '#fff'),
@@ -179,11 +179,11 @@ function draw(c) {
       arrow(64, 66, 60, Math.PI / 2),
       slash()
     ),
-    () => (square('#137a42'), text('สถานี', 64, 38, 34, 100), text('STATION', 64, 84, 24, 100)),
+    () => (square('#137a42'), text('स्थानक', 64, 38, 34, 100), text('STATION', 64, 84, 24, 100)),
     () => (square('#1450ad'), text('P', 64, 70, 92, 90, 700)),
-    () => (square('#7a4a1c'), text('พิพิธภัณฑ์', 64, 42, 26, 104), text('MUSEUM', 64, 86, 24, 100)),
+    () => (square('#7a4a1c'), text('संग्रहालय', 64, 42, 26, 104), text('MUSEUM', 64, 86, 24, 100)),
     () => (disc(62, '#c4161c'), disc(48, '#fff'), (c.fillStyle = '#111'), text('3.5 t', 64, 68, 42, 80, 700)),
-    () => ((c.fillStyle = '#f5b916'), diamond(), (c.fillStyle = '#111'), text('ช้าๆ', 64, 68, 40, 70, 700)),
+    () => ((c.fillStyle = '#f5b916'), diamond(), (c.fillStyle = '#111'), text('सावकाश', 64, 68, 34, 76, 700)),
   ];
   function diamond() {
     c.save();
@@ -271,9 +271,9 @@ function draw(c) {
       c.lineTo(0, 320);
       c.fill();
       c.fillStyle = '#fff1d6';
-      text('เรือเที่ยวสุดท้าย', w / 2, 52, 26, 144);
+      text('शेवटची फेरी', w / 2, 52, 26, 144);
       text('THE LAST FERRY', w / 2, 84, 16, 140, 500);
-      text('ทุกโรงภาพยนตร์', w / 2, 292, 15, 140, 400);
+      text('सिनेमाघरात', w / 2, 292, 15, 140, 400);
     },
     (w, h) => {
       fade(w, h, '#ffcf3f', '#ff9a1f');
@@ -291,9 +291,9 @@ function draw(c) {
         c.fill();
       }
       c.fillStyle = '#7a2508';
-      text('มะม่วง', w / 2, 48, 44, 140, 700);
-      text('ข้าวเหนียว', w / 2, 88, 28, 140);
-      text('หน้าร้อนนี้เท่านั้น', w / 2, 282, 17, 140);
+      text('आंबा', w / 2, 48, 44, 140, 700);
+      text('रत्नागिरी हापूस', w / 2, 88, 24, 140);
+      text('हंगाम सुरु', w / 2, 282, 17, 140);
     },
     (w, h) => {
       fade(w, h, '#0c1f4a', '#0d5c8f');
@@ -309,7 +309,7 @@ function draw(c) {
       c.fillStyle = '#fff';
       text('CITY NIGHT RUN', w / 2, 46, 22, 144, 700);
       text('10K', w / 2, 106, 78, 144, 700);
-      text('วิ่งกลางคืน 14 ธ.ค.', w / 2, 164, 18, 144);
+      text('रात्रीची धाव 14 डिसेंबर', w / 2, 164, 16, 144);
     },
     (w, h) => {
       c.fillStyle = '#d40f2c';
@@ -317,8 +317,8 @@ function draw(c) {
       c.fillStyle = '#fff';
       text('SALE', w / 2, 78, 62, 146, 700);
       text('70%', w / 2, 158, 78, 146, 700);
-      text('ลดทั้งร้าน', w / 2, 226, 32, 146);
-      text('วันนี้ - สิ้นเดือน', w / 2, 276, 17, 140, 400);
+      text('खास सूट', w / 2, 226, 32, 146);
+      text('आज - महिना अखेर', w / 2, 276, 17, 140, 400);
     },
     (w, h) => {
       fade(w, h, '#bfe6ee', '#eaf6ee', '#9bc7a0');
@@ -327,21 +327,21 @@ function draw(c) {
       c.fillStyle = '#e9f4f2';
       for (let i = 0; i < 3; i++) for (let j = 0; j < 9; j++) c.fillRect(38 + i * 34, 138 - i * 26 + j * 14, 18, 7);
       c.fillStyle = '#17323b';
-      text('คอนโดติดรถไฟฟ้า', w / 2, 36, 20, 146);
-      text('เริ่ม 3.9 ล้าน', w / 2, 68, 26, 146, 700);
+      text('नवीन निवासस्थान', w / 2, 36, 20, 146);
+      text('वरळी सी फेस', w / 2, 68, 24, 146, 700);
       text('THE CANAL HOUSE', w / 2, 296, 15, 140, 500);
     },
     (w, h) => {
       fade(w, h, '#1a0f2c', '#5a1470', '#ff4fa0');
       c.fillStyle = '#6ff2ff';
       text('SYNTH', w / 2, 66, 44, 144, 700);
-      text('SIAM', w / 2, 112, 44, 144, 700);
+      text('COLABA', w / 2, 112, 44, 144, 700);
       c.fillStyle = '#ffe9f6';
       for (let i = 0; i < 16; i++) {
         const b = 14 + ((i * 37) % 90);
         c.fillRect(14 + i * 8.4, 240 - b, 5, b);
       }
-      text('คอนเสิร์ตฟรี ลานหน้าห้าง', w / 2, 282, 15, 144);
+      text('संगीत संध्या • विनामूल्य', w / 2, 282, 15, 144);
     },
     (w, h) => {
       fade(w, h, '#f6efe2', '#e6d2b4');
@@ -352,21 +352,21 @@ function draw(c) {
       box(52, 150, 56, 68, 6);
       c.fill();
       c.fillStyle = '#5b2f17';
-      text('ชาไทย', w / 2, 52, 44, 144, 700);
-      text('เย็นชื่นใจ แก้วละ 35', w / 2, 94, 17, 146);
-      text('EST. 2519', w / 2, 270, 16, 140, 500);
+      text('चहा', w / 2, 52, 44, 144, 700);
+      text('थंडगार मसाला चहा ₹25', w / 2, 94, 16, 146);
+      text('EST. 1976', w / 2, 270, 16, 140, 500);
     },
     (w, h) => {
       fade(w, h, '#f4f7f8', '#cfe3ea');
       c.fillStyle = '#0c5c7a';
-      text('ยิ้มสวย', w / 2, 60, 42, 144, 700);
-      text('ใน 1 วัน', w / 2, 104, 30, 144);
+      text('सुंदर स्मित', w / 2, 60, 38, 144, 700);
+      text('दंत चिकित्सा', w / 2, 104, 24, 144);
       c.lineWidth = 16;
       c.strokeStyle = '#0c9cb8';
       c.beginPath();
       c.arc(w / 2, 150, 46, 0.35, 2.8);
       c.stroke();
-      text('คลินิกทันตกรรม ชั้น 3', w / 2, 274, 16, 146);
+      text('दंत दवाखाना मजला ३', w / 2, 274, 16, 146);
     },
   ];
   POSTER.forEach((f, i) => cell('poster', i, f));
@@ -407,7 +407,7 @@ function draw(c) {
     c.fillStyle = '#12439b';
     c.fillRect(0, 0, w, 44);
     c.fillStyle = '#fff';
-    text('ป้ายรถประจำทาง', w / 2, 23, 24, 236);
+    text('बस थांबा', w / 2, 23, 24, 236);
     ['15', '16', '25', '40', '48', '54', '73', '79', '204', '501', '508', '511'].forEach((n, i) => {
       c.fillStyle = ['#12439b', '#c4161c', '#0b6b3a'][i % 3];
       box(12 + (i % 4) * 60, 56 + Math.floor(i / 4) * 40, 52, 32, 5);
@@ -439,7 +439,7 @@ export function signSheet() {
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.generateMipmaps = true;
   // drawn again once the web font is in, if it was not already
-  document.fonts?.load(`600 40px Kanit`, 'กA').then(
+  document.fonts?.load(`600 40px "Noto Sans Devanagari"`, 'मुंA').then(
     (f) => {
       if (f.length) draw(c);
       spent(tex);

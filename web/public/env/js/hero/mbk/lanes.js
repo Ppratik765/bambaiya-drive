@@ -22,7 +22,7 @@ export function* lanes(k) {
   k.auto(394, { type: 'hotel', h: 14.6, ...quiet });
   k.sign({
     text: 'LANE 1 HOSTEL',
-    th: 'โฮสเทล ซอย 1',
+    th: '  1',
     wall: side(k.b(394), 0, -1),
     h: 11,
     w: 8,
@@ -99,14 +99,14 @@ export function home(k, id, color) {
 // boards and tubes that hang over the lanes: beds, noodles, laundry, massage
 function signs(k) {
   const B = [
-    [340, 1, 0, 0.2, 6, 'ROOMS', 'ห้องพัก รายวัน', 'neon', 0xff8a4a], [340, 1, 0, 0.75, 4.4, 'KRUA PA NOI', 'ครัวป้าน้อย', 'lightbox', 0xb3261e],
-    [408, 1, 0, 0.5, 5, 'WASH & DRY 24', 'ซักอบ 24 ชม.', 'lightbox', 0x1f6fb0], [438, 1, 0, 0.3, 5.2, 'WHITE LODGE', 'ไวท์ลอดจ์', 'neon', 0xfff0d0],
-    [438, 1, 0, 0.8, 3.6, 'JOK MUU', 'โจ๊กหมู', 'lightbox', 0xd9a22c], [657, 1, 0, 0.5, 8, 'BAAN SUK MASSAGE', 'นวดแผนไทย', 'neon', 0x7fe0a0],
-    [844, 1, 0, 0.5, 4, 'TAILOR LEK', 'ตัดสูท ด่วน', 'lightbox', 0x2a2f45], [483, 1, 0, 0.4, 4.2, 'KHAO GAENG', 'ข้าวแกงใต้', 'lightbox', 0xe07a1f],
-    [663, -1, 0, 0.4, 6.4, 'SOI ONE HOSTEL', 'โฮสเทล ซอยหนึ่ง', 'neon', 0x8ad4ff], [775, -1, 0, 0.5, 4.4, 'MINI MART', 'มินิมาร์ท', 'lightbox', 0x1c7a4c],
-    [655, -1, 0, 0.3, 6.6, 'A-ONE INN', 'เอวัน อินน์', 'neon', 0xffd070], [855, -1, 0, 0.6, 4, 'CAFE LIN', 'กาแฟโบราณ', 'lightbox', 0x5a3320],
-    [450, -1, 0, 0.5, 7, 'PRINT & COPY', 'ถ่ายเอกสาร', 'lightbox', 0x2458a8], [468, 0, -1, 0.5, 6, 'STADIUM NOODLES', 'ก๋วยเตี๋ยวเรือ', 'lightbox', 0xa81f2a],
-    [348, 0, -1, 0.3, 8.4, 'DENTAL HOUSE', 'ทันตแพทย์', 'lightbox', 0x1e8f9c], [263, 0, -1, 0.4, 6.2, 'MOTO PARTS', 'อะไหล่ยนต์', 'lightbox', 0xc4551c],
+    [340, 1, 0, 0.2, 6, 'ROOMS', ' ', 'neon', 0xff8a4a], [340, 1, 0, 0.75, 4.4, 'KRUA PA NOI', '', 'lightbox', 0xb3261e],
+    [408, 1, 0, 0.5, 5, 'WASH & DRY 24', ' 24 .', 'lightbox', 0x1f6fb0], [438, 1, 0, 0.3, 5.2, 'WHITE LODGE', '', 'neon', 0xfff0d0],
+    [438, 1, 0, 0.8, 3.6, 'JOK MUU', '', 'lightbox', 0xd9a22c], [657, 1, 0, 0.5, 8, 'BAAN SUK MASSAGE', '', 'neon', 0x7fe0a0],
+    [844, 1, 0, 0.5, 4, 'TAILOR LEK', ' ', 'lightbox', 0x2a2f45], [483, 1, 0, 0.4, 4.2, 'KHAO GAENG', '', 'lightbox', 0xe07a1f],
+    [663, -1, 0, 0.4, 6.4, 'SOI ONE HOSTEL', ' ', 'neon', 0x8ad4ff], [775, -1, 0, 0.5, 4.4, 'MINI MART', '', 'lightbox', 0x1c7a4c],
+    [655, -1, 0, 0.3, 6.6, 'A-ONE INN', ' ', 'neon', 0xffd070], [855, -1, 0, 0.6, 4, 'CAFE LIN', '', 'lightbox', 0x5a3320],
+    [450, -1, 0, 0.5, 7, 'PRINT & COPY', '', 'lightbox', 0x2458a8], [468, 0, -1, 0.5, 6, 'STADIUM NOODLES', '', 'lightbox', 0xa81f2a],
+    [348, 0, -1, 0.3, 8.4, 'DENTAL HOUSE', '', 'lightbox', 0x1e8f9c], [263, 0, -1, 0.4, 6.2, 'MOTO PARTS', '', 'lightbox', 0xc4551c],
   ]; // prettier-ignore
   for (const [id, dx, dy, t, h, text, th, style, c] of B) {
     const wall = side(k.b(id), dx, dy),

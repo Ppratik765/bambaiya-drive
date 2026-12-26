@@ -72,7 +72,7 @@ Single things, all `(x, y, h, ...)` with h the deck: `coolingTower(x,y,h,r)` `co
 ## Signs, screens, light
 
 ```js
-k.sign({ text: 'NOODLE BAR', th: 'ก๋วยเตี๋ยว', wall: [p, q], t: .5, h: 4.5, w: 5, high: 1.2, style: 'lightbox', bg: 0x8f1420, color: 0xffffff });
+k.sign({ text: 'NOODLE BAR', th: '', wall: [p, q], t: .5, h: 4.5, w: 5, high: 1.2, style: 'lightbox', bg: 0x8f1420, color: 0xffffff });
 // import { SHOPS } from './sign.js' for the 48 ready-made shops
 k.sign({ shop: SHOPS[3], side: true, wall: [p, q], t: .1, h: 4, w: 1.5, high: 1.1 });   // standing out from the wall
 k.letters({ text: 'GAYSORN', at: [x, y, h], face: 180, w: 20, high: 2.6, color: 0xfff0d0 });  // on a frame on the roof

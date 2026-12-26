@@ -234,7 +234,7 @@ function base(t) {
     }
     k.sign({
       text: 'BAIYOKE SKY HOTEL',
-      th: 'โรงแรมใบหยกสกาย',
+      th: '',
       wall: [b, a],
       h: 56,
       w: 26,

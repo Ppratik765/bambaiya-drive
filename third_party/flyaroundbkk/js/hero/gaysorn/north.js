@@ -102,7 +102,7 @@ export default function (k) {
   {
     const P = [[1201, 394.5], [1228, 391], [1231.5, 423], [1204.5, 426]]; // prettier-ignore
     row(k, P, 3, true, [[2, 'roof-screed', 15, 0.8], [1, 'roof-sheet', 14.4], [3, 'roof-gravel', 15.2]]); // prettier-ignore
-    endWall(k, P[0], P[1], 14.4, { text: 'DOK RAK SOAP', th: 'สบู่ดอกรัก', color: 0xf4ead0, bg: 0x2f5a63 });
+    endWall(k, P[0], P[1], 14.4, { text: 'DOK RAK SOAP', th: '', color: 0xf4ead0, bg: 0x2f5a63 });
   }
   // ---- two back-to-back terraces between Ratchadamri and the lane ----
   for (const id of [393, 766, 641, 836]) k.take(id);

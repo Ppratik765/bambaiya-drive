@@ -27,10 +27,10 @@ function paint(g) {
     g.fillText(t, 0, 0);
     g.restore();
   };
-  const F = 'Kanit, "Noto Sans Thai", sans-serif';
-  say('pk 9999', 768, 142, 440, 0, `600 150px ${F}`);
-  say('กรุงเทพมหานคร', 768, 226, 360, 0, `500 62px ${F}`);
-  say('ตุ๊กตุ๊กบินได้', 512, 704, 960, 0, `600 150px ${F}`, 1.12);
+  const F = '"Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif';
+  say('MH 01 9999', 768, 142, 440, 0, `600 150px ${F}`);
+  say('मुंबई', 768, 226, 360, 0, `500 62px ${F}`);
+  say('बंबइया ड्राइव्ह', 512, 704, 960, 0, `600 150px ${F}`, 1.12);
   // a frieze of flames and lozenges, two to the tile
   g.save();
   g.translate(512, 256);
@@ -131,7 +131,7 @@ export function sheet() {
   };
   ready();
   if (document.fonts?.load)
-    Promise.all([500, 600].map((w) => document.fonts.load(`${w} 48px Kanit`, 'ตุ๊ก pk9')))
+    Promise.all([500, 600].map((w) => document.fonts.load(`${w} 48px "Noto Sans Devanagari"`, 'मुंबई MH')))
       .then(ready)
       .catch(() => {});
   return tex;

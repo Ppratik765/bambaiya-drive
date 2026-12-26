@@ -288,7 +288,7 @@ function street(k) {
   k.board({ wall: N, t: 0.7, w: 14.6, h: 7.9, high: 13.6, seed: 0.958, bright: 0.9 });
   k.sign({
     text: 'MBK CENTER',
-    th: 'เอ็มบีเค เซ็นเตอร์',
+    th: ' ',
     wall: N,
     t: 0.28,
     h: 19.4,
@@ -310,13 +310,13 @@ function street(k) {
     out: 0.1,
     depth: 0.3,
   });
-  const T = [['PHONE CITY', 'มือถือ ชั้น 4', 0x1a5fb0], ['LUCKY LUGGAGE', 'กระเป๋าเดินทาง', 0xb3261e], ['NOODLE LANE', 'ก๋วยเตี๋ยว 5 ภาค', 0x8f1420], ['TUK TUK TEES', 'เสื้อยืด', 0xf2b01e], ['PEARL TEA BAR', 'ชานมไข่มุก', 0xf4b8c8], ['GAME ARCADE', 'เกมเซ็นเตอร์', 0x4a1f8c], ['SILK & CO', 'ผ้าไหม', 0x3a1030], ['MONEY EXCHANGE', 'แลกเงิน', 0x0b6b3a]]; // prettier-ignore
+  const T = [['PHONE CITY', '  4', 0x1a5fb0], ['LUCKY LUGGAGE', '', 0xb3261e], ['NOODLE LANE', ' 5 ', 0x8f1420], ['TUK TUK TEES', '', 0xf2b01e], ['PEARL TEA BAR', '', 0xf4b8c8], ['GAME ARCADE', '', 0x4a1f8c], ['SILK & CO', '', 0x3a1030], ['MONEY EXCHANGE', '', 0x0b6b3a]]; // prettier-ignore
   T.forEach(([text, th, bg], i) => {
     const u = [-112, -70, -54, -33, -8, 35, 52, 68][i]; // clear of the halls and the doors
     k.sign({ text, th, wall: E(u - 4, u + 4), h: 5.95, w: 7, high: 1.7, style: 'lightbox', bg, color: i % 5 === 3 || i === 4 ? 0x4a1420 : 0xffffff, out: 3.2 }); // prettier-ignore
   });
   // boards that stand out over the pavement at right angles, small ones between the large
-  const S = [['THAI MASSAGE', 'นวดเท้า', 0x2f7d5a], ['GOLD & PAWN', 'ห้างทอง', 0xa81f2a], ['CAMERA 9', 'กล้อง เลนส์', 0x23303c], ['SPICE 88', 'ส้มตำ ไก่ย่าง', 0xe07a1f], ['OPTIC', 'แว่นตา', 0x1e8f9c], ['PHARMACY', 'ร้านขายยา', 0x1c7a4c]]; // prettier-ignore
+  const S = [['THAI MASSAGE', '', 0x2f7d5a], ['GOLD & PAWN', '', 0xa81f2a], ['CAMERA 9', ' ', 0x23303c], ['SPICE 88', ' ', 0xe07a1f], ['OPTIC', '', 0x1e8f9c], ['PHARMACY', '', 0x1c7a4c]]; // prettier-ignore
   S.forEach(([text, th, bg], i) => {
     const u = [-104, -76, -46, -20, 42, 78][i];
     k.sign({ text, th, wall: E(u - 1, u + 1), h: 3.4, w: 1.9, high: 1.1, side: true, style: 'lightbox', bg, color: 0xffffff });

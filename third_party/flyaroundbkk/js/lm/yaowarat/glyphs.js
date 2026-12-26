@@ -14,7 +14,7 @@ const W = 2048,
   BIG = 256; // cells of the pictures, along the foot of the sheet
 const KAI = '"LXGW WenKai TC", "Noto Serif TC", "WenQuanYi Zen Hei", "PingFang TC", "Microsoft JhengHei", serif';
 // old upright signs use letters with loops
-const LOOP = '"Noto Sans Thai Looped", Kanit, Loma, sans-serif';
+const LOOP = '"Noto Sans Devanagari Looped", Noto Sans Devanagari, Noto Sans Devanagari, sans-serif';
 // where a glyph lies on the sheet: { x, y, w, h } from 0 to 1, k its width over its height, ink only
 const where = new Map();
 let nx = 0,
@@ -75,7 +75,7 @@ export async function load(text) {
   const l = Object.assign(document.createElement('link'), {
     rel: 'stylesheet',
     href:
-      'https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+Thai+Looped:wght@900&display=swap&text=' +
+      '' +
       encodeURIComponent(han + thai),
   });
   const css = new Promise((ok) => ((l.onload = l.onerror = ok), setTimeout(ok, 6000)));
@@ -84,7 +84,7 @@ export async function load(text) {
   await Promise.race([
     Promise.allSettled([
       document.fonts.load('700 64px "LXGW WenKai TC"', han),
-      document.fonts.load('900 64px "Noto Sans Thai Looped"', thai),
+      document.fonts.load('900 64px "Noto Sans Devanagari Looped"', thai),
     ]),
     new Promise((r) => setTimeout(r, 5000)),
   ]);

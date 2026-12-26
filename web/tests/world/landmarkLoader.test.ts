@@ -139,6 +139,146 @@ describe('Landmark Meshopt GLB pack & LandmarkManager', () => {
     mgr.dispose();
     expect(scene.children.length).toBe(0);
   });
+
+  it('envMode mounts onto a THREE.Group, skips flyovers, loads 11 landmarks, and applies gentle night emissive', async () => {
+    const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8')) as LandmarkManifest;
+    const actorsRoot = new THREE.Group();
+    const loadedMats = new Map<string, THREE.MeshStandardMaterial>();
+
+    const mockLoader = {
+      load: (url: string, onLoad: (gltf: { scene: THREE.Group }) => void) => {
+        const g = new THREE.Group();
+        const geo = new THREE.BoxGeometry(1, 1, 1);
+        const mat = new THREE.MeshStandardMaterial({
+          color: 0xffffff,
+          emissive: 0x000000,
+          emissiveIntensity: 0,
+        });
+        loadedMats.set(url, mat);
+        g.add(new THREE.Mesh(geo, mat));
+        onLoad({ scene: g });
+      },
+    } as unknown as GLTFLoader;
+
+    const mgr = new LandmarkManager({
+      scene: actorsRoot,
+      envMode: true,
+      drawRadiusM: 20000,
+      unloadRadiusM: 25000,
+      loader: mockLoader,
+    });
+
+    await mgr.loadManifest(manifest);
+    expect(mgr.getStats().manifestCount).toBe(11);
+    expect(mgr.getCollisionBoxes().length).toBe(11);
+
+    const ids = mgr.getEntries().map((e) => e.id);
+    expect(ids).not.toContain('jj-flyover');
+    expect(ids).not.toContain('kemps-corner-flyover');
+    expect(ids).toContain('gateway-of-india');
+    expect(ids).toContain('taj-mahal-palace');
+    expect(ids).toContain('csmt');
+    expect(ids).toContain('rajabai-clock-tower');
+    expect(ids).toContain('mumbai-university-high-court');
+    expect(ids).toContain('flora-fountain');
+    expect(ids).toContain('wankhede-stadium');
+    expect(ids).toContain('haji-ali-dargah');
+    expect(ids).toContain('oval-maidan-frontage');
+    expect(ids).toContain('mahalaxmi-racecourse');
+    expect(ids).toContain('worli-sea-face-sea-link-south');
+
+    mgr.update({ x: 0, z: 0 });
+    expect(mgr.getStats().loadedCount).toBe(11);
+    expect(actorsRoot.children.includes(mgr.group)).toBe(true);
+
+    // Dusk/night glow: architectural landmarks glow gently; respectful sites stay softer
+    mgr.setNightFactor(1);
+    const gwMat = loadedMats.get('/models/landmarks/gateway-of-india.glb')!;
+    const hajiMat = loadedMats.get('/models/landmarks/haji-ali-dargah.glb')!;
+    expect(gwMat.emissiveIntensity).toBeCloseTo(0.28, 3);
+    expect(hajiMat.emissiveIntensity).toBeCloseTo(0.08, 3);
+    expect(hajiMat.emissiveIntensity).toBeLessThan(gwMat.emissiveIntensity);
+
+    // Daylight restores original emissive intensity cleanly
+    mgr.setNightFactor(0);
+    expect(gwMat.emissiveIntensity).toBeCloseTo(0, 5);
+    expect(hajiMat.emissiveIntensity).toBeCloseTo(0, 5);
+
+    mgr.dispose();
+    expect(actorsRoot.children.length).toBe(0);
+  });
+});
+
+describe('Mumbai flyaroundbkk extras and zero-Thai-script guard', () => {
+  const REPO_ROOT = path.resolve(TEST_DIR, '../../..');
+
+  it('clears all 8 building landmark centres and the stray Worli ramp building', async () => {
+    const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8')) as LandmarkManifest;
+    const groundModPath = path.join(
+      REPO_ROOT,
+      'third_party/flyaroundbkk/js/extras/mumbai/ground.js',
+    );
+    const groundMod = (await import(groundModPath)) as {
+      cleared: (x: number, y: number) => boolean;
+      PLOTS: Array<[number, number, number, number]>;
+    };
+
+    expect(groundMod.PLOTS.length).toBe(9);
+
+    const OFF_X = 3.015;
+    const OFF_Z = 1254.31;
+    const buildingLandmarks = manifest.landmarks.filter((l) => l.kind === 'building');
+    expect(buildingLandmarks.length).toBe(8);
+
+    for (const entry of buildingLandmarks) {
+      const localCx = entry.position[0] + (entry.bounds.min[0] + entry.bounds.max[0]) * 0.5;
+      const localCz = entry.position[2] + (entry.bounds.min[2] + entry.bounds.max[2]) * 0.5;
+      const bkkX = localCx + OFF_X;
+      const bkkYNorth = -(localCz - OFF_Z);
+      expect(
+        groundMod.cleared(bkkX, bkkYNorth),
+        `Expected cleared() === true for ${entry.id} at (${bkkX.toFixed(1)}, ${bkkYNorth.toFixed(1)})`,
+      ).toBe(true);
+    }
+
+    // Stray Worli ramp building: bkk_x = -1628.1, bkk_z = -7114.9 (bkk_y_north = +7114.9)
+    expect(groundMod.cleared(-1628.1, 7114.9)).toBe(true);
+
+    // Far away points must NOT be cleared
+    expect(groundMod.cleared(10000, 10000)).toBe(false);
+    expect(groundMod.cleared(-10000, -10000)).toBe(false);
+    expect(groundMod.cleared(0, 0)).toBe(false);
+  });
+
+  it('contains zero Thai Unicode characters (U+0E00..U+0E7F) across vendored and synced env files', () => {
+    const thaiRe = /[\u0E00-\u0E7F]/;
+    const scanDirs = [
+      path.join(REPO_ROOT, 'third_party/flyaroundbkk/js'),
+      path.join(REPO_ROOT, 'web/public/env/js'),
+      path.join(REPO_ROOT, 'web/public/env/data'),
+    ];
+    const offending: string[] = [];
+
+    const walk = (dir: string): void => {
+      if (!fs.existsSync(dir)) return;
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          walk(full);
+        } else if (/\.(js|mjs|json|html|css|txt|md)$/i.test(entry.name)) {
+          const content = fs.readFileSync(full, 'utf8');
+          if (thaiRe.test(content)) {
+            offending.push(path.relative(REPO_ROOT, full).replace(/\\/g, '/'));
+          }
+        }
+      }
+    };
+
+    for (const dir of scanDirs) {
+      walk(dir);
+    }
+    expect(offending).toEqual([]);
+  });
 });
 
 describe('Upgraded Mumbai trees and props', () => {

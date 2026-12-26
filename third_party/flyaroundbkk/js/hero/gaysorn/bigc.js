@@ -189,7 +189,7 @@ export default function (k) {
   });
   k.sign({
     text: 'BIG C',
-    th: 'บิ๊กซี',
+    th: '',
     wall: [front[19], front[29]],
     t: 0.45,
     h: 24,
@@ -202,7 +202,7 @@ export default function (k) {
   const [A, B] = [screens[0], screens[1]].map(([x0, y0, x1, y1]) => [[x0, y0], [x1, y1]]); // prettier-ignore
   k.sign({ text: 'BIG C SUPERCENTER', wall: A, t: 0.47, h: 31, w: 34, high: 3.8, style: 'letters', color: 0xffffff, out: 0.3 });
   // cloth banners lower down
-  [['FRESH DAILY', 'ของสดทุกวัน', 0x2f7d3a, A, 0.3], ['THAI FRUIT WEEK', 'เทศกาลผลไม้ไทย', 0xd98218, A, 0.56], ['HOME & KITCHEN', 'ครัวและบ้าน', 0x1d5b9a, B, 0.42]].forEach(([text, th, bg, wall, t]) => k.sign({ text, th, bg, wall, t, h: 11, w: 13, high: 6, style: 'lightbox', color: 0xffffff, out: 0.3 })); // prettier-ignore
+  [['FRESH DAILY', '', 0x2f7d3a, A, 0.3], ['THAI FRUIT WEEK', '', 0xd98218, A, 0.56], ['HOME & KITCHEN', '', 0x1d5b9a, B, 0.42]].forEach(([text, th, bg, wall, t]) => k.sign({ text, th, bg, wall, t, h: 11, w: 13, high: 6, style: 'lightbox', color: 0xffffff, out: 0.3 })); // prettier-ignore
   k.screen({
     path: front.slice(2, 14).map((p, i, Q) => off(p, Q[Math.min(i + 1, Q.length - 1)], Q[Math.max(0, i - 1)], 1.1)),
     h: 18,

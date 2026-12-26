@@ -16,7 +16,7 @@ import {
   cos,
   sin,
 } from './shared.js';
-const NAME = { th: 'โรงพยาบาลตำรวจ', text: 'POLICE GENERAL HOSPITAL' };
+const NAME = { th: '', text: 'POLICE GENERAL HOSPITAL' };
 export function* hospital(k) {
   oval(k);
   yield;
@@ -53,7 +53,7 @@ function oval(k) {
   // the white fin on the west front with the name of the house
   const fin = F.sub(6.4, 24, 5, 8.6);
   k.tower(fin, 0, 35.5, 'wall-white', { blank: true, relief: false, roof: { program: 'none', parapet: 0, surface: 'roof-white', beacons: false } }); // prettier-ignore
-  k.sign({ th: 'โรงพยาบาลตำรวจ', text: 'POLICE HOSPITAL', wall: [fin[3], fin[0]], h: 26.4, w: 7.6, high: 3.6, style: 'letters', color: 0x2f6aa8, bright: 1.6, depth: 0.2 }); // prettier-ignore
+  k.sign({ th: '', text: 'POLICE HOSPITAL', wall: [fin[3], fin[0]], h: 26.4, w: 7.6, high: 3.6, style: 'letters', color: 0x2f6aa8, bright: 1.6, depth: 0.2 }); // prettier-ignore
   // pergola garden on the north-west roof
   k.solid((b) => {
     b.ink(0xf0eee6, k.H.white);
@@ -372,9 +372,9 @@ function cluster(k) {
   // casualty entrance on the lane, lit green cross and the name on the north glass
   const p = [b.foot[4], b.foot[0]];
   canopy(k, frame(903.6, -170, 7, 24, a), 5.2, { thick: 0.8, posts: 7 });
-  k.sign({ th: 'ฉุกเฉิน', text: 'EMERGENCY', wall: p, t: 0.36, h: 6.6, w: 9, high: 1.9, style: 'lightbox', bg: 0xb3151c, color: 0xffffff, bright: 1.3, glow: 0.8 }); // prettier-ignore
+  k.sign({ th: '', text: 'EMERGENCY', wall: p, t: 0.36, h: 6.6, w: 9, high: 1.9, style: 'lightbox', bg: 0xb3151c, color: 0xffffff, bright: 1.3, glow: 0.8 }); // prettier-ignore
   k.sign({ ...NAME, wall: [B.at(34, 0), B.at(0, 0)], t: 0.5, h: 70.5, w: 27, high: 5, out: 0.4, style: 'letters', color: 0xffffff, bright: 1.2 }); // prettier-ignore
-  k.sign({ th: 'อาคารรักษาพยาบาล', text: 'TREATMENT BUILDING', wall: [b.foot[3], b.foot[4]], h: 16.4, w: 15, high: 2.4, out: 1, style: 'letters', color: 0xffffff }); // prettier-ignore
+  k.sign({ th: '', text: 'TREATMENT BUILDING', wall: [b.foot[3], b.foot[4]], h: 16.4, w: 15, high: 2.4, out: 1, style: 'letters', color: 0xffffff }); // prettier-ignore
   k.solid((q) => {
     const m = along(...p, 0.36);
     q.at(m[0], m[1], Math.atan2(p[1][1] - p[0][1], p[1][0] - p[0][0]), 13).ink(0xf2f2ee, k.H.white).box(0, 0, 0.9, 4.6, 4.6, 0.3); // prettier-ignore
@@ -416,7 +416,7 @@ function lens(k) {
   );
   strip(k, So, 48.7, 0xffd9a0);
   strip(k, N, 52.7, 0xffd9a0);
-  k.sign({ th: 'หอผู้ป่วยใน', text: 'IN-PATIENT WARDS', wall: [[906.4, -39.2], [904, -59.6]], h: 45.6, w: 12, high: 2.6, out: 0.3, style: 'letters', color: 0x3f7fc0, bright: 1.6 }); // prettier-ignore
+  k.sign({ th: '', text: 'IN-PATIENT WARDS', wall: [[906.4, -39.2], [904, -59.6]], h: 45.6, w: 12, high: 2.6, out: 0.3, style: 'letters', color: 0x3f7fc0, bright: 1.6 }); // prettier-ignore
 }
 // ---- square block round an open court: plaster walls with small scattered windows, the roof a pale rim round a dark sloping ring ----
 function atrium(k) {
@@ -466,7 +466,7 @@ function atrium(k) {
   k.flat([b.foot[1], b.foot[2], b.foot[3], b.foot[4], F.at(53, 3), F.at(53, 53.6), F.at(1, 53.6), b.foot[0]], 0.1, 'ground-red');
   k.tower(F.sub(53, 6, 8, 42), 0, 8.6, 'pc-old', { seed: 0.3, roof: false });
   pitched(k, F.in(53, 6, 8, 42), 8.6, 2, { ns: true, hip: 0, color: 0x8a5646, mat: 'sheet', caps: null, over: 0.5 });
-  k.sign({ th: 'อาคารบริการผู้ป่วยนอก', text: 'OUT-PATIENT SERVICES', wall: [F.at(0, 0), F.at(0, 53.6)], h: 43, w: 18, high: 2.8, style: 'letters', color: 0xffffff }); // prettier-ignore
+  k.sign({ th: '', text: 'OUT-PATIENT SERVICES', wall: [F.at(0, 0), F.at(0, 53.6)], h: 43, w: 18, high: 2.8, style: 'letters', color: 0xffffff }); // prettier-ignore
 }
 // ---- the other blocks of the hospital, each from its own measurements ----
 function blocks(k) {
@@ -495,7 +495,7 @@ function blocks(k) {
     color: 0xffffff,
     bright: 1.2,
   });
-  k.sign({ th: 'หอผู้ป่วยพิเศษ', text: 'PRIVATE WARDS', wall: [q[1], q[2]], h: 55, w: 13, high: 2.8, out: 0.2, style: 'letters', color: 0x3f7fc0, bright: 1.6 }); // prettier-ignore
+  k.sign({ th: '', text: 'PRIVATE WARDS', wall: [q[1], q[2]], h: 55, w: 13, high: 2.8, out: 0.2, style: 'letters', color: 0x3f7fc0, bright: 1.6 }); // prettier-ignore
   skylink(k);
   // long block on the avenue: nine floors, solar panels at the north end, plant in the middle
   F = frameOf(k, k.take(114).foot);
@@ -532,7 +532,7 @@ function blocks(k) {
   k.tank(...M.at(31, 19), 42.9, 1.2, 2.4)
     .tank(...M.at(34.6, 19), 42.9, 1.2, 2.4)
     .dish(...M.at(12, 21), 42.9, 1.4);
-  k.sign({ th: 'กองทะเบียน', text: 'REGISTRY', wall: [M.at(0, 0), M.at(0, 25)], h: 39, w: 9, high: 2.4, out: 0.2, style: 'letters', color: 0x34628c, bright: 1.2 }); // prettier-ignore
+  k.sign({ th: '', text: 'REGISTRY', wall: [M.at(0, 0), M.at(0, 25)], h: 39, w: 9, high: 2.4, out: 0.2, style: 'letters', color: 0x34628c, bright: 1.2 }); // prettier-ignore
   // outpatient block: grey annex, white block with two drums on its roof and a rounded foot where the tube bridge lands
   k.take(237);
   k.take(763);

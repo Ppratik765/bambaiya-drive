@@ -237,7 +237,7 @@ function lido(k) {
   k.sign({ text: 'CONNECT', wall: N, t: 0.24, h: 6.9, w: 9, high: 1.2, style: 'letters', color: 0xfff0d8, out: 1.3 });
   poster(k, 'rain', { wall: N, t: 0.7, h: 7.2, w: 14.5, out: 1.3, bright: 1.35 });
   poster(k, 'expressway', { wall: [F[1], F[2]], h: 8.2, w: 7.6, out: 1.1 });
-  k.sign({ text: 'NOW SHOWING · รอบฉายวันนี้ · ร่มแดงกลางสยาม 13.00 16.00 19.30 · MIDNIGHT EXPRESSWAY 21.45 · OPEN MIC EVERY FRIDAY · ', wall: N, h: 5.25, w: W - 1, high: 0.85, style: 'ticker', color: 0xffb030, out: 5, depth: 0.1 }); // prettier-ignore
+  k.sign({ text: 'NOW SHOWING ·  ·  13.00 16.00 19.30 · MIDNIGHT EXPRESSWAY 21.45 · OPEN MIC EVERY FRIDAY · ', wall: N, h: 5.25, w: W - 1, high: 0.85, style: 'ticker', color: 0xffb030, out: 5, depth: 0.1 }); // prettier-ignore
   k.sign({
     text: 'LIDO',
     upright: true,

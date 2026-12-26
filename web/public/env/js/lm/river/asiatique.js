@@ -162,7 +162,7 @@ export function wheelTurn(dt, eye) {
   wheel.cabs.a.visible = d < 3200;
   wheel.rim.a.visible = d < 9000;
 }
-const NAMES = ['โกดัง 1  CHAROENKRUNG', 'โกดัง 2  FACTORY ROW', 'โกดัง 3  TOWN SQUARE', 'โกดัง 4  RIVERSIDE', 'โกดัง 5  NIGHT MARKET', 'โกดัง 6  THE SAWMILL', 'โกดัง 7  PUPPET HOUSE', 'โกดัง 8  RICE STORE']; // prettier-ignore
+const NAMES = [' 1  CHAROENKRUNG', ' 2  FACTORY ROW', ' 3  TOWN SQUARE', ' 4  RIVERSIDE', ' 5  NIGHT MARKET', ' 6  THE SAWMILL', ' 7  PUPPET HOUSE', ' 8  RICE STORE']; // prettier-ignore
 export function* asiatique(k) {
   const H = k.H;
   k.style({ name: 'rv-hall', from: 'rv-ware', mat: 'plaster', wall: 0xcdb98e, trim: 0x3d4a48, joint: [0, 0], bay: 4, side: 0.7, sill: 1.2, head: 0.5, panes: [4, 3], street: 'shop', ground: 4.4, streetBay: 4.1, lit: 1.3, warm: 0.9, dirt: 0.55 }); // prettier-ignore

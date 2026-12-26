@@ -107,7 +107,7 @@ export default function (k) {
     B1 = [1091.6, 264.6],
     B2 = [1177.2, 249.3];
   portal(B0, B1, 0.52, { w: 10, h: 5.6, out: 2.2, color: 0xf2f0ea });
-  const posters = [['MANGO & STICKY RICE', 'ข้าวเหนียวมะม่วง', 0xe7a21c, 0x5b2a08], ['RAINY DAY SALE', 'ลดรับหน้าฝน', 0x1f5fa8, 0xffffff], ['FAMILY WEEKEND', 'สุดสัปดาห์ครอบครัว', 0xc93434, 0xffffff], ['LATE UNTIL MIDNIGHT', 'เปิดถึงเที่ยงคืน', 0x1b2a3a, 0xffe08a]]; // prettier-ignore
+  const posters = [['MANGO & STICKY RICE', '', 0xe7a21c, 0x5b2a08], ['RAINY DAY SALE', '', 0x1f5fa8, 0xffffff], ['FAMILY WEEKEND', '', 0xc93434, 0xffffff], ['LATE UNTIL MIDNIGHT', '', 0x1b2a3a, 0xffe08a]]; // prettier-ignore
   posters.forEach(([text, th, bg, color], i) => k.sign({ text, th, bg, color, wall: [B0, B1], t: [0.1, 0.27, 0.74, 0.91][i], h: 7.2, w: 6, high: 3, style: 'lightbox' })); // prettier-ignore
   blades(B1, B2, 7, 3, 6.6);
   for (let i = 0; i < 5; i++) flag(...at(B0, B1, 0.3 + i * 0.11, 3.4), 0.05, { color: [0xd9483b, 0xf3f1ea, 0xe9b23a, 0xf3f1ea, 0x2f8f5b][i], a: -1.4 - (i % 2) * 0.15 }); // prettier-ignore

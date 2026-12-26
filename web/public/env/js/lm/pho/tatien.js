@@ -16,7 +16,7 @@ export default function (k) {
       k.wall([mix(a, b, 0.5 + cut), b], 0, H - 0.2, 'tatien', { seed: 0.2 + i * 0.17 });
       k.sign({
         text: 'THA TIEN MARKET',
-        th: 'ตลาดท่าเตียน',
+        th: '',
         wall: [a, b],
         t: 0.5,
         h: 6.6,
@@ -41,7 +41,7 @@ export default function (k) {
   });
   k.sign({
     text: 'THA TIEN PIER',
-    th: 'ท่าเตียน',
+    th: '',
     at: [-4305.8, 22.6, 4.6],
     a: RIVER + Math.PI / 2,
     w: 5,

@@ -55,7 +55,7 @@ function gate(k) {
     r = rnd(2.7),
     on = (a, o, h, q) => ({ at: [...at(a, o), h], a: face, ...q }),
     man = folk(k);
-  k.sign(on(0, 3.08, 13.2, { text: 'ตึกช้าง', w: 9, high: 2.7, style: 'letters', color: 0xffffff, depth: 0.3, out: 0.05 }));
+  k.sign(on(0, 3.08, 13.2, { text: '', w: 9, high: 2.7, style: 'letters', color: 0xffffff, depth: 0.3, out: 0.05 }));
   k.sign(on(0, 3.4, 10.4, { text: 'ELEPHANT TOWER', w: 9.6, high: 1.35, style: 'letters', color: 0xffffff, depth: 0.3, out: 0.05 })); // prettier-ignore
   k.wash(at(6, 3.3), at(-6, 3.3), 6.2, 11, { step: 2.4, out: 1, power: 1.5, color: 0xffd890 });
   k.glow(...at(0, 5), 8, 0xffe2b0, 1.8);
@@ -74,7 +74,7 @@ function gate(k) {
   const q = at(-13.5, 9.5);
   k.solid((b) => b.at(...q, face, 0.1).ink(0xd69a2c, 33).box(0, 0, 0, 2.6, 6.4, 0.5).ink(0xefece2, 33).box(0, 6.4, 0, 2.9, 0.25, 0.7)); // prettier-ignore
   for (const s of [0, Math.PI]) {
-    k.sign({ text: 'ELEPHANT', th: 'ตึกช้าง', at: [...q, 3.6], a: face + s, out: 0.3, w: 2.3, high: 1.7, style: 'lightbox', bg: 0x2e2118, color: 0xffd98a, bright: 1.3 }); // prettier-ignore
+    k.sign({ text: 'ELEPHANT', th: '', at: [...q, 3.6], a: face + s, out: 0.3, w: 2.3, high: 1.7, style: 'lightbox', bg: 0x2e2118, color: 0xffd98a, bright: 1.3 }); // prettier-ignore
   }
   // motorcycle taxis wait beside the gate, their riders in orange
   for (let i = 0; i < 7; i++) {
@@ -195,7 +195,7 @@ function vacant(k) {
     // a sign on two legs: the land is for rent
     b.at(3957, 9036, 1.09, 0).ink(0x6f7476, 33).box(-2.6, 0, 0, 0.14, 5.4, 0.14).box(2.6, 0, 0, 0.14, 5.4, 0.14).ink(0xe9e6dc, 33).box(0, 2.6, 0, 6.4, 3, 0.1); // prettier-ignore
   });
-  k.sign({ text: 'LAND FOR RENT', th: 'ที่ดินให้เช่า', at: [3957, 9036, 2.8], a: 1.09 + Math.PI, out: 0.1, w: 6, high: 2.6, style: 'painted', bg: 0xe9e6dc, color: 0xa02018 }); // prettier-ignore
+  k.sign({ text: 'LAND FOR RENT', th: '', at: [3957, 9036, 2.8], a: 1.09 + Math.PI, out: 0.1, w: 6, high: 2.6, style: 'painted', bg: 0xe9e6dc, color: 0xa02018 }); // prettier-ignore
   // grass takes back what nobody uses, a track of bare earth runs from the gate to the hut
   const blob = (x, y, a, b, t) =>
     Array.from({ length: 18 }, (_, i) => {

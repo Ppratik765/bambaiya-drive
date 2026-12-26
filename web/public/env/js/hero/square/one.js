@@ -143,7 +143,7 @@ export function* one(k) {
       .box(0, 0, 0, 2, 0.9, 2);
     b.at(...g(50.5, 8), g.a, 0).box(0, 0, 0, 1.6, 0.9, 1.6);
   });
-  k.sign({ text: 'SIAM SQUARE ONE · สยามสแควร์วัน · 7 FLOORS OF WEEKEND · FREE STAGE TONIGHT 19.00 · ', wall: [g(47.4, 7.9), g(79.6, 8.1)], h: 25.3, w: 30, high: 1.3, style: 'ticker', color: 0xffc85a, out: 0.1, depth: 0.12 }); // prettier-ignore
+  k.sign({ text: 'SIAM SQUARE ONE ·  · 7 FLOORS OF WEEKEND · FREE STAGE TONIGHT 19.00 · ', wall: [g(47.4, 7.9), g(79.6, 8.1)], h: 25.3, w: 30, high: 1.3, style: 'ticker', color: 0xffc85a, out: 0.1, depth: 0.12 }); // prettier-ignore
   // glass pavilion over the pod with a folded lid
   const pv = [[18.9, 13.5, 30.6], [34.9, 2.8, 27.8], [41.5, 9.8, 27.6], [28.5, 19, 30]]; // prettier-ignore
   pv.forEach(([u, v, h], i) => {

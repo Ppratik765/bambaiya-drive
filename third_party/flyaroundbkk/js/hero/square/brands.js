@@ -2,44 +2,44 @@
 // four shapes of board, so that several hundred signs share a small part of the sign atlas.
 // key: [English, Thai, board, lettering, typeface of the kit]
 export const BRANDS = {
-  moon: ['MOON MILK', 'นมพระจันทร์', 0xcdb8ec, 0x3b1f66, 2],
-  paper: ['PAPERBOY', 'เปเปอร์บอย', 0x0d0d0f, 0xf4f1ea, 0],
-  nine: ['TUTOR NINE', 'ติวเตอร์ไนน์', 0x0b3fae, 0xffe23a, 0],
-  aey: ['MATH BY KRU AEY', 'คณิตครูเอ๋ย', 0xd61f2c, 0xffffff, 0],
-  ton: ['BIO LAB P’TON', 'ชีวะพี่ต้น', 0x0e8a4c, 0xf6ffd8, 0],
-  glow: ['GLOW DERM', 'โกลว์คลินิก', 0xf7eef0, 0xc2447a, 3],
-  snap: ['SNAP SNAP', 'ตู้ถ่ายรูปสแนป', 0xffd91a, 0x111111, 0],
-  mango: ['MANGO SOON', 'มะม่วงเร็วๆ นี้', 0xffa812, 0x7a1f06, 2],
-  noodle: ['NOODLE No.7', 'เตี๋ยวเบอร์ ๗', 0x9c1713, 0xffe9bd, 1],
-  tum: ['TUMTUM SOMTAM', 'ตำตำส้มตำ', 0x2f8f2a, 0xfff04a, 2],
-  velvet: ['VELVET DENIM', 'เวลเวทเดนิม', 0x16264f, 0xf0dcc0, 0],
-  toki: ['TOKI RAMEN', 'โทกิราเมง', 0x16110f, 0xff5a36, 1],
-  hang: ['HANGANG CHICKEN', 'ไก่ทอดฮันกัง', 0xff6a13, 0xffffff, 0],
-  sole: ['SOLE SYNDICATE', 'โซลซินดิเคท', 0xe9e9e4, 0x101010, 0],
-  thunder: ['LITTLE THUNDER', 'แผ่นเสียงฟ้าร้อง', 0x241033, 0xffb01f, 1],
-  bright: ['BRIGHTSIDE DENTAL', 'ทันตกรรมไบรท์ไซด์', 0xe4f7f5, 0x0a7f86, 0],
-  eye: ['EYE TO EYE OPTIC', 'แว่นตาอายทูอาย', 0xffffff, 0x1a49b8, 0],
-  cloud: ['CLOUD 9 KARAOKE', 'คาราโอเกะคลาวด์', 0x35106b, 0xff8be9, 0],
-  lolly: ['LOLLY LAB', 'ลอลลี่แล็บ', 0xff5fa2, 0xffffff, 2],
-  pixel: ['PIXEL ARCADE', 'พิกเซลอาเขต', 0x07131f, 0x38f5c8, 0],
-  butter: ['BUTTER & BLOOM', 'บัตเตอร์บลูม', 0xf6e2b4, 0x5b3414, 3],
-  under: ['UNDERLINE BOOKS', 'หนังสือขีดเส้นใต้', 0xefe6d2, 0xb3241c, 3],
-  pim: ['ENGLISH KRU PIM', 'อังกฤษครูพิม', 0x6d1f8f, 0xffe95e, 0],
-  octet: ['OCTET CHEMISTRY', 'เคมีออกเทต', 0x083b52, 0x7ff0ff, 0],
-  nail: ['NAILED!', 'ทำเล็บเนลด์', 0xffc4d3, 0xa3174f, 2],
-  hair: ['HAIR HARBOUR', 'ท่าเรือทำผม', 0x1c3a3c, 0xe8f5e6, 0],
-  guitar: ['GOOD GUITAR', 'กู๊ดกีตาร์', 0x4a1a0c, 0xffc65a, 1],
-  toy: ['TOY TRAFFIC', 'ทอยทราฟฟิก', 0x12a5d8, 0xfff35a, 2],
-  matcha: ['MATCHA MOOD', 'มัทฉะมูด', 0x466b2c, 0xf5f0da, 3],
-  crispy: ['CRISPY CLOUD', 'ขนมปังปุยเมฆ', 0xfff6e2, 0xe0701a, 2],
-  loud: ['LOUD GARDEN', 'ลาวด์การ์เดน', 0x120c14, 0xff3b30, 1],
-  pailin: ['PAILIN BANK', 'ธนาคารไพลิน', 0x14328c, 0xffffff, 0],
-  orbit: ['ORBIT MOBILE', 'ออร์บิทโมบาย', 0x8fdc1e, 0x0d2a10, 0],
-  phys: ['PHYSICS x2', 'ฟิสิกส์คูณสอง', 0xf4a300, 0x1b1b3a, 0],
-  dorm: ['LAUNDRY DAY', 'วันซักผ้า', 0x2f7de0, 0xffffff, 2],
-  sugar: ['SUGAR ALLEY', 'ซอยน้ำตาล', 0xf9d0e6, 0x7c1c86, 2],
-  octo: ['OCTO BALL', 'หมึกบอล', 0xe2231a, 0xffffff, 2],
-  fern: ['FERN & FRIENDS', 'เฟิร์นกับเพื่อน', 0x12402c, 0xdff2c4, 3],
+  moon: ['MOON MILK', '', 0xcdb8ec, 0x3b1f66, 2],
+  paper: ['PAPERBOY', '', 0x0d0d0f, 0xf4f1ea, 0],
+  nine: ['TUTOR NINE', '', 0x0b3fae, 0xffe23a, 0],
+  aey: ['MATH BY KRU AEY', '', 0xd61f2c, 0xffffff, 0],
+  ton: ['BIO LAB P’TON', '', 0x0e8a4c, 0xf6ffd8, 0],
+  glow: ['GLOW DERM', '', 0xf7eef0, 0xc2447a, 3],
+  snap: ['SNAP SNAP', '', 0xffd91a, 0x111111, 0],
+  mango: ['MANGO SOON', ' ', 0xffa812, 0x7a1f06, 2],
+  noodle: ['NOODLE No.7', ' ', 0x9c1713, 0xffe9bd, 1],
+  tum: ['TUMTUM SOMTAM', '', 0x2f8f2a, 0xfff04a, 2],
+  velvet: ['VELVET DENIM', '', 0x16264f, 0xf0dcc0, 0],
+  toki: ['TOKI RAMEN', '', 0x16110f, 0xff5a36, 1],
+  hang: ['HANGANG CHICKEN', '', 0xff6a13, 0xffffff, 0],
+  sole: ['SOLE SYNDICATE', '', 0xe9e9e4, 0x101010, 0],
+  thunder: ['LITTLE THUNDER', '', 0x241033, 0xffb01f, 1],
+  bright: ['BRIGHTSIDE DENTAL', '', 0xe4f7f5, 0x0a7f86, 0],
+  eye: ['EYE TO EYE OPTIC', '', 0xffffff, 0x1a49b8, 0],
+  cloud: ['CLOUD 9 KARAOKE', '', 0x35106b, 0xff8be9, 0],
+  lolly: ['LOLLY LAB', '', 0xff5fa2, 0xffffff, 2],
+  pixel: ['PIXEL ARCADE', '', 0x07131f, 0x38f5c8, 0],
+  butter: ['BUTTER & BLOOM', '', 0xf6e2b4, 0x5b3414, 3],
+  under: ['UNDERLINE BOOKS', '', 0xefe6d2, 0xb3241c, 3],
+  pim: ['ENGLISH KRU PIM', '', 0x6d1f8f, 0xffe95e, 0],
+  octet: ['OCTET CHEMISTRY', '', 0x083b52, 0x7ff0ff, 0],
+  nail: ['NAILED!', '', 0xffc4d3, 0xa3174f, 2],
+  hair: ['HAIR HARBOUR', '', 0x1c3a3c, 0xe8f5e6, 0],
+  guitar: ['GOOD GUITAR', '', 0x4a1a0c, 0xffc65a, 1],
+  toy: ['TOY TRAFFIC', '', 0x12a5d8, 0xfff35a, 2],
+  matcha: ['MATCHA MOOD', '', 0x466b2c, 0xf5f0da, 3],
+  crispy: ['CRISPY CLOUD', '', 0xfff6e2, 0xe0701a, 2],
+  loud: ['LOUD GARDEN', '', 0x120c14, 0xff3b30, 1],
+  pailin: ['PAILIN BANK', '', 0x14328c, 0xffffff, 0],
+  orbit: ['ORBIT MOBILE', '', 0x8fdc1e, 0x0d2a10, 0],
+  phys: ['PHYSICS x2', '', 0xf4a300, 0x1b1b3a, 0],
+  dorm: ['LAUNDRY DAY', '', 0x2f7de0, 0xffffff, 2],
+  sugar: ['SUGAR ALLEY', '', 0xf9d0e6, 0x7c1c86, 2],
+  octo: ['OCTO BALL', '', 0xe2231a, 0xffffff, 2],
+  fern: ['FERN & FRIENDS', '', 0x12402c, 0xdff2c4, 3],
 }; // prettier-ignore
 export const KEYS = Object.keys(BRANDS);
 export const FOOD = ['moon', 'mango', 'noodle', 'tum', 'toki', 'hang', 'lolly', 'butter', 'matcha', 'crispy', 'sugar', 'octo'],
@@ -69,16 +69,16 @@ export function type(
   y,
   w,
   h,
-  { color = '#fff', face = 'Kanit', weight = 600, align = 'center', turn = 0, line = 0 } = {},
+  { color = '#fff', face = 'Noto Sans Devanagari', weight = 600, align = 'center', turn = 0, line = 0 } = {},
 ) {
   c.save();
   c.translate(align === 'left' ? x : x + w / 2, y + h / 2);
   c.rotate(turn);
   let px = h;
-  c.font = `${weight} ${px}px ${face}, Kanit, sans-serif`;
+  c.font = `${weight} ${px}px ${face}, Noto Sans Devanagari, sans-serif`;
   const m = c.measureText(text).width;
   if (m > w) px *= w / m;
-  c.font = `${weight} ${px}px ${face}, Kanit, sans-serif`;
+  c.font = `${weight} ${px}px ${face}, Noto Sans Devanagari, sans-serif`;
   c.textAlign = align;
   c.textBaseline = 'middle';
   if (line) {
@@ -153,7 +153,7 @@ export const ART = {
         const t = (i / 9) ** 1.7;
         dot(c, x + w * 0.5 + s * w * (0.025 + 0.4 * t), y + h * (0.61 + 0.36 * t), 1 + 4 * t, s > 0 ? '#ff3b2e' : '#fff2c8');
       }
-    type(c, 'ทางด่วนเที่ยงคืน', x + w * 0.08, y + h * 0.05, w * 0.84, h * 0.24, { color: '#fff4dc', face: 'Chonburi' });
+    type(c, '', x + w * 0.08, y + h * 0.05, w * 0.84, h * 0.24, { color: '#fff4dc', face: 'Noto Sans Devanagari' });
     type(c, 'MIDNIGHT EXPRESSWAY · IN CINEMAS THIS RAINY SEASON', x + w * 0.1, y + h * 0.28, w * 0.8, h * 0.07, { weight: 400 });
   },
   // concert: an orchid in neon
@@ -176,9 +176,9 @@ export const ART = {
     dot(c, 0, 0, h * 0.045, '#ffe66b');
     c.restore();
     type(c, 'NEON ORCHID', x + w * 0.54, y + h * 0.14, w * 0.42, h * 0.24, { color: '#ff8fe0', weight: 700 });
-    type(c, 'กล้วยไม้ไฟ · ทัวร์ทั่วกรุง', x + w * 0.54, y + h * 0.4, w * 0.42, h * 0.16, { color: '#8df4ff' });
+    type(c, ' · ', x + w * 0.54, y + h * 0.4, w * 0.42, h * 0.16, { color: '#8df4ff' });
     type(c, '2 NIGHTS · ROOFTOP STAGE', x + w * 0.54, y + h * 0.6, w * 0.42, h * 0.09, { weight: 400 });
-    type(c, '29–30 พ.ย.', x + w * 0.54, y + h * 0.72, w * 0.42, h * 0.17, { color: '#ffe66b' });
+    type(c, '29–30 ..', x + w * 0.54, y + h * 0.72, w * 0.42, h * 0.17, { color: '#ffe66b' });
   },
   // drink: a cold can and its bubbles
   fizz(c, x, y, w, h) {
@@ -200,9 +200,9 @@ export const ART = {
     fill(c, -q, h * 0.37, q * 2, h * 0.04, ['#8f979c', '#f4f6f7', '#7d858a'], 0);
     type(c, 'fizz', -q, -h * 0.13, q * 2, h * 0.24, { color: '#0b3f9c', weight: 700, turn: -0.25 });
     c.restore();
-    type(c, 'ซ่าจนฝนหยุด', x + w * 0.05, y + h * 0.14, w * 0.52, h * 0.34, { weight: 700 });
+    type(c, '', x + w * 0.05, y + h * 0.14, w * 0.52, h * 0.34, { weight: 700 });
     type(c, 'FIZZ ORANGE SODA', x + w * 0.05, y + h * 0.55, w * 0.5, h * 0.17, { color: '#ffe44a' });
-    type(c, 'เย็นเจี๊ยบ 15 บาท', x + w * 0.05, y + h * 0.76, w * 0.4, h * 0.12, { weight: 400 });
+    type(c, ' 15 ', x + w * 0.05, y + h * 0.76, w * 0.4, h * 0.12, { weight: 400 });
   },
   // cram school: a big nine and a page of sums
   exam(c, x, y, w, h) {
@@ -217,9 +217,9 @@ export const ART = {
     c.globalAlpha = 1;
     dot(c, x + w * 0.2, y + h * 0.5, h * 0.42, '#0b3fae');
     type(c, '9', x + w * 0.05, y + h * 0.1, w * 0.3, h * 0.86, { color: '#ffe23a', weight: 700 });
-    type(c, 'ติวเตอร์ไนน์', x + w * 0.4, y + h * 0.08, w * 0.56, h * 0.33, { color: '#d61f2c', weight: 700 });
-    type(c, 'สอบติดทุกคณะ', x + w * 0.4, y + h * 0.43, w * 0.56, h * 0.24, { color: '#0b2d7c' });
-    type(c, 'รุ่น 2 เหลือ 40 ที่นั่ง · ชั้น 4', x + w * 0.4, y + h * 0.72, w * 0.56, h * 0.14, { color: '#111', weight: 400 });
+    type(c, '', x + w * 0.4, y + h * 0.08, w * 0.56, h * 0.33, { color: '#d61f2c', weight: 700 });
+    type(c, '', x + w * 0.4, y + h * 0.43, w * 0.56, h * 0.24, { color: '#0b2d7c' });
+    type(c, ' 2  40  ·  4', x + w * 0.4, y + h * 0.72, w * 0.56, h * 0.14, { color: '#111', weight: 400 });
   },
   // skin care: a drop on pale silk
   drop(c, x, y, w, h) {
@@ -244,9 +244,9 @@ export const ART = {
     g.addColorStop(1, '#c2447a');
     c.fillStyle = g;
     c.fill();
-    type(c, 'ผิวใสในเจ็ดวัน', x + w * 0.05, y + h * 0.2, w * 0.54, h * 0.3, { color: '#8c1f50', face: 'Pridi' });
+    type(c, '', x + w * 0.05, y + h * 0.2, w * 0.54, h * 0.3, { color: '#8c1f50', face: 'Noto Sans Devanagari' });
     type(c, 'GLOW DERM CLINIC', x + w * 0.05, y + h * 0.56, w * 0.5, h * 0.14, { color: '#c2447a' });
-    type(c, 'ชั้น 2 · ปรึกษาฟรี', x + w * 0.05, y + h * 0.74, w * 0.36, h * 0.11, { color: '#8c1f50', weight: 400 });
+    type(c, ' 2 · ', x + w * 0.05, y + h * 0.74, w * 0.36, h * 0.11, { color: '#8c1f50', weight: 400 });
   },
   // trainers
   sole(c, x, y, w, h) {
@@ -293,9 +293,9 @@ export const ART = {
     c.ellipse(h * 0.42, -h * 0.07, h * 0.16, h * 0.05, -0.4, 0, 7);
     c.fill();
     c.restore();
-    type(c, 'ข้าวเหนียวมะม่วงมาแล้ว', x + w * 0.46, y + h * 0.14, w * 0.5, h * 0.3, { color: '#a3300a', face: 'Itim' });
+    type(c, '', x + w * 0.46, y + h * 0.14, w * 0.5, h * 0.3, { color: '#a3300a', face: 'Noto Sans Devanagari' });
     type(c, 'MANGO SOON', x + w * 0.46, y + h * 0.48, w * 0.5, h * 0.24, { color: '#1d6b2c', weight: 700 });
-    type(c, 'ทุกวัน 10.00–23.00', x + w * 0.46, y + h * 0.77, w * 0.4, h * 0.11, { color: '#7a1f06', weight: 400 });
+    type(c, ' 10.00–23.00', x + w * 0.46, y + h * 0.77, w * 0.4, h * 0.11, { color: '#7a1f06', weight: 400 });
   },
   // the sea
   sea(c, x, y, w, h) {
@@ -315,7 +315,7 @@ export const ART = {
       c.fillRect(x + w * (u - r * 0.2), y + h * 0.36, w * 0.012, h * 0.2);
     }
     path(c, [[x + w * 0.55, y + h * 0.72], [x + w * 0.74, y + h * 0.72], [x + w * 0.79, y + h * 0.62], [x + w * 0.71, y + h * 0.68], [x + w * 0.53, y + h * 0.68]], '#5b2c14'); // prettier-ignore
-    type(c, 'เกาะรออยู่', x + w * 0.36, y + h * 0.1, w * 0.44, h * 0.32, { color: '#ffffff', face: 'Itim' });
+    type(c, '', x + w * 0.36, y + h * 0.1, w * 0.44, h * 0.32, { color: '#ffffff', face: 'Noto Sans Devanagari' });
     type(c, 'THE ISLANDS CAN’T WAIT', x + w * 0.05, y + h * 0.82, w * 0.62, h * 0.12, { color: '#fff' });
   },
   // telephone company
@@ -329,9 +329,9 @@ export const ART = {
       c.stroke();
     }
     dot(c, x + w * 0.82, y + h * 0.5, h * 0.09, '#0d2a10');
-    type(c, 'เร็วทั่วจักรวาลสยาม', x + w * 0.05, y + h * 0.13, w * 0.56, h * 0.28, { color: '#0d2a10', weight: 700 });
+    type(c, '', x + w * 0.05, y + h * 0.13, w * 0.56, h * 0.28, { color: '#0d2a10', weight: 700 });
     type(c, 'ORBIT 5G', x + w * 0.05, y + h * 0.45, w * 0.44, h * 0.3, { color: '#ffffff', weight: 700 });
-    type(c, 'เน็ตไม่อั้น 199.-', x + w * 0.05, y + h * 0.78, w * 0.4, h * 0.13, { color: '#0d2a10' });
+    type(c, ' 199.-', x + w * 0.05, y + h * 0.78, w * 0.4, h * 0.13, { color: '#0d2a10' });
   },
   // cat cafe
   cat(c, x, y, w, h) {
@@ -353,8 +353,8 @@ export const ART = {
       dot(c, X + s * r * 0.4, Y - r * 0.14, r * 0.06, '#ffffff');
     }
     path(c, [[X - r * 0.1, Y + r * 0.18], [X + r * 0.1, Y + r * 0.18], [X, Y + r * 0.3]], '#c43a4a'); // prettier-ignore
-    type(c, 'แมวส้มคาเฟ่', x + w * 0.5, y + h * 0.5, w * 0.46, h * 0.28, { color: '#fff', face: 'Itim' });
-    type(c, 'ORANGE CAT CAFE · ชั้น 3', x + w * 0.5, y + h * 0.79, w * 0.46, h * 0.11, { color: '#ffe9b8', weight: 400 });
+    type(c, '', x + w * 0.5, y + h * 0.5, w * 0.46, h * 0.28, { color: '#fff', face: 'Noto Sans Devanagari' });
+    type(c, 'ORANGE CAT CAFE ·  3', x + w * 0.5, y + h * 0.79, w * 0.46, h * 0.11, { color: '#ffe9b8', weight: 400 });
   },
   // fashion: long shadows
   season(c, x, y, w, h) {
@@ -373,7 +373,7 @@ export const ART = {
       path(c, [[X + H * 0.09, Y + H * 0.16], [X + H * 0.2, Y + H * 0.36], [X + H * 0.09, Y + H * 0.45]], col); // prettier-ignore
     }
     type(c, 'VELVET DENIM', x + w * 0.04, y + h * 0.16, w * 0.54, h * 0.3, { color: '#141414', weight: 700 });
-    type(c, 'ฤดูฝนนี้ ใส่ยีนส์ลุยน้ำ', x + w * 0.04, y + h * 0.52, w * 0.54, h * 0.17, { color: '#c0341f' });
+    type(c, ' ', x + w * 0.04, y + h * 0.52, w * 0.54, h * 0.17, { color: '#c0341f' });
     type(c, 'WET SEASON COLLECTION', x + w * 0.04, y + h * 0.74, w * 0.44, h * 0.09, { color: '#141414', weight: 400 });
   },
   // old picture house: hand-painted film board
@@ -400,9 +400,9 @@ export const ART = {
     c.fillRect(X - h * 0.008, Y - h * 0.02, h * 0.016, h * 0.42);
     path(c, [[X - h * 0.17, y + h], [X - h * 0.13, Y + h * 0.22], [X - h * 0.02, Y + h * 0.18], [X + h * 0.05, y + h]], '#20130c'); // prettier-ignore
     dot(c, X - h * 0.08, Y + h * 0.11, h * 0.075, '#20130c');
-    type(c, 'ร่มแดงกลางสยาม', x + w * 0.04, y + h * 0.12, w * 0.5, h * 0.36, { color: '#ffe8a6', face: 'Chonburi' });
+    type(c, '', x + w * 0.04, y + h * 0.12, w * 0.5, h * 0.36, { color: '#ffe8a6', face: 'Noto Sans Devanagari' });
     type(c, 'THE RED UMBRELLA', x + w * 0.04, y + h * 0.54, w * 0.46, h * 0.15, { color: '#fff' });
-    type(c, 'รอบ 13.00 · 16.00 · 19.30', x + w * 0.04, y + h * 0.76, w * 0.4, h * 0.11, { color: '#ffe8a6', weight: 400 });
+    type(c, ' 13.00 · 16.00 · 19.30', x + w * 0.04, y + h * 0.76, w * 0.4, h * 0.11, { color: '#ffe8a6', weight: 400 });
   },
 };
 export const ARTS = Object.keys(ART);

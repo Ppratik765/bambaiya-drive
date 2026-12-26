@@ -33,13 +33,13 @@ export const CITY = {
       [250, 10, 51], [150, 50, 50], [50, 96, 51],
     ],
   },
-  extras: 'bangkok', // hand-made parts, a folder in js/extras/, or null
-  siam: true, // data/hero.json and hero-ground.json: the district modelled house by house
-  temples: true, // data/temples.json: where the ordinary temples stand
+  extras: 'mumbai', // hand-made parts, a folder in js/extras/, or null
+  siam: false, // Bangkok-only district disabled
+  temples: false, // Bangkok-only temples disabled
 
   // ---- what the page says ----
-  local: 'กรุงเทพมหานคร', // the city's name in its own script, and the language of that
-  lang: 'th',
+  local: 'मुंबई', // the city's name in its own script, and the language of that
+  lang: 'en',
   timeZone: 'Asia/Bangkok', // for the Now button; without it the time follows from the UTM zone
   about: 'A realistic 3D model of all of Bangkok that you fly through in the browser. About three million real building footprints with surveyed heights, real roads, canals, trains and river, hand-modelled places such as Wat Arun, the Grand Palace, neon Chinatown and Lumphini Park, and the Siam to Ploenchit district modelled building by building.',
   cover: 'load.jpg', // picture behind the loading bar
@@ -119,45 +119,22 @@ export const CITY = {
   // ---- the landmarks the page knows by name, how each looks best, and one fact ----
   // id, name, local name, east, north, look-at height, distance, turn, tilt, best hour, fact, height of the label, weather if not clear
   spots: [
-    ['wat-arun', 'Wat Arun', 'วัดอรุณ', -4519, -122, 34, 340, -120, 9, 17.4, 'The Temple of Dawn, clad in broken Chinese porcelain.', 76],
-    ['grand-palace', 'Grand Palace', 'พระบรมมหาราชวัง', -4135, 735, 14, 215, 152, 17, 15.8, 'A walled city of halls and courtyards begun in 1782, with Wat Phra Kaew inside.', 44],
-    ['wat-pho', 'Wat Pho', 'วัดโพธิ์', -4120, 180, 14, 260, 24, 26, 16.2, 'Home of the 46-metre Reclining Buddha.', 42],
-    ['golden-mount', 'Golden Mount', 'ภูเขาทอง', -2602, 1013, 34, 260, 150, 14, 7.6, 'A gilded chedi on a man-made hill.', 80, 'haze'],
-    ['yaowarat', 'Chinatown', 'เยาวราช', -2380, -460, 8, 420, 35, 24, 19.6, 'Yaowarat Road, best after dark.', 30, 'rain'],
-    ['rama-viii', 'Rama VIII Bridge', 'สะพานพระราม 8', -3680, 2700, 34, 460, 80, 10, 18.15, 'One pylon, 160 metres high, carries the whole deck.', 168],
-    ['mahanakhon', 'MahaNakhon', 'มหานคร', -255, -2331, 170, 600, -68, 6, 17.3, '314 metres, with a pixelated ribbon cut out of the glass.', 318],
-    ['baiyoke', 'Baiyoke Tower II', 'ตึกใบหยก 2', 1041, 1112, 140, 640, -35, 12, 18.35, '304 metres. The tallest building in Thailand until 2016.', 334],
-    ['siam', 'Siam', 'สยาม', 300, 150, 26, 540, -62, 13, 18.7, 'Where the two Skytrain lines cross.', 40, 'rain'],
-    ['asok', 'Asok', 'อโศก', 3255, -862, 58, 392, -31, 12, 19.2, 'Sukhumvit meets Ratchadaphisek under the Skytrain.', 60, 'rain'],
-    ['lumphini', 'Lumphini Park', 'สวนลุมพินี', 1200, -1730, 10, 1100, 160, 20, 17.2, 'Bangkok’s first public park, ringed by towers.', 30],
-    ['iconsiam', 'ICONSIAM', 'ไอคอนสยาม', -2160, -1950, 130, 760, 118, 7, 18.35, 'Riverside mall beside the 318-metre Magnolias tower.', 324],
-    ['victory', 'Victory Monument', 'อนุสาวรีย์ชัยสมรภูมิ', 806, 2260, 16, 300, 15, 22, 18.6, 'An obelisk of five bayonets in the middle of a great roundabout.', 54],
-    ['ananta', 'Ananta Samakhom', 'พระที่นั่งอนันตสมาคม', -1923, 2990, 20, 260, 200, 16, 8.2, 'A marble throne hall in Italian Renaissance style.', 58],
-    ['chatuchak', 'Chatuchak Market', 'ตลาดนัดจตุจักร', 2102, 6132, 6, 560, 10, 32, 10.5, 'A weekend market of thousands of stalls.', 20],
-    ['aphiwat', 'Krung Thep Aphiwat', 'สถานีกลางกรุงเทพอภิวัฒน์', 1160, 6570, 16, 950, 120, 20, 9, 'The city’s central railway station.', 46],
-    ['elephant', 'Elephant Building', 'ตึกช้าง', 4004, 8968, 51, 300, -43, 7, 16.5, 'Three towers joined into an elephant.', 112],
-    ['bhumibol', 'Bhumibol Bridge', 'สะพานภูมิพล', 940, -8820, 62, 1000, -150, 10, 17.2, 'Twin cable-stayed bridges over two bends of the river.', 182],
-    ['rajamangala', 'Rajamangala Stadium', 'ราชมังคลากีฬาสถาน', 9876, 1264, 16, 360, 60, 18, 18.4, 'The national football stadium, on the evening of a match.', 57],
+    ['gateway-of-india', 'Gateway of India', 'गेटवे ऑफ इंडिया', 438, -2409, 14, 240, -120, 9, 17.4, 'Basalt ceremonial arch overlooking Apollo Bunder.', 36],
+    ['csmt', 'CSMT', 'छत्रपती शिवाजी महाराज टर्मिनस', 671, -405, 22, 340, 24, 18, 17.8, 'Historic Gothic Revival railway terminus in Fort.', 58],
+    ['marine-drive', 'Marine Drive', 'मरीन ड्राइव्ह', -700, -900, 12, 420, 35, 16, 18.8, 'Curving seaside promenade along Back Bay.', 34],
   ],
-  tour: ['wat-arun', 'grand-palace', 'golden-mount', 'rama-viii', 'ananta', 'victory', 'baiyoke', 'siam', 'mahanakhon', 'iconsiam', 'bhumibol'],
+  tour: ['gateway-of-india', 'csmt', 'marine-drive'],
   // the same as in `spots`, for places that search and links know but that get no button and no label
-  more: [
-    ['shrewsbury', 'Shrewsbury International School Bangkok', 'โรงเรียนนานาชาติโชรส์เบอรี กรุงเทพ', -2354, -3854, 8, 330, -56, 33, 10, 'The riverside campus: the white buildings of 2003 and the Innovation Centre of 2021.', 40],
-  ],
+  more: [],
   // what the header says in flight: name, local name, east, north, how near one has to come
   passing: [
-    ['Pathumwan junction', 'แยกปทุมวัน', 0, 185, 90],
-    ['Siam Square', 'สยามสแควร์', 210, 20, 130],
-    ['MBK Center', 'เอ็มบีเคเซ็นเตอร์', -95, -20, 110],
-    ['Siam Paragon', 'สยามพารากอน', 460, 255, 120],
-    ['CentralWorld', 'เซ็นทรัลเวิลด์', 880, 235, 130],
-    ['Ratchaprasong', 'ราชประสงค์', 1010, 25, 90],
-    ['Ratchadamri Road', 'ถนนราชดำริ', 995, -270, 110],
-    ['Royal Bangkok Sports Club', 'ราชกรีฑาสโมสร', 720, -520, 210],
-    ['Chit Lom', 'ชิดลม', 1340, -30, 130],
-    ['Ploenchit', 'เพลินจิต', 1800, -110, 170],
-    ['Lang Suan', 'หลังสวน', 1400, -420, 170],
-    ['Pratunam', 'ประตูน้ำ', 1060, 700, 170],
-    ['Saen Saep canal', 'คลองแสนแสบ', 620, 520, 90],
+    ['Colaba', 'कुलाबा', 120, -2450, 180],
+    ['Fort', 'फोर्ट', 240, -1260, 180],
+    ['Churchgate', 'चर्चगेट', -320, -900, 180],
+    ['Marine Drive', 'मरीन ड्राइव्ह', -700, -900, 180],
+    ['Girgaon', 'गिरगाव', -820, 940, 180],
+    ['Lower Parel', 'लोअर परेल', 80, 5760, 200],
+    ['Worli', 'वरळी', -1050, 7200, 200],
+    ['Dadar', 'दादर', 980, 7430, 200],
   ],
 };

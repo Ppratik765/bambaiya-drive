@@ -95,7 +95,7 @@ const shade = (c, k) => [16, 8, 0].reduce((o, s) => o | (Math.max(0, Math.min(25
 // the board of a brand, filling x, y, w, h
 export function board(c, x, y, w, h, key) {
   const [en, th, bg, fg, face = 0] = BRANDS[key],
-    name = ['Kanit', 'Chonburi', 'Itim', 'Pridi'][face],
+    name = ['Noto Sans Devanagari', 'Noto Sans Devanagari', 'Noto Sans Devanagari', 'Noto Sans Devanagari'][face],
     mark = MARK[key] || leaf,
     kind = [...key].reduce((a, q) => a + q.charCodeAt(0), 0) % 6,
     m = h * 0.1,
@@ -149,8 +149,8 @@ export function board(c, x, y, w, h, key) {
 export function upright(c, x, y, w, h, key, text) {
   const [, th, bg, fg, face = 0] = BRANDS[key],
     mark = MARK[key] || leaf,
-    thai = /[ก-๛]/.test(text),
-    name = ['Kanit', 'Chonburi', 'Itim', 'Pridi'][face];
+    thai = /[-]/.test(text),
+    name = ['Noto Sans Devanagari', 'Noto Sans Devanagari', 'Noto Sans Devanagari', 'Noto Sans Devanagari'][face];
   fill(c, x, y, w, h, [shade(bg, 1.12), bg, shade(bg, 0.86)], 0);
   bars(c, fg, [[x, y, w, w * 0.98]]);
   mark(c, x + w / 2, y + w * 0.49, w * 0.33, bg, fg);

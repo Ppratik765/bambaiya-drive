@@ -681,7 +681,7 @@ function lanes(k) {
     });
     k.sign({
       text: 'LANE COFFEE ROASTERS',
-      th: 'โรงคั่วกาแฟ',
+      th: '',
       wall: [
         [1529.7, -205.2],
         [1528.1, -216.8],

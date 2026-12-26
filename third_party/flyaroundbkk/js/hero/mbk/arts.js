@@ -175,10 +175,10 @@ function artCentre(k) {
   for (const [x, y] of [[-70, 215], [-62, 214], [-40, 224], [-26, 233], [-15, 246]]) k.glow(x, y, 9, 0xfff0d8, 1.3, 0.27); // prettier-ignore
   const S = [lo[0], lo[1]];
   k.sign({ text: 'BACC', wall: S, t: 0.5, h: 34, w: 13, high: 5, style: 'letters', color: 0x3c4246, out: 0.9, bright: 0.4 });
-  k.sign({ text: 'BANGKOK ART AND CULTURE CENTRE', th: 'หอศิลปวัฒนธรรมแห่งกรุงเทพมหานคร', wall: S, t: 0.5, h: 7.4, w: 20, high: 2.6, style: 'letters', color: 0xfff4e0, out: 0.5 }); // prettier-ignore
+  k.sign({ text: 'BANGKOK ART AND CULTURE CENTRE', th: '', wall: S, t: 0.5, h: 7.4, w: 20, high: 2.6, style: 'letters', color: 0xfff4e0, out: 0.5 }); // prettier-ignore
   for (const [t, w, bg, text, th] of [
-    [0.2, 5, 0xd9402a, 'RIVER OF THREADS', 'สายน้ำแห่งเส้นด้าย'],
-    [0.8, 5, 0x2a5d8f, 'CITY AT 5 A.M.', 'เมืองตอนตีห้า'],
+    [0.2, 5, 0xd9402a, 'RIVER OF THREADS', ''],
+    [0.8, 5, 0x2a5d8f, 'CITY AT 5 A.M.', ''],
   ])
     // prettier-ignore
     k.sign({ text, th, wall: S, t, h: 12, w, high: 16, style: 'painted', bg, color: 0xffffff, out: 0.6 });
@@ -393,7 +393,7 @@ function stationHotel(k) {
   k.glow(...P(4.2, 23), 13, 0xffa050, 1, 40);
   k.sign({
     text: 'SKY BAR 25',
-    th: 'ดาดฟ้า ชั้น 25',
+    th: '  25',
     wall: [P(28.7, 0), P(28.7, 46)],
     h: 6.8,
     w: 6,
@@ -430,7 +430,7 @@ function small(k) {
   k.stairHut(...P(13, 27.4), 33.8, { a: F.a, L: 4 }).tank(...P(9.4, 27.6), 33.8, 1.3).pipes([P(16.6, 4), P(16.6, 24)], 33.8, { w: 0.8 }).dish(...P(11, 6), 33.8, 1.2); // prettier-ignore
   k.sign({
     text: 'KLONG BOOKS',
-    th: 'ร้านหนังสือ ริมคลอง',
+    th: ' ',
     wall: [P(6, 0), P(18, 0)],
     h: 5.2,
     w: 8,
@@ -481,5 +481,5 @@ function small(k) {
     11.5,
     { w: 1.1 },
   );
-  k.sign({ text: 'CITY MOTOR HALL', th: 'ศูนย์แสดงรถยนต์', wall: [[-132.46, 221.3], [-105.34, 216.6]], h: 9.6, w: 13, high: 1.9, style: 'letters', color: 0xffffff, out: 0.4 }); // prettier-ignore
+  k.sign({ text: 'CITY MOTOR HALL', th: '', wall: [[-132.46, 221.3], [-105.34, 216.6]], h: 9.6, w: 13, high: 1.9, style: 'letters', color: 0xffffff, out: 0.4 }); // prettier-ignore
 }

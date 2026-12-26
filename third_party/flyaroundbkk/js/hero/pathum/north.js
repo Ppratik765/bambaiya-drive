@@ -34,7 +34,7 @@ export function north(k) {
     caps: 0xf4eee0,
     over: 0.3,
   });
-  k.sign({ th: 'โรงเรียนวัดปทุมวนาราม', text: 'WAT PATHUM WANARAM SCHOOL', wall: [f.at(0, f.W), f.at(f.L, f.W)], h: 10.6, w: 17, high: 2, out: 1.7, style: 'letters', color: 0x2c4a78, bright: 0.7 }); // prettier-ignore
+  k.sign({ th: '', text: 'WAT PATHUM WANARAM SCHOOL', wall: [f.at(0, f.W), f.at(f.L, f.W)], h: 10.6, w: 17, high: 2, out: 1.7, style: 'letters', color: 0x2c4a78, bright: 0.7 }); // prettier-ignore
   f = F(1023);
   k.tower(f.all, 0, 12, 'school', { seed: 0.4, roof: { program: 'small', parapet: 0.6 } });
   // canteen wing: a long narrow block with a pale roof

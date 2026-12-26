@@ -161,7 +161,7 @@ export function near(k) {
   });
   k.sign({
     text: 'WAT MANGKON',
-    th: 'สถานีวัดมังกร',
+    th: '',
     at: [...mrt(0, -11.9), 4.45],
     face: 180 - (-0.66 * 180) / PI,
     w: 9,
@@ -191,7 +191,7 @@ export function signs(word, column) {
     art: (F, w, h) => column(F, ['華', '都', '大', '酒', '店'], 'song', 0, 0, w, h),
   });
   const p = slab(1, -13.6);
-  sign({ x: p[0], y: p[1], h: 30.5, a: Math.atan2(41.7, 21.9), w: 20, H: 5.4, style: 'open', bare: true, look: [0, 0xfff0d0, 0xff8a2a, 0xffc060], seed: 0.44, art: (F, w, h) => (word(F, 'โรงแรม', 'th', -5.2, 0, 9, h * 0.8), word(F, 'HOTEL', 'th', 5.4, 0, 9, h * 0.62)) }); // prettier-ignore
+  sign({ x: p[0], y: p[1], h: 30.5, a: Math.atan2(41.7, 21.9), w: 20, H: 5.4, style: 'open', bare: true, look: [0, 0xfff0d0, 0xff8a2a, 0xffc060], seed: 0.44, art: (F, w, h) => (word(F, '', 'th', -5.2, 0, 9, h * 0.8), word(F, 'HOTEL', 'th', 5.4, 0, 9, h * 0.62)) }); // prettier-ignore
   const q = slab(-17.7, 0.5);
   sign({ x: q[0], y: q[1], h: 25, a: Math.atan2(41.7, 21.9) - PI / 2, w: 4.6, H: 17, style: 'open', bare: true, look: [0, 0xffd860, 0xff2a16, 0xffc060], seed: 0.47, art: (F, w, h) => column(F, ['蘭', '花', '大', '旅', '社'], 'song', 0, 0, w, h) }); // prettier-ignore
   for (const [e, n, h] of [[...tower(1, 0), 74], [...mrt(0, -12), 3]]) lights.push([e, n, h, 4, 2.6, 1.2]); // prettier-ignore

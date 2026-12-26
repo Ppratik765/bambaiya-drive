@@ -252,7 +252,7 @@ export default function (k) {
   // ---- names and light ----
   k.sign({
     text: 'GAYSORN',
-    th: 'เกษร',
+    th: '',
     wall: [body[5], body[0]],
     t: 0.5,
     h: 13,

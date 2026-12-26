@@ -443,7 +443,7 @@ function atlas() {
     // letters stretched along the street, as drivers see them foreshortened
     text = (t, y, w, h, bold = 700) => {
       c.save();
-      c.font = `${bold} 60px Kanit, "Noto Sans Thai", sans-serif`;
+      c.font = `${bold} 60px Noto Sans Devanagari, "Noto Sans Devanagari", sans-serif`;
       const m = c.measureText(t).width;
       c.translate(0, y);
       c.scale(w / m, h / 60);
@@ -467,20 +467,20 @@ function atlas() {
     head(-30, 18, -Math.PI / 2, 0.62);
   });
   at(3, () => {
-    text('รถ', -86, 60, 70);
-    text('ประจำทาง', -18, 118, 62);
+    text('', -86, 60, 70);
+    text('', -18, 118, 62);
     text('BUS', 48, 92, 66);
     text('LANE', 102, 100, 52);
   });
   at(4, () => {
-    text('ลด', -58, 74, 110);
-    text('ความเร็ว', 58, 116, 110);
+    text('', -58, 74, 110);
+    text('', 58, 116, 110);
   });
   at(5, () => {
-    text('เขต', -58, 84, 110);
-    text('โรงเรียน', 58, 116, 110);
+    text('', -58, 84, 110);
+    text('', 58, 116, 110);
   });
-  at(6, () => text('หยุด', 0, 108, 190));
+  at(6, () => text('', 0, 108, 190));
   at(7, () => {
     text('40', -40, 100, 150);
     c.lineWidth = 9;

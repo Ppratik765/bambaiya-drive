@@ -37,9 +37,18 @@ export interface LandmarkManagerOptions {
   readonly manifestUrl?: string;
   readonly drawRadiusM?: number;
   readonly unloadRadiusM?: number;
-  readonly scene?: THREE.Scene;
+  readonly scene?: THREE.Object3D;
   readonly loader?: GLTFLoader;
+  /**
+   * When true (flyaroundbkk env mode), skip flyover GLBs that are already rendered
+   * as viaducts by the env engine (`jj-flyover`, `kemps-corner-flyover`).
+   */
+  readonly envMode?: boolean;
 }
+
+const ENV_MODE_SKIP_IDS = new Set<string>(['jj-flyover', 'kemps-corner-flyover']);
+const WARM_ARCHITECTURAL_EMISSIVE = new THREE.Color(0xffd79a);
+const SOFT_RESPECTFUL_EMISSIVE = new THREE.Color(0xf4e8d2);
 
 export interface LandmarkManagerStats {
   readonly manifestCount: number;
@@ -139,12 +148,15 @@ export class LandmarkManager {
   private drawRadiusM: number;
   private unloadRadiusM: number;
   private readonly loader: GLTFLoader;
+  private readonly envMode: boolean;
   private readonly loaded = new Map<string, THREE.Object3D>();
+  private readonly loadedRespectful = new Map<string, boolean>();
   private readonly loading = new Set<string>();
   private readonly failed = new Set<string>();
   private entries: LandmarkManifestEntry[] = [];
   private colliders: LandmarkColliderBox[] = [];
   private manifestPromise: Promise<LandmarkManifest | null> | null = null;
+  private nightFactor = 0;
   private disposed = false;
 
   constructor(options: LandmarkManagerOptions = {}) {
@@ -153,6 +165,7 @@ export class LandmarkManager {
     this.manifestUrl = options.manifestUrl ?? '/models/landmarks/manifest.json';
     this.drawRadiusM = options.drawRadiusM ?? 2200;
     this.unloadRadiusM = options.unloadRadiusM ?? this.drawRadiusM + 450;
+    this.envMode = options.envMode ?? false;
 
     if (options.loader) {
       this.loader = options.loader;
@@ -174,7 +187,7 @@ export class LandmarkManager {
       return null;
     }
     if (customManifest) {
-      this.entries = [...customManifest.landmarks];
+      this.entries = this.filterEntries(customManifest.landmarks);
       this.colliders = buildLandmarkColliderBoxes(this.entries);
       return customManifest;
     }
@@ -195,7 +208,7 @@ export class LandmarkManager {
         if (this.disposed) {
           return null;
         }
-        this.entries = [...(landmarks as readonly LandmarkManifestEntry[])];
+        this.entries = this.filterEntries(landmarks as readonly LandmarkManifestEntry[]);
         this.colliders = buildLandmarkColliderBoxes(this.entries);
         return json as LandmarkManifest;
       } catch {
@@ -203,6 +216,58 @@ export class LandmarkManager {
       }
     })();
     return this.manifestPromise;
+  }
+
+  private filterEntries(landmarks: readonly LandmarkManifestEntry[]): LandmarkManifestEntry[] {
+    if (!this.envMode) {
+      return [...landmarks];
+    }
+    return landmarks.filter((entry) => !ENV_MODE_SKIP_IDS.has(entry.id));
+  }
+
+  /**
+   * Adjusts subtle dusk/night architectural emissive illumination for loaded landmarks.
+   * Respectful sites (`respectful_no_jokes: true`, e.g. Haji Ali Dargah) stay soft and understated.
+   */
+  setNightFactor(factor: number): void {
+    const clamped = Math.max(0, Math.min(1, factor));
+    this.nightFactor = clamped;
+    for (const [id, root] of this.loaded) {
+      this.applyNightFactorToRoot(root, this.loadedRespectful.get(id) === true, clamped);
+    }
+  }
+
+  private applyNightFactorToRoot(root: THREE.Object3D, respectful: boolean, factor: number): void {
+    const tint = respectful ? SOFT_RESPECTFUL_EMISSIVE : WARM_ARCHITECTURAL_EMISSIVE;
+    const boost = respectful ? 0.08 * factor : 0.28 * factor;
+    root.traverse((obj) => {
+      const mesh = obj as THREE.Mesh;
+      if (!mesh.isMesh) {
+        return;
+      }
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const mat of mats) {
+        const std = mat as THREE.MeshStandardMaterial;
+        if (!std || !('emissive' in std)) {
+          continue;
+        }
+        const ud = std.userData as {
+          baseEmissive?: THREE.Color;
+          baseEmissiveIntensity?: number;
+        };
+        if (!ud.baseEmissive) {
+          ud.baseEmissive = std.emissive.clone();
+          ud.baseEmissiveIntensity = std.emissiveIntensity ?? 1;
+        }
+        if (factor <= 0.001) {
+          std.emissive.copy(ud.baseEmissive);
+          std.emissiveIntensity = ud.baseEmissiveIntensity ?? 1;
+        } else {
+          std.emissive.copy(ud.baseEmissive).lerp(tint, Math.min(1, factor));
+          std.emissiveIntensity = (ud.baseEmissiveIntensity ?? 0) + boost;
+        }
+      }
+    });
   }
 
   setDrawRadius(drawRadiusM: number): void {
@@ -248,6 +313,7 @@ export class LandmarkManager {
           this.group.remove(existing);
           disposeObjectSubtree(existing);
           this.loaded.delete(entry.id);
+          this.loadedRespectful.delete(entry.id);
         }
         continue;
       }
@@ -275,6 +341,10 @@ export class LandmarkManager {
         tagLandmarkMeshesForward(root);
         this.group.add(root);
         this.loaded.set(entry.id, root);
+        this.loadedRespectful.set(entry.id, entry.respectful_no_jokes);
+        if (this.nightFactor > 0.001) {
+          this.applyNightFactorToRoot(root, entry.respectful_no_jokes, this.nightFactor);
+        }
       },
       undefined,
       () => {
@@ -294,6 +364,7 @@ export class LandmarkManager {
       disposeObjectSubtree(obj);
     }
     this.loaded.clear();
+    this.loadedRespectful.clear();
     this.loading.clear();
     this.failed.clear();
     this.entries = [];

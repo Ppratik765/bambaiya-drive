@@ -102,7 +102,7 @@ function body(k) {
   // the name of the station on the long sides and over the road
   for (const s of sides) {
     const wall = s > 0 ? [S(48, 11), S(-48, 11)] : [S(-48, -11), S(48, -11)];
-    k.sign({ th: 'อโศก', text: 'ASOK  E4', wall, t: 0.5, h: 11.6, w: 11, high: 1.7, bg: 0x1c5a34, color: 0xffffff, bright: 1.1 });
+    k.sign({ th: '', text: 'ASOK  E4', wall, t: 0.5, h: 11.6, w: 11, high: 1.7, bg: 0x1c5a34, color: 0xffffff, bright: 1.1 });
     for (const [t, seed] of [[0.14, 0.2], [0.84, 0.6]]) k.screen({ wall, t, h: 8.6, w: 15, high: 3.6, power: 0.9, seed: seed + s * 0.1, frame: false }); // prettier-ignore
     k.board({
       wall: s > 0 ? [S(75, 11.6), S(49, 11.6)] : [S(49, -11.6), S(75, -11.6)],
@@ -147,8 +147,8 @@ function platforms(k) {
       for (const u of [-44, 0, 44]) b.at(...S(u, s * 6.6), S.a, 23.2).ink(0x101416, clean).box(0, 0, 0, 2.6, 0.7, 0.2).ink(0xffa030, led).box(-0.3, 0.2, 0, 1.7, 0.12, 0.24).box(-0.3, 0.42, 0, 1.2, 0.12, 0.24); // prettier-ignore
     });
     for (const u of [-56, -18, 18, 56]) {
-      k.sign({ th: 'อโศก', text: 'Asok', wall: wall(u - 3, u + 3), h: PLAT + 0.55, w: 3.6, high: 1.1, bg: 0xf4f4f0, color: 0x1c5a34, out: -0.25, bright: 1.1 }); // prettier-ignore
-      k.sign({ th: 'อโศก', text: 'Asok', wall: s > 0 ? [S(u - 3, 10.8), S(u + 3, 10.8)] : [S(u + 3, -10.8), S(u - 3, -10.8)], h: PLAT + 1.5, w: 3.2, high: 1, bg: 0x1c5a34, color: 0xffffff, bright: 1.2 }); // prettier-ignore
+      k.sign({ th: '', text: 'Asok', wall: wall(u - 3, u + 3), h: PLAT + 0.55, w: 3.6, high: 1.1, bg: 0xf4f4f0, color: 0x1c5a34, out: -0.25, bright: 1.1 }); // prettier-ignore
+      k.sign({ th: '', text: 'Asok', wall: s > 0 ? [S(u - 3, 10.8), S(u + 3, 10.8)] : [S(u + 3, -10.8), S(u - 3, -10.8)], h: PLAT + 1.5, w: 3.2, high: 1, bg: 0x1c5a34, color: 0xffffff, bright: 1.2 }); // prettier-ignore
     }
     for (let i = 0; i < 70; i++) {
       // people wait in twos and threes where the doors will be
@@ -204,9 +204,9 @@ function walkways(k) {
   // signs hung in the walkway: which way to what
   const guide = (text, th, x, y, face) => k.sign({ text, th, at: [x, y, H + 2.55], face, w: 4.6, high: 0.62, bg: 0x20262a, color: 0xffffff, bright: 1.1 }); // prettier-ignore
   const [gx, gy] = S(52, 0);
-  guide('EXCHANGE TOWER   INTERCHANGE 21', 'ทางออก 3  4', gx, gy, 305);
-  guide('TERMINAL 21   SOI 19', 'ทางออก 1', ...S(-52, 0), 125);
-  guide('MRT SUKHUMVIT', 'รถไฟฟ้าใต้ดิน', ...S(44, 14), 215);
+  guide('EXCHANGE TOWER   INTERCHANGE 21', ' 3  4', gx, gy, 305);
+  guide('TERMINAL 21   SOI 19', ' 1', ...S(-52, 0), 125);
+  guide('MRT SUKHUMVIT', '', ...S(44, 14), 215);
 }
 // ---- the entrances of the underground railway ----
 function under(k) {
@@ -233,8 +233,8 @@ function under(k) {
       b.ink(0x1d3f8f, clean);
       b.at(...f(-7.6, 2.8), a, 0).box(0, 0, 0, 0.18, 5.2, 0.18);
     });
-    k.sign({ text: 'MRT  ' + number, th: 'สุขุมวิท', at: [...f(-7.6, 2.8), 4], a: a - Math.PI / 2, w: 2.2, high: 1.3, bg: 0x1d3f8f, color: 0xffffff, bright: 1.3 }); // prettier-ignore
-    k.sign({ text: 'SUKHUMVIT  EXIT ' + number, th: 'สุขุมวิท ทางออก ' + number, at: [...f(-5.5, 0), 2.7], a: a - Math.PI / 2, w: 4.2, high: 0.56, bg: 0x1d3f8f, color: 0xffd84a, bright: 1.2 }); // prettier-ignore
+    k.sign({ text: 'MRT  ' + number, th: '', at: [...f(-7.6, 2.8), 4], a: a - Math.PI / 2, w: 2.2, high: 1.3, bg: 0x1d3f8f, color: 0xffffff, bright: 1.3 }); // prettier-ignore
+    k.sign({ text: 'SUKHUMVIT  EXIT ' + number, th: '  ' + number, at: [...f(-5.5, 0), 2.7], a: a - Math.PI / 2, w: 4.2, high: 0.56, bg: 0x1d3f8f, color: 0xffd84a, bright: 1.2 }); // prettier-ignore
     k.glow(...f(-6, 0), 7, 0xeaf3ff, 2.4);
     k.glow(...f(1, 0), 6, 0xeaf3ff, 1.6, 0.5);
     const r = U.rnd(x);
@@ -251,7 +251,7 @@ function under(k) {
     slab(b, L, HALL - 1.3, HALL - 0.9);
   });
   stairs(k, [3297, -826.6], [3284, -824], 0.2, HALL, 3, { roof: false });
-  k.sign({ text: 'MRT  BTS', th: 'รถไฟฟ้า สุขุมวิท อโศก', wall: [L[6], L[7]], h: 12, w: 7, high: 1.4, bg: 0x1d3f8f, color: 0xffffff, bright: 1.2 }); // prettier-ignore
-  k.sign({ text: 'SUKHUMVIT  EXIT 3', th: 'สุขุมวิท ทางออก 3', wall: [L[5], L[6]], t: 0.5, h: 5, w: 6, high: 0.8, bg: 0x1d3f8f, color: 0xffd84a, bright: 1.2 }); // prettier-ignore
+  k.sign({ text: 'MRT  BTS', th: '  ', wall: [L[6], L[7]], h: 12, w: 7, high: 1.4, bg: 0x1d3f8f, color: 0xffffff, bright: 1.2 }); // prettier-ignore
+  k.sign({ text: 'SUKHUMVIT  EXIT 3', th: '  3', wall: [L[5], L[6]], t: 0.5, h: 5, w: 6, high: 0.8, bg: 0x1d3f8f, color: 0xffd84a, bright: 1.2 }); // prettier-ignore
   k.glow(3290, -827, 9, 0xf2f6ff, 2.2);
 }

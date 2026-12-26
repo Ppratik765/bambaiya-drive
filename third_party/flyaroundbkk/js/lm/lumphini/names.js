@@ -37,8 +37,8 @@ export async function names() {
   g.fillStyle = '#fff';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.font = '700 92px Sarabun, "Noto Sans Thai", sans-serif';
-  g.fillText('สวนลุมพินี', 512, 62);
+  g.font = '700 92px Sarabun, "Noto Sans Devanagari", sans-serif';
+  g.fillText('', 512, 62);
   g.font = '700 58px Sarabun, Georgia, serif';
   g.letterSpacing = '10px';
   g.fillText('LUMPHINI PARK', 512, 146);

@@ -82,7 +82,7 @@ function authority(k) {
     k.duct([f(5, 12), f(5, 36), f(30, 38)], 78.5, { w: 1 });
     P.forEach((p, i) => i % 2 || k.beacon(...p, 80.4));
     k.sign({
-      text: 'การไฟฟ้านครหลวง',
+      text: '',
       wall: [f(0, 0), f(45, 0)],
       t: 0.5,
       h: 74,

@@ -137,9 +137,9 @@ function flagships(k, S) {
     for (let q = 0; q < 2; q++) k.glow(...F.at(L * (0.27 + 0.46 * q), 2.2), 5.6, [0xffe0b0, 0xf2f2ff][i % 2], 1.7, 0.2);
   });
   // small signs of what else is inside, on the stone above the shops
-  k.sign({ text: 'FOOD HALL', th: 'ฟู้ดฮอลล์', wall: [S.at(0), S.at(S.L)], t: 0.6, h: 14, w: 6.4, high: 1.6, style: 'letters', color: 0xffe9c0, out: 0.2 }); // prettier-ignore
-  k.sign({ text: 'CINEMAS', th: 'โรงภาพยนตร์', wall: [S.at(0), S.at(S.L)], t: 0.72, h: 14, w: 7, high: 1.6, style: 'letters', color: 0xff6a50, out: 0.2 }); // prettier-ignore
-  k.sign({ text: 'AQUARIUM', th: 'พิพิธภัณฑ์สัตว์น้ำ', wall: [S.at(0), S.at(S.L)], t: 0.85, h: 14, w: 7.4, high: 1.6, style: 'letters', color: 0x7fe0ff, out: 0.2 }); // prettier-ignore
+  k.sign({ text: 'FOOD HALL', th: '', wall: [S.at(0), S.at(S.L)], t: 0.6, h: 14, w: 6.4, high: 1.6, style: 'letters', color: 0xffe9c0, out: 0.2 }); // prettier-ignore
+  k.sign({ text: 'CINEMAS', th: '', wall: [S.at(0), S.at(S.L)], t: 0.72, h: 14, w: 7, high: 1.6, style: 'letters', color: 0xff6a50, out: 0.2 }); // prettier-ignore
+  k.sign({ text: 'AQUARIUM', th: '', wall: [S.at(0), S.at(S.L)], t: 0.85, h: 14, w: 7.4, high: 1.6, style: 'letters', color: 0x7fe0ff, out: 0.2 }); // prettier-ignore
 }
 // round window and its rim, standing upright on the wall (the wall runs along x, the front looks to +z)
 const ROUND = Array.from({ length: 21 }, (_, i) => [Math.cos((i / 20) * 2 * PI), Math.sin((i / 20) * 2 * PI)]);
