@@ -59,7 +59,7 @@ vec3 sampleSeaReflection(vec3 dir, vec3 horizonCol, vec3 zenithCol) {
     float invPi = 0.31830989;
     float u = atan(dir.z, dir.x) * invTwoPi + 0.5;
     float v = asin(clamp(dir.y, -1.0, 1.0)) * invPi + 0.5;
-    res = texture(uEnvProbe, vec2(u, v)).rgb;
+    res = textureLod(uEnvProbe, vec2(u, v), 0.0).rgb;
   }
   return res;
 }
@@ -220,6 +220,7 @@ export function createPbrSeaMaterial(
   });
   mat.name = 'm7r-pbr-sea';
   mat.userData.m7rPass = M7R_PASS_FORWARD_TRANSPARENT;
+  mat.userData.m7rGbuffer = false;
   return mat;
 }
 

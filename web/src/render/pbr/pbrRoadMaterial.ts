@@ -311,6 +311,7 @@ export function createPbrRoadDeferredMaterial(
   });
   mat.name = `m7r-pbr-road-deferred-${surface}`;
   mat.userData.m7rPass = M7R_PASS_GBUFFER;
+  mat.userData.m7rGbuffer = true;
   return mat;
 }
 
@@ -333,6 +334,7 @@ export function createPbrRoadForwardMaterial(
   });
   mat.name = `m7r-pbr-road-forward-${surface}`;
   mat.userData.m7rPass = M7R_PASS_GBUFFER;
+  mat.userData.m7rGbuffer = false;
   mat.customProgramCacheKey = () => `m7r-pbr-road-fwd-${surface}`;
   const preamble = buildForwardRoadFragPreamble(surface);
   mat.onBeforeCompile = (shader) => {

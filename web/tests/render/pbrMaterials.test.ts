@@ -217,7 +217,11 @@ describe('pbrCommon GLSL contract & material factory', () => {
     expect(defGround.userData.m7rPass).toBe(M7R_PASS_GBUFFER);
     expect(defRoad.userData.m7rPass).toBe(M7R_PASS_GBUFFER);
     expect(defBldg.userData.m7rPass).toBe(M7R_PASS_GBUFFER);
+    expect(defGround.userData.m7rGbuffer).toBe(true);
+    expect(defRoad.userData.m7rGbuffer).toBe(true);
+    expect(defBldg.userData.m7rGbuffer).toBe(true);
     expect(sea.userData.m7rPass).toBe(M7R_PASS_FORWARD_TRANSPARENT);
+    expect(sea.userData.m7rGbuffer).toBe(false);
 
     // Sync uniforms in place
     const prevVp = new THREE.Matrix4().makeTranslation(1, 2, 3);
@@ -265,6 +269,9 @@ describe('pbrCommon GLSL contract & material factory', () => {
     expect(fwdGround).toBeInstanceOf(THREE.MeshStandardMaterial);
     expect(fwdRoad).toBeInstanceOf(THREE.MeshStandardMaterial);
     expect(fwdBldg).toBeInstanceOf(THREE.MeshStandardMaterial);
+    expect(fwdGround.userData.m7rGbuffer).toBe(false);
+    expect(fwdRoad.userData.m7rGbuffer).toBe(false);
+    expect(fwdBldg.userData.m7rGbuffer).toBe(false);
 
     factory.dispose();
     factory.dispose();
@@ -511,6 +518,7 @@ describe('PBR texture-array headless WebGL2 MRT & forward compilation', () => {
             text.includes('SHADER') ||
             text.includes('GL_') ||
             text.includes('X4000') ||
+            text.includes('X3595') ||
             text.includes('Program Info Log')
           ) {
             errors.push(`console(${msg.type()}): ${text}`);

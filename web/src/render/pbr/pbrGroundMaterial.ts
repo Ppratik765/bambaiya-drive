@@ -84,6 +84,8 @@ void sampleGroundLayer(
   float layerIdx,
   vec3 worldPos,
   vec3 worldN,
+  vec3 dpdxPos,
+  vec3 dpdyPos,
   float scale,
   float slopeTriplanar,
   out vec3 outAlbedo,
@@ -91,8 +93,8 @@ void sampleGroundLayer(
   out vec4 outOrmh
 ) {
   vec2 uv = worldPos.xz * scale;
-  vec2 dpdx = clamp(dFdx(uv), vec2(-0.18), vec2(0.18));
-  vec2 dpdy = clamp(dFdy(uv), vec2(-0.18), vec2(0.18));
+  vec2 dpdx = clamp(dpdxPos.xz * scale, vec2(-0.18), vec2(0.18));
+  vec2 dpdy = clamp(dpdyPos.xz * scale, vec2(-0.18), vec2(0.18));
 
   vec3 hexAlb = sampleArrayHexAntiTile(uSurfaceAlbedo, uv, layerIdx, dpdx, dpdy).rgb;
   vec3 hexNrmMap = sampleArrayHexAntiTile(uSurfaceNormal, uv, layerIdx, dpdx, dpdy).xyz;
@@ -109,6 +111,8 @@ void sampleGroundLayer(
       uSurfaceOrmh,
       worldPos,
       worldN,
+      dpdxPos,
+      dpdyPos,
       scale,
       layerIdx,
       triAlb,
@@ -126,6 +130,9 @@ void sampleGroundLayer(
 }
 
 void main() {
+  vec3 posDx = dFdx(vWorldPos);
+  vec3 posDy = dFdy(vWorldPos);
+  vec3 macroSample = texture(uMacroMap, vMacroUv).rgb;
   vec3 geomN = normalize(vWorldNormal);
   float slopeTriplanar = 1.0 - smoothstep(0.58, 0.84, abs(geomN.y));
   float tNoiseFine = pbrValueNoise(vWorldPos.xz * 0.24);
@@ -135,7 +142,7 @@ void main() {
   bool hasBaked = (vBaseAo > 0.05) || (vGroundClass > 0.5) || (vShoreDist > 0.05);
   float baseAo = hasBaked ? clamp(vBaseAo, 0.35, 1.0) : 1.0;
 
-  vec3 macroCol = (uHasMacroMap > 0.5) ? texture(uMacroMap, vMacroUv).rgb : vec3(0.55, 0.52, 0.47);
+  vec3 macroCol = (uHasMacroMap > 0.5) ? macroSample : vec3(0.55, 0.52, 0.47);
   vec3 outAlb = vec3(0.0);
   vec3 outNrm = geomN;
   vec4 outOrmh = vec4(1.0, 0.92, 0.02, 0.5);
@@ -155,11 +162,11 @@ void main() {
 
     vec3 aBuilt, nBuilt, aGrass, nGrass, aSand, nSand, aPaved, nPaved, aDirt, nDirt;
     vec4 oBuilt, oGrass, oSand, oPaved, oDirt;
-    sampleGroundLayer(0.0, vWorldPos, geomN, 0.085, slopeTriplanar, aBuilt, nBuilt, oBuilt);
-    sampleGroundLayer(grassIdx, vWorldPos, geomN, 0.11, slopeTriplanar, aGrass, nGrass, oGrass);
-    sampleGroundLayer(sandIdx, vWorldPos, geomN, 0.095, slopeTriplanar, aSand, nSand, oSand);
-    sampleGroundLayer(5.0, vWorldPos, geomN, 0.14, slopeTriplanar, aPaved, nPaved, oPaved);
-    sampleGroundLayer(dirtIdx, vWorldPos, geomN, 0.10, slopeTriplanar, aDirt, nDirt, oDirt);
+    sampleGroundLayer(0.0, vWorldPos, geomN, posDx, posDy, 0.085, slopeTriplanar, aBuilt, nBuilt, oBuilt);
+    sampleGroundLayer(grassIdx, vWorldPos, geomN, posDx, posDy, 0.11, slopeTriplanar, aGrass, nGrass, oGrass);
+    sampleGroundLayer(sandIdx, vWorldPos, geomN, posDx, posDy, 0.095, slopeTriplanar, aSand, nSand, oSand);
+    sampleGroundLayer(5.0, vWorldPos, geomN, posDx, posDy, 0.14, slopeTriplanar, aPaved, nPaved, oPaved);
+    sampleGroundLayer(dirtIdx, vWorldPos, geomN, posDx, posDy, 0.10, slopeTriplanar, aDirt, nDirt, oDirt);
 
     float wGrass = clamp(vGroundBlend.x, 0.0, 1.0);
     float wSand = clamp(vGroundBlend.y, 0.0, 1.0);
@@ -190,7 +197,7 @@ void main() {
     if (wetShore > 0.01) {
       vec3 aWetSand, nWetSand;
       vec4 oWetSand;
-      sampleGroundLayer(4.0, vWorldPos, geomN, 0.095, slopeTriplanar, aWetSand, nWetSand, oWetSand);
+      sampleGroundLayer(4.0, vWorldPos, geomN, posDx, posDy, 0.095, slopeTriplanar, aWetSand, nWetSand, oWetSand);
       outAlb = mix(outAlb, aWetSand * 0.78, wetShore * 0.85);
       outNrm = normalize(mix(outNrm, nWetSand, wetShore * 0.75));
       outOrmh = mix(outOrmh, oWetSand, wetShore * 0.85);
@@ -205,7 +212,7 @@ void main() {
     outAlb = mix(outAlb, outAlb * vec3(0.86, 1.06, 0.82), grassFactor * 0.35);
     porosity = mix(0.75, 0.52, grassFactor);
   } else {
-    sampleGroundLayer(0.0, vWorldPos, geomN, 0.085, slopeTriplanar, outAlb, outNrm, outOrmh);
+    sampleGroundLayer(0.0, vWorldPos, geomN, posDx, posDy, 0.085, slopeTriplanar, outAlb, outNrm, outOrmh);
     if (uHasMacroMap > 0.5) {
       outAlb = mix(outAlb, macroCol, 0.52);
     }
@@ -372,6 +379,7 @@ export function createPbrGroundDeferredMaterial(
   });
   mat.name = macroTexture ? 'm7r-pbr-ground-deferred-mapped' : 'm7r-pbr-ground-deferred-plain';
   mat.userData.m7rPass = M7R_PASS_GBUFFER;
+  mat.userData.m7rGbuffer = true;
   return mat;
 }
 
@@ -397,6 +405,7 @@ export function createPbrGroundForwardMaterial(
   });
   mat.name = hasMacro ? 'm7r-pbr-ground-forward-mapped' : 'm7r-pbr-ground-forward-plain';
   mat.userData.m7rPass = M7R_PASS_GBUFFER;
+  mat.userData.m7rGbuffer = false;
   const cacheKey = hasMacro ? 'm7r-pbr-ground-fwd-mapped' : 'm7r-pbr-ground-fwd-plain';
   mat.customProgramCacheKey = () => cacheKey;
   mat.onBeforeCompile = (shader) => {
