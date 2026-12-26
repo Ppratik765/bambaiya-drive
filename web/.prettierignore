@@ -3,5 +3,6 @@ node_modules/
 pnpm-lock.yaml
 public/world/
 public/world-fixture/
+public/env/
 tests/fixtures/routes/
 src/game/creditsData.generated.ts
