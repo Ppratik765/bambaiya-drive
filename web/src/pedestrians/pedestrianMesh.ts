@@ -1,14 +1,13 @@
 import * as THREE from 'three';
 
+/**
+ * 4 consolidated South Mumbai pedestrian silhouette archetypes (<= 4 instanced draw calls).
+ */
 export const PEDESTRIAN_VARIANT_NAMES: readonly string[] = [
   'kurta-pyjama',
   'saree',
-  'shirt-trousers',
-  'jeans-tshirt',
-  'school-uniform',
-  'office-wear',
-  'vendor-basket',
-  'cap-dupatta',
+  'commuter',
+  'vendor-school',
 ];
 
 export interface PedestrianMeshBundle {
@@ -16,6 +15,7 @@ export interface PedestrianMeshBundle {
   readonly meshes: readonly THREE.InstancedMesh[];
   readonly material: THREE.ShaderMaterial;
   readonly maxPerVariant: number;
+  readonly instancedDrawCallCount: number;
   dispose(): void;
 }
 
@@ -78,6 +78,15 @@ void main() {
 const PED_FRAGMENT_SHADER = /* glsl */ `
 uniform float uFadeStartM;
 uniform float uFadeEndM;
+uniform vec3 uSunDir;
+uniform vec3 uSunCol;
+uniform vec3 uSkyCol;
+uniform vec3 uGndCol;
+uniform float uNight;
+uniform float uWet;
+uniform float uFlash;
+uniform vec3 uFogColor;
+uniform float uFogDensity;
 
 varying vec3 vColor;
 varying vec3 vNormal;
@@ -88,9 +97,19 @@ void main() {
   if (alpha < 0.04) {
     discard;
   }
-  vec3 lightDir = normalize(vec3(0.45, 0.85, 0.35));
-  float diff = max(0.32, dot(normalize(vNormal), lightDir));
-  gl_FragColor = vec4(vColor * (0.48 + 0.62 * diff), alpha);
+  vec3 N = normalize(vNormal);
+  float nl = max(dot(N, normalize(uSunDir)), 0.0);
+  vec3 amb = mix(uGndCol, uSkyCol, N.y * 0.5 + 0.5);
+  vec3 litCol = vColor * (amb * 0.92 + uSunCol * nl * 0.72);
+  // Warm street-lamp fill after dark so figures read cleanly without crushing to black
+  litCol += vColor * vec3(1.0, 0.72, 0.42) * (0.28 * uNight);
+  // Subtle damp cloth darkening + cool-blue sheen under monsoon rain/flash
+  litCol *= (1.0 - 0.14 * uWet);
+  litCol += vec3(0.66, 0.76, 1.0) * uFlash * (0.24 + 0.18 * max(N.y, 0.0));
+  // Distance aerial haze fog tint
+  float fogAmt = 1.0 - exp(-vCamDist * uFogDensity);
+  litCol = mix(litCol, uFogColor, clamp(fogAmt, 0.0, 0.72));
+  gl_FragColor = vec4(litCol, alpha);
 }
 `;
 
@@ -105,29 +124,17 @@ interface PedPartBox {
 }
 
 function buildVariantGeometry(variantIdx: number): THREE.BufferGeometry {
-  const heightScale =
-    variantIdx === 4
-      ? 0.82 // school uniform (younger/smaller)
-      : variantIdx === 1
-        ? 0.96
-        : variantIdx === 5
-          ? 1.03
-          : variantIdx === 6
-            ? 0.97
-            : 1.0;
+  const heightScale = variantIdx === 1 ? 0.96 : variantIdx === 3 ? 0.95 : 1.0;
 
-  const isSaree = variantIdx === 1;
   const isKurta = variantIdx === 0;
-  const isVendor = variantIdx === 6;
-  const hasCapDupatta = variantIdx === 7;
-  const hasBag = variantIdx === 4 || variantIdx === 5;
+  const isSaree = variantIdx === 1;
+  const isVendorOrSchool = variantIdx === 3;
 
-  const torsoW = variantIdx === 5 ? 0.34 : isSaree ? 0.32 : 0.3;
+  const torsoW = variantIdx === 2 ? 0.33 : isSaree ? 0.32 : 0.3;
   const torsoH = (isKurta ? 0.78 : isSaree ? 0.66 : 0.62) * heightScale;
   const torsoY = (isKurta ? 0.96 : 1.04) * heightScale;
 
   const boxes: PedPartBox[] = [
-    // Legs (or draped lower saree skirt silhouette)
     isSaree
       ? { w: 0.3, h: 0.7 * heightScale, d: 0.22, x: 0, y: 0.35 * heightScale, z: 0, partKind: 1 }
       : {
@@ -152,9 +159,7 @@ function buildVariantGeometry(variantIdx: number): THREE.BufferGeometry {
             partKind: 0,
           },
         ]),
-    // Torso
     { w: torsoW, h: torsoH, d: 0.19, x: 0, y: torsoY, z: 0, partKind: 1 },
-    // Articulated left & right arms
     {
       w: 0.09,
       h: 0.52 * heightScale,
@@ -173,52 +178,30 @@ function buildVariantGeometry(variantIdx: number): THREE.BufferGeometry {
       z: 0,
       partKind: 2,
     },
-    // Head
     { w: 0.21, h: 0.23 * heightScale, d: 0.21, x: 0, y: 1.5 * heightScale, z: 0, partKind: 3 },
   ];
 
-  // Variant-specific Mumbai silhouette accessories
-  if (isVendor) {
-    // Woven basket balanced neatly on head
+  if (variantIdx === 2) {
+    // Office satchel / commuter bag
     boxes.push({
-      w: 0.44,
-      h: 0.18,
-      d: 0.44,
-      x: 0,
-      y: 1.7 * heightScale,
-      z: 0,
-      partKind: 4,
-    });
-  }
-  if (hasBag) {
-    // Backpack / office satchel
-    boxes.push({
-      w: 0.24,
-      h: 0.32 * heightScale,
-      d: 0.12,
+      w: 0.22,
+      h: 0.28 * heightScale,
+      d: 0.11,
       x: 0,
       y: 1.08 * heightScale,
-      z: -0.15,
+      z: -0.14,
       partKind: 4,
     });
   }
-  if (hasCapDupatta) {
-    // Cap / draped scarf silhouette
+
+  if (isVendorOrSchool) {
+    // Woven vendor basket balanced cleanly on head
     boxes.push({
-      w: 0.25,
-      h: 0.08,
-      d: 0.27,
+      w: 0.42,
+      h: 0.16,
+      d: 0.42,
       x: 0,
-      y: 1.63 * heightScale,
-      z: 0.02,
-      partKind: 4,
-    });
-    boxes.push({
-      w: 0.34,
-      h: 0.08,
-      d: 0.22,
-      x: 0,
-      y: 1.33 * heightScale,
+      y: 1.69 * heightScale,
       z: 0,
       partKind: 4,
     });
@@ -270,11 +253,12 @@ export const MUMBAI_ATTIRE_PALETTE: readonly number[] = [
 ];
 
 /**
- * Create 8 instanced Mumbai pedestrian silhouette meshes sharing 1 vertex-animated
- * ShaderMaterial (opposite-phase arm/leg walk swing + distance fade). Max 8 draw calls.
+ * Create 4 instanced Mumbai pedestrian silhouette meshes sharing 1 vertex-animated
+ * ShaderMaterial (opposite-phase arm/leg walk swing + engine-synced lighting + distance haze).
+ * Strictly <= 4 instanced draw calls across all presets.
  */
 export function createPedestrianInstancedMeshes(totalMaxCount = 240): PedestrianMeshBundle {
-  const variantCount = PEDESTRIAN_VARIANT_NAMES.length; // 8
+  const variantCount = PEDESTRIAN_VARIANT_NAMES.length; // 4
   const maxPerVariant = Math.ceil(totalMaxCount / variantCount);
   const group = new THREE.Group();
   group.name = 'bambaiya-pedestrians';
@@ -288,6 +272,15 @@ export function createPedestrianInstancedMeshes(totalMaxCount = 240): Pedestrian
       uTime: { value: 0 },
       uFadeStartM: { value: 160 },
       uFadeEndM: { value: 230 },
+      uSunDir: { value: new THREE.Vector3(0.45, 0.85, 0.35).normalize() },
+      uSunCol: { value: new THREE.Vector3(0.85, 0.82, 0.78) },
+      uSkyCol: { value: new THREE.Vector3(0.55, 0.62, 0.72) },
+      uGndCol: { value: new THREE.Vector3(0.32, 0.3, 0.28) },
+      uNight: { value: 0 },
+      uWet: { value: 0 },
+      uFlash: { value: 0 },
+      uFogColor: { value: new THREE.Vector3(0.58, 0.64, 0.72) },
+      uFogDensity: { value: 0.0012 },
     },
   });
   material.userData.m7rPass = 'forward-transparent';
@@ -323,6 +316,7 @@ export function createPedestrianInstancedMeshes(totalMaxCount = 240): Pedestrian
     meshes,
     material,
     maxPerVariant,
+    instancedDrawCallCount: variantCount,
     dispose: () => {
       for (const m of meshes) {
         m.geometry.dispose();

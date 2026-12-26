@@ -73,6 +73,8 @@ export interface TrafficSystemOptions {
   readonly seed?: number;
 }
 
+import type { TrafficRenderBatches } from './meshes.ts';
+
 export interface TrafficSystemHandle {
   update(
     dtSec: number,
@@ -86,5 +88,6 @@ export interface TrafficSystemHandle {
   getStats(): TrafficStats;
   setPreset(preset: QualityPreset | QualityPresetName): void;
   setAudioHook(audio: VehicleAudioHook | null): void;
+  getRenderBatches?(): TrafficRenderBatches | null;
   dispose(): void;
 }

@@ -10,6 +10,7 @@ export {
   createTaxiModel,
   createTaxiSharedResources,
   type TaxiSharedResources,
+  type TaxiVehicleModel,
 } from './taxiModel.ts';
 export {
   VehicleController,

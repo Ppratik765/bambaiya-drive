@@ -184,7 +184,7 @@ describe('Rapier VehicleController, PlayerSessionController, and Autodrive', () 
     }
     expect(vehicle.getForwardSpeedMps()).toBeLessThan(speedAfterAccel);
 
-    // Check hood camera sits on RIGHT side (-x) and forward over windscreen/bonnet
+    // Check hood camera sits on RIGHT side (-x) behind the RHD steering wheel/dash with >= 0.2m near-plane clearance
     expect(vehicle.getCameraMode()).toBe('chase');
     expect(vehicle.cycleCameraMode()).toBe('hood');
     chassis.body.setTranslation({ x: 0, y: 0.78, z: 0 }, true);
@@ -194,7 +194,9 @@ describe('Rapier VehicleController, PlayerSessionController, and Autodrive', () 
     vehicle.updateRender(1 / 60, 1, camera, true, 0);
     expect(camera.position.x).toBeCloseTo(profile.driverSeatOffset[0], 3);
     expect(camera.position.x).toBeLessThan(0);
-    expect(camera.position.z).toBeGreaterThan(0.8);
+    const steeringWheel = vehicle.model.root.getObjectByName('rhd_steering_wheel')!;
+    expect(camera.position.z).toBeLessThan(steeringWheel.position.z);
+    expect(steeringWheel.position.z - camera.position.z).toBeGreaterThan(0.2);
     expect(camera.position.y).toBeLessThan(1.65);
 
     expect(vehicle.cycleCameraMode()).toBe('bumper');

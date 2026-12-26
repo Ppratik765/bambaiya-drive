@@ -30,6 +30,8 @@ export interface PedestrianSystemOptions {
   readonly seed?: number;
 }
 
+import type { PedestrianMeshBundle } from './pedestrianMesh.ts';
+
 export interface PedestrianSystemHandle {
   update(
     dtSec: number,
@@ -41,5 +43,6 @@ export interface PedestrianSystemHandle {
   setNavGraph(nav: NavGraphData, mapData?: VectorMapData | null): void;
   getStats(): PedestrianStats;
   setPreset(preset: QualityPresetName): void;
+  getMeshBundle?(): PedestrianMeshBundle | null;
   dispose(): void;
 }

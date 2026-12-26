@@ -1,9 +1,10 @@
 import type * as THREE from 'three';
-import type { ParkedSpawnPose, PhysicsWorldHandle, VehicleModel } from '../core/worldInterfaces.ts';
+import type { ParkedSpawnPose, PhysicsWorldHandle } from '../core/worldInterfaces.ts';
 import {
   createTaxiModel,
   createTaxiSharedResources,
   type TaxiSharedResources,
+  type TaxiVehicleModel,
 } from './taxiModel.ts';
 import { VEHICLE_PROFILES } from './vehicleProfiles.ts';
 
@@ -61,7 +62,7 @@ export interface ParkedTaxiEntry {
   headingRad: number;
   visible: boolean;
   snappedToGround: boolean;
-  readonly model: VehicleModel;
+  readonly model: TaxiVehicleModel;
 }
 
 export interface NearestParkedTaxiMatch {
@@ -134,6 +135,22 @@ export class ParkedTaxiManager {
         entry.model.setHeadlights(on);
       }
     }
+  }
+
+  /**
+   * Forward environment state (`uNight`, `uWet`, `uRain`, `uFlash`) to all visible parked taxis.
+   */
+  setEnvironmentState(night: number, wet: number, rain = 0, flash = 0): void {
+    for (let i = 0; i < this.entries.length; i += 1) {
+      const entry = this.entries[i]!;
+      if (entry.visible) {
+        entry.model.setEnvironmentState(night, wet, rain, flash);
+      }
+    }
+  }
+
+  getSharedResources(): TaxiSharedResources {
+    return this.shared;
   }
 
   findNearest(x: number, z: number, maxDistanceM = 5.0): NearestParkedTaxiMatch | null {

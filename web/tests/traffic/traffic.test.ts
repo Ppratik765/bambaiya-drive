@@ -47,13 +47,17 @@ describe('Ambient left-hand traffic system', () => {
     expect(TRAFFIC_BUDGETS).toEqual({ low: 40, medium: 80, high: 140, ultra: 160 });
 
     const batches = createTrafficRenderBatches(10, 4);
-    expect(Object.keys(batches.vehicleMeshes).length).toBeLessThanOrEqual(6);
+    expect(batches.instancedDrawCallCount).toBeLessThanOrEqual(6);
+    expect(batches.root.children.length).toBeLessThanOrEqual(6);
+    expect(Object.keys(batches.vehicleMeshes).length).toBe(4);
     for (const kind of ['taxi', 'car', 'bus', 'scooter'] as const) {
       const m = batches.vehicleMeshes[kind];
       expect(m.userData.m7rPass).toBe('forward-transparent');
       expect(m.userData.m7rGbuffer).toBe(false);
       expect(m.geometry.getAttribute('color')).toBeDefined();
     }
+    expect(batches.signalStructures.isInstancedMesh).toBe(true);
+    expect(batches.signalLenses.isInstancedMesh).toBe(true);
     batches.dispose();
 
     const nav = makeLoopNav();
