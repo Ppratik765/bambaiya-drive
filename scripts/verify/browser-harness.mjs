@@ -118,7 +118,9 @@ export async function launchHeadlessBrowser() {
   const executablePath = findBrowserExecutable();
   const glArgs = process.env.CI
     ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']
-    : ['--enable-webgl', '--ignore-gpu-blocklist'];
+    : process.platform === 'win32'
+      ? ['--use-gl=angle', '--use-angle=d3d11', '--enable-webgl', '--ignore-gpu-blocklist']
+      : ['--enable-webgl', '--ignore-gpu-blocklist'];
 
   return chromium.launch({
     executablePath,
