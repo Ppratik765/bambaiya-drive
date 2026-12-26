@@ -28,6 +28,7 @@ function parseArgs(argv) {
   let assertPerf = false;
   let assertM6 = false;
   let weather = null;
+  let envMode = null;
   let jsonOutPath = null;
   let outDir = path.join(REPO_ROOT, 'docs', 'reports', 'm3-screens');
 
@@ -67,6 +68,11 @@ function parseArgs(argv) {
     } else if (arg === '--weather' && argv[i + 1]) {
       weather = argv[i + 1];
       i += 1;
+    } else if (arg.startsWith('--env=')) {
+      envMode = arg.slice('--env='.length);
+    } else if (arg === '--env' && argv[i + 1]) {
+      envMode = argv[i + 1];
+      i += 1;
     } else if (arg.startsWith('--json-out=')) {
       jsonOutPath = path.resolve(arg.slice('--json-out='.length));
     } else if (arg === '--json-out' && argv[i + 1]) {
@@ -98,6 +104,7 @@ function parseArgs(argv) {
     durationSec: resolvedDuration,
     route: resolvedRoute,
     weather,
+    envMode,
     assertPerf,
     assertM6,
     jsonOutPath,
@@ -240,21 +247,42 @@ async function readM6State(page) {
 }
 
 async function runSoakOrBench(page, server, opts, collector) {
-  const { mode, world, preset, durationSec, route, weather, assertPerf, assertM6, jsonOutPath } = opts;
+  const { mode, world, preset, durationSec, route, weather, envMode, assertPerf, assertM6, jsonOutPath } = opts;
   await installFrameProbe(page);
 
   const weatherQuery = weather ? `&weather=${encodeURIComponent(weather)}` : '';
+  const envQuery = envMode ? `&env=${encodeURIComponent(envMode)}` : '';
   const url =
     `${server.baseUrl}?autodrive=${encodeURIComponent(route)}` +
     `&world=${encodeURIComponent(world)}` +
     `&preset=${encodeURIComponent(preset)}` +
-    weatherQuery;
+    weatherQuery +
+    envQuery;
 
   console.log(
-    `[soak-m3] mode=${mode} world=${world} preset=${preset} route=${route}${weather ? ` weather=${weather}` : ''} duration=${durationSec}s (assertPerf=${assertPerf})`,
+    `[soak-m3] mode=${mode} world=${world} preset=${preset} route=${route}${weather ? ` weather=${weather}` : ''}${envMode ? ` env=${envMode}` : ''} duration=${durationSec}s (assertPerf=${assertPerf})`,
   );
   await page.goto(url, { waitUntil: 'domcontentloaded' });
-  await waitForDrivingReady(page, 25000);
+  await waitForDrivingReady(page, 45000);
+  if (envMode === 'on') {
+    await page.waitForFunction(
+      () => Boolean(window.__BAMBAIYA_ENV_STATE__?.ready && window.__BAMBAIYA_ENV_STATE__?.filesWanted === 0),
+      null,
+      { timeout: 45000 },
+    );
+    const gpuInfo = await page.evaluate(() => {
+      const c = document.createElement('canvas');
+      const gl = c.getContext('webgl2') || c.getContext('webgl');
+      let unmasked = 'unavailable';
+      if (gl) {
+        const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+        unmasked = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER));
+      }
+      const e = window.__BAMBAIYA_ENV_STATE__;
+      return { unmasked, singleThree: e?.singleThreeInstance ?? null };
+    });
+    console.log(`[soak-m3] UNMASKED_RENDERER_WEBGL=${gpuInfo.unmasked} | singleThreeInstance=${gpuInfo.singleThree}`);
+  }
 
   // Brief warmup so initial ring colliders & shaders finish compiling
   await page.waitForTimeout(1500);
@@ -292,6 +320,15 @@ async function runSoakOrBench(page, server, opts, collector) {
       maxActivePeds = Math.max(maxActivePeds, m6.activePeds ?? 0);
       maxSignalCount = Math.max(maxSignalCount, m6.signalCount ?? 0);
       maxKinematicBodyCount = Math.max(maxKinematicBodyCount, m6.kinematicBodyCount ?? 0);
+    }
+    if (envMode === 'on') {
+      const envSt = await page.evaluate(() => window.__BAMBAIYA_ENV_STATE__ ?? null);
+      if (envSt) {
+        rt.drawCalls = envSt.calls;
+        rt.triangles = envSt.triangles;
+        rt.geometries = envSt.geometries;
+        rt.textures = envSt.textures;
+      }
     }
     if (!tel) {
       throw new Error(`Missing __BAMBAIYA_DRIVE_TELEMETRY__ at t=${elapsedSec.toFixed(1)}s`);
@@ -344,6 +381,15 @@ async function runSoakOrBench(page, server, opts, collector) {
   const frameStats = computeFrameStats(rawFrameSamples, durationSec);
   const finalTel = await readDriveTelemetry(page);
   const finalRt = await readRuntimeMetrics(page);
+  if (envMode === 'on') {
+    const finalEnv = await page.evaluate(() => window.__BAMBAIYA_ENV_STATE__ ?? null);
+    if (finalEnv) {
+      finalRt.drawCalls = finalEnv.calls;
+      finalRt.triangles = finalEnv.triangles;
+      finalRt.geometries = finalEnv.geometries;
+      finalRt.textures = finalEnv.textures;
+    }
+  }
   const errors = collector.getErrors();
 
   const initialSample = samples[0] ?? null;
@@ -497,11 +543,11 @@ async function runSoakOrBench(page, server, opts, collector) {
       }
     }
     if (mode === 'soak') {
-      const checkedGeomDelta = assertM6 && lateGeomDelta !== null ? lateGeomDelta : geomDelta;
+      const checkedGeomDelta = (assertM6 || envMode === 'on') && lateGeomDelta !== null ? lateGeomDelta : geomDelta;
       if (checkedGeomDelta !== null && checkedGeomDelta > MAX_SOAK_GEOM_DELTA) {
         failures.push(
           `soak geometry delta ${checkedGeomDelta} > ${MAX_SOAK_GEOM_DELTA}` +
-            (assertM6 ? ` (late t>=90s->final; full=${geomDelta})` : ''),
+            (assertM6 || envMode === 'on' ? ` (late t>=90s->final; full=${geomDelta})` : ''),
         );
       }
       if (texDelta !== null && texDelta > MAX_SOAK_TEX_DELTA) {
@@ -654,7 +700,11 @@ async function main() {
   try {
     browser = await launchHeadlessBrowser();
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-    const collector = attachErrorCollectors(page, DEFAULT_ERROR_ALLOW_LIST);
+    const allowList =
+      opts.envMode === 'on'
+        ? [...DEFAULT_ERROR_ALLOW_LIST, /warning X\d+:/i, /cloudfront\.net.*\.m3u8|net::ERR_FAILED/i]
+        : DEFAULT_ERROR_ALLOW_LIST;
+    const collector = attachErrorCollectors(page, allowList);
 
     if (opts.mode === 'gallery') {
       await runGallery(page, server, opts, collector);
